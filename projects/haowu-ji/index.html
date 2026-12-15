@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好物集 · 让日常有物可依</title>
+<meta name="description" content="好物集，一家关于生活方式器物的精选小店。">
+<style>
+  :root{
+    --paper:#f6f4ef;
+    --paper-2:#eeece5;
+    --ink:#1f1e1b;
+    --ink-soft:#5d5a53;
+    --line:#d8d3c8;
+    --accent:#7b6f57;
+    --rust:#a46243;
+    --sage:#707b68;
+    --white:#fffdf8;
+    --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 48px}
+  .rule{height:1px;background:var(--line)}
+
+  .announce{background:var(--ink);color:var(--paper);font-size:12px;letter-spacing:.12em;text-align:center;padding:9px 20px}
+  .announce span{opacity:.75;margin-left:14px}
+
+  header.site{position:sticky;top:0;z-index:40;background:rgba(246,244,239,.96);border-bottom:1px solid var(--line);backdrop-filter:none}
+  .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand b{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.08em}
+  .brand small{font-size:10px;letter-spacing:.26em;color:var(--ink-soft)}
+  .nav-links{display:flex;gap:34px;font-size:13px;letter-spacing:.08em}
+  .nav-links a{position:relative;padding:6px 0}
+  .nav-links a:after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--ink);transition:width .25s}
+  .nav-links a:hover:after{width:100%}
+  .nav-actions{display:flex;align-items:center;gap:18px}
+  .icon-btn{border:1px solid var(--line);background:transparent;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;transition:.2s}
+  .icon-btn:hover{border-color:var(--ink)}
+  .login-btn{border:0;background:var(--ink);color:var(--paper);padding:10px 20px;font-size:12px;letter-spacing:.12em;transition:.2s}
+  .login-btn:hover{background:var(--accent)}
+  .user-chip{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.06em}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif)}
+
+  .hero{padding:54px 0 26px}
+  .hero-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+  .eyebrow{font-size:11px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase}
+  .hero-head h1{font-family:var(--serif);font-size:clamp(34px,4.6vw,64px);font-weight:500;line-height:1.1;margin:12px 0 0;letter-spacing:.02em}
+  .hero-head p{max-width:300px;color:var(--ink-soft);font-size:13px;margin:0 0 8px}
+  .carousel{position:relative;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);overflow:hidden;background:var(--paper-2)}
+  .slides{position:relative;height:clamp(360px,42vw,520px)}
+  .slide{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr .95fr;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
+  .slide.active{opacity:1;visibility:visible}
+  .slide-copy{padding:52px 48px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+  .slide-kicker{font-size:11px;letter-spacing:.24em;color:var(--accent)}
+  .slide-title{font-family:var(--serif);font-size:clamp(32px,4vw,56px);font-weight:500;line-height:1.18;margin:22px 0 18px;white-space:pre-line}
+  .slide-desc{color:var(--ink-soft);font-size:14px;max-width:420px;margin:0 0 34px}
+  .text-link{align-self:flex-start;border-bottom:1px solid var(--ink);padding-bottom:5px;font-size:12px;letter-spacing:.16em;background:none;border-left:0;border-right:0;border-top:0}
+  .slide-art{position:relative;display:grid;place-items:center;overflow:hidden}
+  .slide-art img{width:100%;height:100%;object-fit:cover}
+  .slide-no{position:absolute;right:24px;bottom:18px;font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--ink-soft)}
+  .carousel-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .dots{display:flex;gap:8px}
+  .dot{width:26px;height:2px;background:var(--line);border:0;padding:0;transition:.2s}
+  .dot.active{background:var(--ink);width:44px}
+  .arrows{display:flex;gap:10px}
+  .arrow{width:40px;height:40px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;transition:.2s}
+  .arrow:hover{border-color:var(--ink)}
+
+  section{padding:76px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:34px}
+  .sec-head h2{font-family:var(--serif);font-size:clamp(27px,3vw,40px);font-weight:500;margin:8px 0 0;letter-spacing:.03em}
+  .sec-head p{margin:0;color:var(--ink-soft);font-size:13px;max-width:330px;text-align:right}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+  .cat{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:30px 24px 34px;background:transparent;text-align:left;min-height:190px;transition:background .2s}
+  .cat:first-child{border-left:1px solid var(--line)}
+  .cat:hover{background:var(--paper-2)}
+  .cat .num{font-family:var(--serif);font-size:12px;color:var(--accent);letter-spacing:.2em}
+  .cat h3{font-family:var(--serif);font-size:26px;font-weight:500;margin:30px 0 4px}
+  .cat .en{font-size:10px;letter-spacing:.2em;color:var(--ink-soft)}
+  .cat .desc{font-size:12px;color:var(--ink-soft);margin-top:16px}
+  .cat .arr{float:right;font-size:18px;color:var(--accent)}
+
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .chip{border:1px solid var(--line);background:transparent;padding:7px 16px;font-size:12px;letter-spacing:.08em;transition:.2s}
+  .chip.active,.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:46px 30px}
+  .product{cursor:pointer}
+  .p-img{position:relative;background:var(--paper-2);border:1px solid var(--line);aspect-ratio:4/5;overflow:hidden}
+  .p-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+  .product:hover .p-img img{transform:scale(1.035)}
+  .p-tag{position:absolute;left:14px;top:14px;background:var(--paper);border:1px solid var(--line);font-size:10px;letter-spacing:.16em;padding:5px 10px}
+  .fav{position:absolute;right:12px;top:12px;width:36px;height:36px;border:1px solid var(--line);background:rgba(246,244,239,.9);border-radius:50%;display:grid;place-items:center;font-size:14px;transition:.2s}
+  .fav:hover{border-color:var(--rust)}
+  .fav.on{color:var(--rust);border-color:var(--rust)}
+  .p-meta{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding-top:14px}
+  .p-name{font-family:var(--serif);font-size:19px;margin:0}
+  .p-en{font-size:10px;letter-spacing:.18em;color:var(--ink-soft);margin-top:3px}
+  .p-price{white-space:nowrap;font-family:var(--serif);font-size:17px}
+  .p-price s{font-family:var(--sans);font-size:11px;color:var(--ink-soft);margin-left:8px}
+
+  .promo-band{background:var(--ink);color:var(--paper);padding:80px 0}
+  .promo-band .eyebrow{color:#c3b89f}
+  .promo-band .sec-head p{color:#aaa49a}
+  .promo-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #4a4842}
+  .promo{padding:32px 26px 36px;border-right:1px solid #4a4842;border-bottom:1px solid #4a4842}
+  .promo:first-child{border-left:1px solid #4a4842}
+  .promo .num{font-family:var(--serif);font-size:12px;color:#b6ad98;letter-spacing:.2em}
+  .promo h3{font-family:var(--serif);font-size:25px;font-weight:500;margin:26px 0 10px}
+  .promo p{font-size:13px;color:#b8b2a8;margin:0 0 26px;min-height:44px}
+  .code{border:1px solid #6d6a62;background:transparent;color:var(--paper);padding:9px 14px;font-size:11px;letter-spacing:.2em;transition:.2s}
+  .code:hover{background:var(--paper);color:var(--ink)}
+
+  .letter{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:64px 0;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .letter h2{font-family:var(--serif);font-size:32px;font-weight:500;margin:10px 0 0}
+  .letter p{color:var(--ink-soft);font-size:13px;margin:12px 0 0}
+  .letter-form{display:flex;border-bottom:1px solid var(--ink)}
+  .letter-form input{flex:1;border:0;background:transparent;padding:14px 0;outline:none;font-size:14px}
+  .letter-form button{border:0;background:transparent;font-size:12px;letter-spacing:.16em;padding:0 4px 0 18px}
+
+  footer.site{padding:46px 0 60px;font-size:12px;color:var(--ink-soft)}
+  .foot{display:flex;justify-content:space-between;gap:30px;align-items:flex-start}
+  .foot b{font-family:var(--serif);font-size:20px;color:var(--ink);font-weight:500;letter-spacing:.08em}
+  .foot-links{display:flex;gap:26px}
+  .status{display:inline-flex;align-items:center;gap:7px}
+  .status i{width:6px;height:6px;border-radius:50%;background:var(--sage);display:inline-block}
+
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(31,30,27,.42);display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.open{display:flex}
+  .panel{background:var(--paper);border:1px solid var(--ink);width:min(440px,100%);padding:38px;position:relative;max-height:90vh;overflow:auto}
+  .panel.wide{width:min(680px,100%)}
+  .close{position:absolute;right:18px;top:16px;border:0;background:transparent;font-size:22px;line-height:1}
+  .panel h3{font-family:var(--serif);font-size:28px;font-weight:500;margin:10px 0 6px}
+  .panel .sub{font-size:12px;color:var(--ink-soft);margin:0 0 28px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:11px;letter-spacing:.16em;color:var(--ink-soft);margin-bottom:8px}
+  .field input{width:100%;border:1px solid var(--line);background:var(--white);padding:12px 14px;outline:none;font-size:14px}
+  .field input:focus{border-color:var(--ink)}
+  .field-error{color:var(--rust);font-size:12px;margin-top:6px;min-height:18px}
+  .row{display:flex;gap:10px}
+  .row .field{flex:1}
+  .btn-primary{width:100%;border:0;background:var(--ink);color:var(--paper);padding:14px;font-size:12px;letter-spacing:.16em;margin-top:6px;transition:.2s}
+  .btn-primary:hover{background:var(--accent)}
+  .btn-primary:disabled{opacity:.5;cursor:wait}
+  .btn-ghost{width:100%;border:1px solid var(--line);background:transparent;padding:12px;font-size:12px;letter-spacing:.16em;margin-top:12px;transition:.2s}
+  .btn-ghost:hover{border-color:var(--ink)}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--ink-soft);font-size:11px;letter-spacing:.14em;margin:22px 0}
+  .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+  .login-error{color:var(--rust);font-size:12px;min-height:20px;margin-top:10px}
+  .detail{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .detail img{width:100%;border:1px solid var(--line)}
+  .detail h3{margin:4px 0 4px}
+  .detail .price{font-family:var(--serif);font-size:24px;margin:18px 0}
+  .detail p{font-size:13px;color:var(--ink-soft)}
+  .detail .btn-primary{margin-top:20px}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 22px;font-size:12px;letter-spacing:.08em;opacity:0;pointer-events:none;transition:.3s;z-index:100}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .error-box{border:1px solid var(--rust);background:#fbf1ec;padding:28px;color:var(--rust);font-size:13px}
+  .skeleton{background:var(--paper-2);border:1px solid var(--line);aspect-ratio:4/5}
+  .loading-note{text-align:center;color:var(--ink-soft);font-size:12px;letter-spacing:.16em;padding:40px}
+  @media(max-width:900px){
+    .wrap{padding:0 22px}
+    .nav-links{display:none}
+    .slide{grid-template-columns:1fr}
+    .slide-copy{border-right:0;padding:36px 24px}
+    .slide-art{display:none}
+    .cat-grid,.product-grid,.promo-grid{grid-template-columns:repeat(2,1fr)}
+    .cat:nth-child(odd),.promo:nth-child(odd){border-left:1px solid var(--line)}
+    .letter{grid-template-columns:1fr;gap:26px}
+    .foot{flex-direction:column}
+    .detail{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .cat-grid,.product-grid,.promo-grid{grid-template-columns:1fr}
+    .sec-head{flex-direction:column;align-items:flex-start;gap:10px}
+    .sec-head p{text-align:left}
+    .hero-head{align-items:flex-start;flex-direction:column;gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="announce">秋日刊 · 全场满 299 减 50 <span>会员首单另享 9 折</span></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><b>好物集</b><small>HAOWUJI</small></a>
+    <nav class="nav-links">
+      <a href="#top">本期精选</a>
+      <a href="#categories">分类</a>
+      <a href="#products">人气好物</a>
+      <a href="#promos">会员礼遇</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="favNav" title="我的收藏" aria-label="我的收藏">♡</button>
+      <div id="userArea"></div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">A QUIET SHOP FOR EVERYDAY OBJECTS</div>
+          <h1>把日子，<br>过得有物可依。</h1>
+        </div>
+        <p>我们相信，一件好用的东西，会在无数个普通的早晨里，悄悄改变心情。</p>
+      </div>
+      <div class="carousel">
+        <div class="slides" id="slides"><div class="loading-note">正在读取本期专题…</div></div>
+        <div class="carousel-nav">
+          <div class="dots" id="dots"></div>
+          <div class="arrows">
+            <button class="arrow" id="prev" aria-label="上一张">←</button>
+            <button class="arrow" id="next" aria-label="下一张">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="categories">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">SHOP BY CATEGORY</div><h2>按生活场景挑选</h2></div>
+        <p>从桌面到随身，四类物件，覆盖一天里的大部分时刻。</p>
+      </div>
+      <div class="cat-grid" id="catGrid"><div class="loading-note" style="grid-column:1/-1">正在读取分类…</div></div>
+    </div>
+  </section>
+
+  <section id="products">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">MOST LOVED</div><h2>人气好物</h2></div>
+        <p>编辑与顾客共同投票留下的那些，值得慢慢看。</p>
+      </div>
+      <div class="filter-row" id="filters"></div>
+      <div class="product-grid" id="productGrid"><div class="loading-note" style="grid-column:1/-1">正在读取商品…</div></div>
+    </div>
+  </section>
+
+  <section class="promo-band" id="promos">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">GOOD THINGS, SHARED</div><h2>本期礼遇</h2></div>
+        <p>优惠码可直接复制，结算时使用。</p>
+      </div>
+      <div class="promo-grid" id="promoGrid"><div class="loading-note" style="grid-column:1/-1;color:#aaa49a">正在读取活动…</div></div>
+    </div>
+  </section>
+
+  <section class="letter">
+    <div class="wrap" style="display:contents">
+      <div>
+        <div class="eyebrow">LETTER FROM HAOWUJI</div>
+        <h2>偶尔来信，不打扰。</h2>
+        <p>每月一封，聊聊新到的器物与用得顺手的小东西。</p>
+      </div>
+      <form class="letter-form" id="letterForm">
+        <input type="email" placeholder="你的邮箱地址" aria-label="邮箱地址" required>
+        <button type="submit">订阅 →</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div><b>好物集</b><div style="margin-top:8px">HAOWUJI · 生活方式器物精选</div></div>
+    <div class="foot-links"><a href="#categories">分类</a><a href="#products">好物</a><a href="#promos">礼遇</a><a href="faq.html">客服知识库</a><a href="../../index.html#portfolio">返回个人站</a><a href="#top">回到顶部</a></div>
+    <div class="status"><i></i><span id="dataStatus">数据连接中</span></div>
+  </div>
+</footer>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-label="会员登录">
+  <div class="panel">
+    <button class="close" id="loginClose" aria-label="关闭">×</button>
+    <div class="eyebrow">MEMBER ACCESS</div>
+    <h3>登录好物集</h3>
+    <p class="sub">登录后可以收藏喜欢的器物，并同步你的云端图片。</p>
+    <form id="otpForm">
+      <div class="field">
+        <label for="phone">手机号</label>
+        <input id="phone" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="请输入 11 位手机号">
+        <div class="field-error" id="phoneError"></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="code">验证码</label>
+          <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <button class="btn-ghost" style="margin:0;white-space:nowrap" type="button" id="sendCode">获取验证码</button>
+        </div>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn-primary" type="submit" id="submitOtp">登录 / 注册</button>
+    </form>
+    <div class="divider">或</div>
+    <button class="btn-ghost" id="wechatLogin">使用微信登录</button>
+  </div>
+</div>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-label="商品详情">
+  <div class="panel wide">
+    <button class="close" id="detailClose" aria-label="关闭">×</button>
+    <div class="detail" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/workbuddy-cloud-sdk.global.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var publicConfig = {
+    endpoint: "https://haowu-market-52717.app.workbuddy.host",
+    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+    publishableKey: "wbpk_wx6dynqdQF9jMjsKh4JCtB_Lgf5tqjSxKK038gzQxApBoCMFih5xtos"
+  };
+
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var state = {
+    session:null, products:[], categories:[], banners:[], promotions:[],
+    favorites:new Set(), activeCategory:"all", cloudImages:{}, slide:0, timer:null,
+    pendingOtp:null
+  };
+  var cloud = null;
+  var toastTimer = null;
+
+  function toast(msg){
+    var el=$("#toast"); el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove("show")},2600);
+  }
+  function friendlyError(err){
+    if(!err) return "操作未完成，请稍后重试。";
+    var k=err.kind||"";
+    if(k==="network"||k==="backend-unavailable") return "网络连接不稳定，请稍后重试。";
+    if(k==="unauthenticated"||k==="invalid_grant") return "登录状态已失效，请重新登录。";
+    return err.message||"操作未完成，请稍后重试。";
+  }
+  function money(cents){return "¥"+(Number(cents||0)/100).toFixed(0)}
+
+  /* ---------- 初始化与登录回调 ---------- */
+  function initCloud(){
+    if(!window.WorkBuddyCloud || typeof window.WorkBuddyCloud.createWorkBuddyCloud!=="function"){
+      $("#dataStatus").textContent="云服务组件未加载";
+      $("#slides").innerHTML='<div class="error-box">页面组件加载失败，请检查网络后刷新。</div>';
+      return false;
+    }
+    cloud=window.WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint:publicConfig.endpoint,
+      oauthRelayBaseUrl:publicConfig.oauthRelayBaseUrl,
+      publishableKey:publicConfig.publishableKey
+    });
+    return true;
+  }
+
+  async function restoreAuth(){
+    var url=new URL(location.href);
+    if(!url.searchParams.has("code") && !url.searchParams.has("error")){
+      await continueStartup();
+      return;
+    }
+    var provider=url.searchParams.get("provider");
+    if(provider!=="wechat" && provider!=="workbuddy"){
+      $("#loginError").textContent="授权回调缺少有效的登录方式，请重新登录。";
+      openLogin();
+      return;
+    }
+    var handler=provider==="workbuddy"?cloud.auth.handleWorkBuddyCallback:cloud.auth.handleWechatWebCallback;
+    if(typeof handler!=="function"){
+      $("#loginError").textContent="当前组件不支持此登录方式，请稍后重试。";
+      openLogin();
+      return;
+    }
+    var res=await handler.call(cloud.auth);
+    if(res.error){
+      $("#loginError").textContent=friendlyError(res.error); openLogin(); return;
+    }
+    if(res.data){
+      ["code","state","provider"].forEach(function(k){url.searchParams.delete(k)});
+      history.replaceState(null,"",url.pathname+url.search+url.hash);
+      toast("登录成功");
+    }
+    await continueStartup();
+  }
+
+  async function continueStartup(){
+    var r=await cloud.auth.getSession();
+    state.session=r.error?null:r.data;
+    renderUser();
+    await loadCatalog();
+  }
+
+  function renderUser(){
+    var area=$("#userArea");
+    if(state.session){
+      var u=state.session.user||{};
+      var name=u.name||"会员";
+      area.innerHTML='<div class="user-chip"><div class="avatar">'+name.slice(0,1)+'</div><span>'+escapeHtml(name)+'</span><button class="icon-btn" id="signOut" title="退出登录" aria-label="退出登录">↗</button></div>';
+      $("#signOut").addEventListener("click",signOut);
+      loadFavorites();
+      hydrateCloudImages();
+    }else{
+      area.innerHTML='<button class="login-btn" id="openLogin">登录 / 注册</button>';
+      $("#openLogin").addEventListener("click",openLogin);
+    }
+  }
+
+  function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+  /* 站内演示兜底数据：云端不可用时使用，保证嵌入后不会停在“正在读取” */
+  var FALLBACK_CATALOG = {
+    banners: [
+      { kicker:"AUTUMN SELECTION · 2026", title:"把日子，\n过得有物可依。", description:"我们相信，一件好用的东西，会在无数个普通的早晨里，悄悄改变心情。", cta_text:"看看本期精选", sort_order:1 },
+      { kicker:"DAILY OBJECTS", title:"器物不必多，\n顺手就好。", description:"从一盏灯、一条毯子到一只杯子，都是 everyday objects 的小小确幸。", cta_text:"浏览分类", sort_order:2 },
+      { kicker:"MEMBER NOTES", title:"会员首单，\n留一点礼遇。", description:"注册即享会员价，收藏喜欢的器物，下次回来还在。", cta_text:"查看礼遇", sort_order:3 }
+    ],
+    categories: [
+      { slug:"light", name:"光与照明", en_name:"LIGHT", description:"一盏灯，决定一个夜晚的脾气。", sort_order:1 },
+      { slug:"textile", name:"织物与柔软", en_name:"TEXTILE", description:"触手可及的温度，从一块布开始。", sort_order:2 },
+      { slug:"table", name:"餐桌器物", en_name:"TABLEWARE", description:"日常三餐，也值得好好盛放。", sort_order:3 },
+      { slug:"carry", name:"随身小物", en_name:"CARRY", description:"带得走的，是习惯也是审美。", sort_order:4 }
+    ],
+    products: [
+      { id:101, slug:"desk-lamp", name:"木杆阅读灯", en_name:"OAK DESK LAMP", category_slug:"light", price_cents:38900, original_price_cents:45900, tag:"编辑推荐", image_url:"assets/lamp.svg", description:"暖光可调，木杆底座稳当，适合床头与书桌的长时间阅读。", sort_order:1 },
+      { id:102, slug:"wool-throw", name:"羊毛混纺毯", en_name:"WOOL THROW", category_slug:"textile", price_cents:26800, tag:"当季新品", image_url:"assets/throw.svg", description:"柔软但不塌，沙发与床尾都合适，秋天最先用上的那一件。", sort_order:2 },
+      { id:103, slug:"ceramic-mug", name:"粗陶马克杯", en_name:"CERAMIC MUG", category_slug:"table", price_cents:9800, tag:"手作感", image_url:"assets/mug.svg", description:"握感厚实，釉面有细微起伏，适合清晨第一杯热饮。", sort_order:3 },
+      { id:104, slug:"bed-lamp", name:"小夜灯", en_name:"NIGHT LAMP", category_slug:"light", price_cents:15800, tag:"安静发光", image_url:"assets/lamp.svg", description:"低亮度暖光，起夜不刺眼，放在床头刚好。", sort_order:4 },
+      { id:105, slug:"cotton-throw", name:"棉麻盖毯", en_name:"COTTON THROW", category_slug:"textile", price_cents:19800, tag:"可机洗", image_url:"assets/throw.svg", description:"轻薄透气，夏天盖腿、冬天叠在毯子上都好用。", sort_order:5 },
+      { id:106, slug:"latte-mug", name:"拿铁杯", en_name:"LATTE MUG", category_slug:"table", price_cents:12800, tag:"日常款", image_url:"assets/mug.svg", description:"容量刚好，杯口收得漂亮，拉花也能撑住。", sort_order:6 }
+    ],
+    promotions: [
+      { title:"秋日刊 · 全场满 299 减 50", eyebrow:"SEASONAL", description:"会员首单另享 9 折", code:"AUTUMN50", sort_order:1 },
+      { title:"收藏喜欢的器物", eyebrow:"WISHLIST", description:"登录后收藏，下次回来还在", code:"KEEPIT", sort_order:2 }
+    ]
+  };
+  function useFallback(reason){
+    state.banners=FALLBACK_CATALOG.banners;
+    state.categories=FALLBACK_CATALOG.categories;
+    state.products=FALLBACK_CATALOG.products;
+    state.promotions=FALLBACK_CATALOG.promotions;
+    $("#dataStatus").textContent="演示数据 · "+reason;
+    renderBanners(); renderCategories(); renderFilters(); renderProducts(); renderPromotions(); setupCarousel();
+  }
+
+  /* ---------- 数据读取 ---------- */
+  async function loadCatalog(){
+    var queries=[
+      cloud.database.from("banners").select("*").order("sort_order",{ascending:true}),
+      cloud.database.from("categories").select("*").order("sort_order",{ascending:true}),
+      cloud.database.from("products").select("*").order("sort_order",{ascending:true}),
+      cloud.database.from("promotions").select("*").order("sort_order",{ascending:true})
+    ];
+    var results=await Promise.race([
+      Promise.all(queries.map(function(q){return q.then(function(v){return v},function(e){return {data:null,error:e}})})),
+      new Promise(function(resolve){setTimeout(function(){resolve(null)},3500)})
+    ]);
+    if(!results){ useFallback("云端响应超时"); return; }
+    var keys=["banners","categories","products","promotions"];
+    var failed=false;
+    results.forEach(function(r,i){
+      if(r.error) failed=true; else state[keys[i]]=r.data||[];
+    });
+    if(failed){ useFallback("云端未连接"); return; }
+    $("#dataStatus").textContent="数据已连接 · 云端";
+    renderBanners(); renderCategories(); renderFilters(); renderProducts(); renderPromotions();
+    setupCarousel();
+    if(state.session) loadFavorites();
+  }
+
+  function renderBanners(){
+    var list=state.banners;
+    if(!list.length){$("#slides").innerHTML='<div class="loading-note">暂无专题内容</div>';return}
+    $("#slides").innerHTML=list.map(function(b,i){
+      var art=["assets/lamp.svg","assets/throw.svg","assets/mug.svg"][i%3];
+      return '<article class="slide'+(i===0?" active":"")+'" data-index="'+i+'">'+
+        '<div class="slide-copy"><div class="slide-kicker">'+escapeHtml(b.kicker||"")+'</div>'+
+        '<h2 class="slide-title">'+escapeHtml(b.title||"")+'</h2>'+
+        '<p class="slide-desc">'+escapeHtml(b.description||"")+'</p>'+
+        '<button class="text-link" data-goto="products">'+escapeHtml(b.cta_text||"了解更多")+' →</button></div>'+
+        '<div class="slide-art"><img src="'+art+'" alt="本期专题视觉"><span class="slide-no">0'+(i+1)+' / 0'+list.length+'</span></div></article>';
+    }).join("");
+    $("#dots").innerHTML=list.map(function(_,i){return '<button class="dot'+(i===0?" active":"")+'" data-dot="'+i+'" aria-label="第 '+(i+1)+' 张"></button>'}).join("");
+    $$("[data-goto]").forEach(function(b){b.addEventListener("click",function(){document.getElementById(b.dataset.goto).scrollIntoView()})});
+  }
+
+  function renderCategories(){
+    $("#catGrid").innerHTML=state.categories.map(function(c,i){
+      return '<button class="cat" data-cat="'+escapeHtml(c.slug)+'"><span class="num">0'+(i+1)+'</span><span class="arr">↗</span>'+
+        '<h3>'+escapeHtml(c.name)+'</h3><div class="en">'+escapeHtml(c.en_name||"")+'</div>'+
+        '<div class="desc">'+escapeHtml(c.description||"")+'</div></button>';
+    }).join("");
+    $$("[data-cat]").forEach(function(b){b.addEventListener("click",function(){
+      state.activeCategory=b.dataset.cat;
+      renderFilters(); renderProducts();
+      document.getElementById("products").scrollIntoView({behavior:"smooth"});
+    })});
+  }
+
+  function renderFilters(){
+    var opts=[{slug:"all",name:"全部"}].concat(state.categories);
+    $("#filters").innerHTML=opts.map(function(c){
+      return '<button class="chip'+(state.activeCategory===c.slug?" active":"")+'" data-filter="'+escapeHtml(c.slug)+'">'+escapeHtml(c.name)+'</button>';
+    }).join("");
+    $$("[data-filter]").forEach(function(b){b.addEventListener("click",function(){
+      state.activeCategory=b.dataset.filter; renderFilters(); renderProducts();
+    })});
+  }
+
+  function renderProducts(){
+    var list=state.activeCategory==="all"?state.products:state.products.filter(function(p){return p.category_slug===state.activeCategory});
+    if(!list.length){$("#productGrid").innerHTML='<div class="loading-note" style="grid-column:1/-1">该分类暂时没有商品</div>';return}
+    $("#productGrid").innerHTML=list.map(function(p){
+      var src=state.cloudImages[p.id]||p.image_url||"";
+      var on=state.favorites.has(Number(p.id));
+      return '<article class="product" data-product="'+p.id+'">'+
+        '<div class="p-img"><img src="'+escapeHtml(src)+'" alt="'+escapeHtml(p.name)+'">'+
+        (p.tag?'<span class="p-tag">'+escapeHtml(p.tag)+'</span>':'')+
+        '<button class="fav'+(on?" on":"")+'" data-fav="'+p.id+'" aria-label="收藏">'+ (on?"♥":"♡") +'</button></div>'+
+        '<div class="p-meta"><div><h3 class="p-name">'+escapeHtml(p.name)+'</h3><div class="p-en">'+escapeHtml(p.en_name||"")+'</div></div>'+
+        '<div class="p-price">'+money(p.price_cents)+(p.original_price_cents?'<s>'+money(p.original_price_cents)+'</s>':'')+'</div></div></article>';
+    }).join("");
+    $$("[data-product]").forEach(function(el){el.addEventListener("click",function(e){
+      if(e.target.closest("[data-fav]")) return;
+      openDetail(el.dataset.product);
+    })});
+    $$("[data-fav]").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();toggleFavorite(b.dataset.fav)})});
+  }
+
+  function renderPromotions(){
+    $("#promoGrid").innerHTML=state.promotions.map(function(p,i){
+      return '<article class="promo"><div class="num">0'+(i+1)+'</div><h3>'+escapeHtml(p.title)+'</h3>'+
+        '<p>'+escapeHtml(p.eyebrow||"")+' · '+escapeHtml(p.description||"")+'</p>'+
+        '<button class="code" data-code="'+escapeHtml(p.code||"")+'">'+escapeHtml(p.code||"")+'</button></article>';
+    }).join("");
+    $$("[data-code]").forEach(function(b){b.addEventListener("click",function(){
+      var code=b.dataset.code;
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(function(){toast("优惠码已复制")},function(){toast("优惠码："+code)})}else{toast("优惠码："+code)}
+    })});
+  }
+
+  /* ---------- 轮播 ---------- */
+  function setupCarousel(){
+    clearInterval(state.timer);
+    var total=state.banners.length; if(!total) return;
+    function show(i){
+      state.slide=(i+total)%total;
+      $$(".slide").forEach(function(el,n){el.classList.toggle("active",n===state.slide)});
+      $$(".dot").forEach(function(el,n){el.classList.toggle("active",n===state.slide)});
+    }
+    $("#prev").onclick=function(){show(state.slide-1)};
+    $("#next").onclick=function(){show(state.slide+1)};
+    $$("[data-dot]").forEach(function(b){b.onclick=function(){show(Number(b.dataset.dot))}});
+    state.timer=setInterval(function(){show(state.slide+1)},6500);
+  }
+
+  /* ---------- 云端图片：登录后上传本地素材并换取临时访问链接 ---------- */
+  async function hydrateCloudImages(){
+    if(!state.session||!state.products.length) return;
+    var uid=state.session.user.id;
+    try{
+      for(var i=0;i<state.products.length;i++){
+        var p=state.products[i];
+        var path=cloud.storage.sharedPath(uid,p.image_path||("products/"+p.slug+".svg"));
+        var ex=await cloud.storage.exists(path);
+        if(ex.error) continue;
+        if(!ex.data){
+          var resp=await fetch(p.image_url);
+          var blob=await resp.blob();
+          var up=await cloud.storage.upload(path,blob,{contentType:"image/svg+xml",upsert:true,cacheControl:"3600"});
+          if(up.error) continue;
+        }
+      }
+      var paths=state.products.map(function(p){return cloud.storage.sharedPath(uid,p.image_path||("products/"+p.slug+".svg"))});
+      var signed=await cloud.storage.createSignedUrls(paths,3600);
+      if(signed.error||!signed.data) return;
+      signed.data.forEach(function(item,idx){
+        var url=item.signedUrl||item.signedURL;
+        if(url&&state.products[idx]) state.cloudImages[state.products[idx].id]=url;
+      });
+      renderProducts();
+      clearTimeout(hydrateCloudImages._timer);
+      hydrateCloudImages._timer=setTimeout(hydrateCloudImages,50*60*1000);
+    }catch(err){
+      /* 图片同步失败时继续使用本地素材，不影响浏览 */
+    }
+  }
+
+  /* ---------- 收藏（用户数据，登录后才可读写） ---------- */
+  async function loadFavorites(){
+    if(!state.session) return;
+    var r=await cloud.database.from("favorites").select("product_id");
+    if(r.error) return;
+    state.favorites=new Set((r.data||[]).map(function(x){return Number(x.product_id)}));
+    renderProducts();
+  }
+
+  async function toggleFavorite(id){
+    if(!state.session){toast("请先登录后再收藏");openLogin();return}
+    var pid=Number(id);
+    if(state.favorites.has(pid)){
+      var d=await cloud.database.from("favorites").delete().eq("product_id",pid).select();
+      if(d.error){toast("操作失败，请重试");return}
+      state.favorites.delete(pid); toast("已取消收藏");
+    }else{
+      var i=await cloud.database.from("favorites").insert({product_id:pid}).select();
+      if(i.error){toast(friendlyError(i.error));return}
+      if(!Array.isArray(i.data)||!i.data.length){toast("写入未生效，请重试");return}
+      state.favorites.add(pid); toast("已加入收藏");
+    }
+    renderProducts();
+  }
+
+  /* ---------- 登录 ---------- */
+  function openLogin(){$("#loginError").textContent="";$("#loginModal").classList.add("open")}
+  function closeLogin(){$("#loginModal").classList.remove("open")}
+  function openDetail(id){
+    var p=state.products.find(function(x){return Number(x.id)===Number(id)}); if(!p) return;
+    $("#detailBody").innerHTML='<div><img src="'+escapeHtml(state.cloudImages[p.id]||p.image_url||"")+'" alt="'+escapeHtml(p.name)+'"></div>'+
+      '<div><div class="eyebrow">'+escapeHtml(p.en_name||"HAOWUJI")+'</div><h3>'+escapeHtml(p.name)+'</h3>'+
+      '<div class="price">'+money(p.price_cents)+'</div><p>'+escapeHtml(p.description||"")+'</p>'+
+      '<p style="font-size:11px;letter-spacing:.14em;color:var(--accent)">'+escapeHtml(p.tag||"精选")+'</p>'+
+      '<button class="btn-primary" id="detailFav">'+(state.favorites.has(Number(p.id))?"取消收藏":"收藏这件")+'</button></div>';
+    $("#detailModal").classList.add("open");
+    $("#detailFav").onclick=function(){toggleFavorite(p.id);closeDetail()};
+  }
+  function closeDetail(){$("#detailModal").classList.remove("open")}
+
+  async function signOut(){
+    var r=await cloud.auth.signOut();
+    if(r.error){toast("退出失败，请重试");return}
+    state.session=null; state.favorites=new Set(); state.cloudImages={};
+    renderUser(); renderProducts(); closeDetail(); toast("已退出登录");
+  }
+
+  async function sendPhoneCode(){
+    var phone=$("#phone").value.trim();
+    var err=$("#phoneError");
+    if(!/^1\d{10}$/.test(phone)){err.textContent="请输入正确的 11 位手机号";return}
+    err.textContent="";
+    var btn=$("#sendCode"); btn.disabled=true; btn.textContent="发送中…";
+    var sent=await cloud.auth.sendOtp({phone:phone});
+    btn.disabled=false; btn.textContent="重新获取";
+    if(sent.error){$("#loginError").textContent=friendlyError(sent.error);return}
+    state.pendingOtp={phone:phone,verificationId:sent.data.verificationId,isExistingUser:sent.data.isExistingUser};
+    $("#loginError").textContent="";
+    toast("验证码已发送");
+  }
+
+  async function submitOtp(e){
+    e.preventDefault();
+    var phone=$("#phone").value.trim();
+    var code=$("#code").value.trim();
+    var pending=state.pendingOtp;
+    if(!pending||pending.phone!==phone){$("#loginError").textContent="请先获取当前手机号的验证码";return}
+    var btn=$("#submitOtp"); btn.disabled=true; btn.textContent="登录中…";
+    var res=await cloud.auth.verifyOtp({
+      phone:pending.phone, verificationId:pending.verificationId,
+      isExistingUser:pending.isExistingUser, token:code
+    });
+    btn.disabled=false; btn.textContent="登录 / 注册";
+    if(res.error){$("#loginError").textContent=friendlyError(res.error);return}
+    state.session=res.data; state.pendingOtp=null;
+    closeLogin(); $("#code").value="";
+    toast("登录成功");
+    renderUser(); renderProducts(); loadFavorites(); hydrateCloudImages();
+  }
+
+  async function startWeChatLogin(){
+    var back=new URL(location.href); back.pathname="/";
+    ["code","state","provider"].forEach(function(k){back.searchParams.delete(k)});
+    var r=await cloud.auth.signInWithOAuth({provider:"wechat",redirectTo:back.toString()});
+    if(r.error){$("#loginError").textContent=friendlyError(r.error);return}
+    location.assign(r.data.url);
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents(){
+    $("#loginClose").onclick=closeLogin;
+    $("#detailClose").onclick=closeDetail;
+    $("#loginModal").addEventListener("click",function(e){if(e.target===this)closeLogin()});
+    $("#detailModal").addEventListener("click",function(e){if(e.target===this)closeDetail()});
+    $("#sendCode").addEventListener("click",sendPhoneCode);
+    $("#otpForm").addEventListener("submit",submitOtp);
+    $("#wechatLogin").addEventListener("click",startWeChatLogin);
+    $("#phone").addEventListener("input",function(){$("#phoneError").textContent=""});
+    $("#favNav").addEventListener("click",function(){
+      if(!state.session){toast("登录后查看收藏");openLogin();return}
+      if(!state.favorites.size){toast("还没有收藏的商品");return}
+      state.activeCategory="all";renderFilters();renderProducts();
+      document.getElementById("products").scrollIntoView({behavior:"smooth"});
+      toast("已收藏的共 "+state.favorites.size+" 件");
+    });
+    $("#letterForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      toast("订阅成功，下期来信见");
+      this.reset();
+    });
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){closeLogin();closeDetail()}
+    });
+    cloud.auth.onAuthStateChange(function(event,session){
+      if(event==="SIGNED_OUT"){
+        state.session=null;state.favorites=new Set();state.cloudImages={};renderUser();renderProducts();
+      }
+      if(event==="SIGNED_IN"&&session){
+        state.session=session;renderUser();renderProducts();loadFavorites();hydrateCloudImages();
+      }
+    });
+  }
+
+  async function boot(){
+    if(!window.WorkBuddyCloud){
+      await new Promise(function(resolve){
+        var s=document.createElement("script");
+        s.src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js";
+        var done=false; var finish=function(){if(done)return;done=true;resolve()};
+        s.onload=finish; s.onerror=finish; setTimeout(finish,2500); document.head.appendChild(s);
+      });
+    }
+    if(!initCloud()){ useFallback("组件未加载"); return; }
+    bindEvents();
+    await restoreAuth();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -47,7 +47,14 @@ python -m http.server 8899
 │   ├── ai-music-flow.html      AI 音乐 · 结构大纲到风格词
 │   ├── gamma-ppt-flow.html     Gamma PPT · 一页一论点
 │   ├── video-subtitle-guide.html
+│   ├── ai-trend-brief.html     AI 趋势情报简报 · 15 页 PPT 重排
+│   ├── enterprise-agents-research.html  企业智能体落地调研
 │   └── ...
+├── projects/haowu-ji/      # 可交互演示 + 脱敏客服数据
+│   ├── index.html              好物集门店演示（云端不可用时显示兜底数据）
+│   ├── faq.html                store.json 的可检索阅读页
+│   ├── store.json              公开副本已移除后台口令 / API Key
+│   └── assets/*.svg            兜底数据的本地线稿图
 ├── assets/                 # 照片、证书、文档、海报
 └── icon-* / favicon*       # PWA 图标
 ```

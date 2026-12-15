@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="杯子线稿">
+  <rect width="800" height="1000" fill="#eeece5"/>
+  <g fill="none" stroke="#a46243" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 340h300v400a70 70 0 0 1-70 70H320a70 70 0 0 1-70-70z" fill="#f6f4ef"/>
+    <path d="M550 420h50a90 90 0 0 1 0 180h-50"/>
+    <path d="M250 340h300l-30-90H280z" fill="#f6f4ef"/>
+    <path d="M330 210c-25-35 25-55 0-90M400 210c-25-35 25-55 0-90M470 210c-25-35 25-55 0-90" opacity=".6"/>
+  </g>
+  <text x="400" y="920" text-anchor="middle" font-family="serif" font-size="26" fill="#a46243" letter-spacing="8">MUG 03</text>
+</svg>

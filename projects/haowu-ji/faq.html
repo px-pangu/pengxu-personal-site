@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客服知识库 · 好物集｜彭栩</title>
+<meta name="description" content="store.json 的可读版：FAQ 分类检索、会话样本与意图分布。">
+<style>
+  :root{--paper:#f5f3ee;--panel:#fffdf8;--ink:#1b1a18;--muted:#6b675f;--rule:#d5d0c6;--soft:#e5e1d8;--accent:#8c3b28;--ok:#2f5d4a;--warn:#7a5b12;--serif:"Noto Serif SC","Songti SC",Georgia,serif;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75}
+  a{color:var(--accent);text-underline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 26px 80px}
+  .topbar{border-bottom:1px solid var(--rule);background:var(--panel)}
+  .topbar .wrap{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .topbar a{font-size:12.5px;color:var(--muted);text-decoration:none}
+  .topbar a:hover{color:var(--accent)}
+  header{padding:54px 0 28px;border-bottom:2px solid var(--ink)}
+  .kicker{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:0 0 14px;text-transform:uppercase}
+  h1{font-family:var(--serif);font-size:clamp(29px,4vw,44px);line-height:1.22;margin:0 0 12px;font-weight:600}
+  .deck{font-size:15px;color:#3e3b35;max-width:58em;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);background:var(--panel);margin:28px 0 34px}
+  .stat{padding:16px 18px;border-right:1px solid var(--rule)}
+  .stat:last-child{border-right:0}
+  .stat b{font-family:Georgia,serif;font-size:27px;color:var(--accent);display:block;line-height:1.15}
+  .stat span{font-size:12px;color:var(--muted)}
+  .notice{background:var(--panel);border-left:3px solid var(--warn);padding:12px 16px;font-size:12.5px;color:#4a463f;margin-bottom:34px}
+  h2{font-family:var(--serif);font-size:23px;font-weight:600;margin:44px 0 6px;padding-top:14px;border-top:1px solid var(--ink)}
+  .lead{font-size:13px;color:var(--muted);margin:0 0 20px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+  #q{flex:1;min-width:240px;border:1px solid var(--rule);background:var(--panel);padding:10px 14px;font-size:13.5px;color:var(--ink);outline:none}
+  #q:focus{border-color:var(--accent)}
+  .chip{border:1px solid var(--rule);background:transparent;padding:6px 13px;font-size:12px;color:var(--muted);cursor:pointer}
+  .chip.on,.chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .faq{background:var(--panel);border:1px solid var(--rule);margin-bottom:10px}
+  .faq summary{cursor:pointer;padding:14px 18px;font-size:14px;font-weight:600;display:flex;gap:12px;align-items:center}
+  .faq summary .cat{font-size:11px;color:var(--accent);border:1px solid currentColor;padding:1px 7px;white-space:nowrap;font-weight:400}
+  .faq .body{padding:0 18px 16px;font-size:13.5px;color:#3e3b35;border-top:1px solid var(--soft);margin-top:2px}
+  .faq .body p{margin:13px 0 8px}
+  .faq .kw{font-size:11.5px;color:var(--muted)}
+  .empty{font-size:13px;color:var(--muted);padding:18px 0}
+  .conv{background:var(--panel);border:1px solid var(--rule);margin-bottom:12px;padding:16px 18px}
+  .conv .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .conv .meta b{color:var(--ink)}
+  .pill{display:inline-block;border:1px solid currentColor;padding:1px 7px;font-size:11px;white-space:nowrap}
+  .p-refund{color:var(--accent)}.p-order{color:var(--ok)}.p-support{color:var(--warn)}.p-other{color:var(--muted)}
+  .msg{display:flex;gap:10px;font-size:13px;padding:7px 0;border-top:1px solid var(--soft)}
+  .msg:first-of-type{border-top:0}
+  .msg .who{flex:none;width:38px;font-size:11px;color:var(--muted);padding-top:2px}
+  .msg .txt{color:#3e3b35}
+  .msg.agent .txt{color:var(--ink)}
+  .msg.sys .txt{color:var(--muted);font-style:italic}
+  footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:18px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--rule)}.wrap{padding:0 18px 60px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a href="../index.html#portfolio">← 返回个人站 · 作品集</a>
+  <a href="index.html">查看好物集演示 →</a>
+</div></div>
+<div class="wrap">
+<header>
+  <p class="kicker">store.json · readable view</p>
+  <h1>客服知识库与会话样本</h1>
+  <p class="deck">把 <code>store.json</code> 里的 FAQ、意图与会话整理成可直接检索的页面。数据保留原始结构，公开副本中的后台口令与 API Key 已移除。</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>11</b><span>条 FAQ · 覆盖三类咨询</span></div>
+  <div class="stat"><b>3</b><span>个分类 · 技术支持 / 查询订单 / 退款</span></div>
+  <div class="stat"><b>6</b><span>段会话样本</span></div>
+  <div class="stat"><b>4.0</b><span>已评分会话满意度（5 分制）</span></div>
+</div>
+<p class="notice">数据快照：2026-12-15 · schema v1。会话中包含已转人工、处理中与已关闭三种状态，用来观察意图识别与兜底策略。</p>
+
+<h2>01 · FAQ 检索</h2>
+<p class="lead">按分类筛选，或输入问题、答案、关键词中的任意词。</p>
+<div class="toolbar">
+  <input id="q" type="search" placeholder="搜索：退款 / 物流 / 验证码 / 发票…" autocomplete="off">
+  <button class="chip on" data-cat="all">全部 11</button>
+  <button class="chip" data-cat="技术支持">技术支持 4</button><button class="chip" data-cat="查询订单">查询订单 4</button><button class="chip" data-cat="退款">退款 3</button>
+</div>
+<div id="faqList"></div>
+<p class="empty" id="faqEmpty" style="display:none">没有匹配的 FAQ。</p>
+
+<h2>02 · 会话样本</h2>
+<p class="lead">同一份数据中的对话记录，按创建时间排列；点击意图可对照上方 FAQ。</p>
+<div id="convList"></div>
+
+<footer>
+  <span>原始数据结构：store.json · 公开版本已移除敏感配置</span>
+  <a href="store.json" download>下载 store.json（脱敏副本）</a>
+</footer>
+</div>
+
+<script>
+const DATA = {"faqs":[{"id":"faq_refund_01","category":"退款","question":"如何申请退款？","answer":"在「我的订单」中选择对应订单，点击「申请退款」，填写原因并提交即可。退款申请会在 1–3 个工作日内审核完成。","keywords":["退款","申请退款","怎么退","如何退","退钱"]},{"id":"faq_refund_02","category":"退款","question":"退款多久能到账？","answer":"审核通过后，款项将原路退回：微信支付 1–3 个工作日，银行卡 3–7 个工作日，具体以支付渠道处理时间为准。","keywords":["退款到账","多久到账","几天到账","退款时间","到账"]},{"id":"faq_refund_03","category":"退款","question":"七天无理由退货规则是什么？","answer":"签收后 7 天内，商品保持完好、不影响二次销售可申请无理由退货。定制类、拆封的音像及软件类商品不适用。","keywords":["七天无理由","7天无理由","无理由退货","退货规则","退换"]},{"id":"faq_order_01","category":"查询订单","question":"如何查询订单物流进度？","answer":"进入「我的订单」点击订单号，即可查看实时物流轨迹；也可复制运单号到物流官网查询。","keywords":["查订单","物流","快递","运单","进度","到哪","包裹","查询订单"]},{"id":"faq_order_02","category":"查询订单","question":"订单什么时候发货？","answer":"现货商品在付款后 24 小时内发货，预售商品以商品页标注的发货时间为准。节假日可能顺延。","keywords":["发货","什么时候发","几天发货","现货","预售"]},{"id":"faq_order_03","category":"查询订单","question":"可以修改收货地址吗？","answer":"订单未发货前可联系客服修改收货地址；发货后无法修改，建议联系物流公司转寄。","keywords":["修改地址","收货地址","改地址","地址"]},{"id":"faq_support_01","category":"技术支持","question":"登录时提示验证码错误怎么办？","answer":"请确认短信在 5 分钟内使用，注意区分数字 0 与字母 O；若多次失败，可切换为语音验证码或稍后重试。","keywords":["验证码","登录","登不上","登录不了","错误"]},{"id":"faq_support_02","category":"技术支持","question":"支付失败但钱被扣了怎么办？","answer":"请先不要重复支付。支付结果通常以订单状态为准，若 30 分钟后订单仍未生效，请提供订单号，我们会在 2 小时内核对处理。","keywords":["支付失败","扣款","重复支付","钱被扣","支付"]},{"id":"faq_support_03","category":"技术支持","question":"App 闪退或打不开怎么解决？","answer":"请依次尝试：更新至最新版本、清理缓存、重启设备、检查系统版本是否兼容。如仍无法解决，请提供机型与系统版本以便工程师排查。","keywords":["闪退","崩溃","打不开","黑屏","卡顿","故障","异常","bug"]},{"id":"faq_support_04","category":"技术支持","question":"如何申请开具发票？","answer":"在订单详情中点击「申请开票」，填写抬头与税号后提交。电子发票将在 3 个工作日内发送至您的邮箱。","keywords":["发票","开票","报销","税号"]},{"id":"faq_order_04","category":"查询订单","question":"如何取消订单？","answer":"未发货订单可在订单详情中直接取消，款项原路退回；已发货订单需拒收后申请退款。","keywords":["取消订单","不想要了","取消","退单"]}],"conversations":[{"id":"conv_mxouqlr46tmm2","visitorId":"web-wavimv","source":"web","status":"active","intent":"other","intentLabel":"其他咨询","confidence":0.12,"handoff":false,"satisfaction":null,"slots":{},"messages":[],"createdAt":"2026-12-15T15:24:05.152Z","updatedAt":"2026-12-15T15:24:05.152Z"},{"id":"conv_demo_001","visitorId":"demo-visitor-01","source":"web","status":"closed","intent":"refund","intentLabel":"退款","confidence":0.86,"handoff":false,"satisfaction":{"score":5,"comment":"","at":"2026-12-15T15:22:18.001Z"},"slots":{},"messages":[{"id":"conv_demo_001_u0","role":"user","content":"我要申请退款","at":"2026-12-15T15:17:18.001Z"},{"id":"conv_demo_001_a0","role":"agent","content":"已记录您的退款请求。请在「我的订单」中提交退款申请，1–3 个工作日内完成审核。","intent":"refund","intentLabel":"退款","confidence":0.86,"source":"local","faqIds":[],"at":"2026-12-15T15:18:18.001Z"},{"id":"conv_demo_001_u1","role":"user","content":"退款多久到账？","at":"2026-12-15T15:20:18.001Z"},{"id":"conv_demo_001_a1","role":"agent","content":"审核通过后，微信支付 1–3 个工作日到账，银行卡 3–7 个工作日，具体以支付渠道为准。","intent":"refund","intentLabel":"退款","confidence":0.86,"source":"local","faqIds":[],"at":"2026-12-15T15:21:18.001Z"}],"createdAt":"2026-12-15T15:12:18.001Z","updatedAt":"2026-12-15T15:23:18.001Z"},{"id":"conv_demo_002","visitorId":"demo-visitor-02","source":"web","status":"closed","intent":"order","intentLabel":"查询订单","confidence":0.97,"handoff":false,"satisfaction":{"score":4,"comment":"","at":"2026-12-15T15:22:18.001Z"},"slots":{},"messages":[{"id":"conv_demo_002_u0","role":"user","content":"我的订单物流到哪了","at":"2026-12-15T15:17:18.001Z"},{"id":"conv_demo_002_a0","role":"agent","content":"进入「我的订单」点击订单号即可查看实时物流轨迹，也可复制运单号到物流官网查询。","intent":"order","intentLabel":"查询订单","confidence":0.97,"source":"local","faqIds":[],"at":"2026-12-15T15:18:18.001Z"},{"id":"conv_demo_002_u1","role":"user","content":"什么时候能发货？","at":"2026-12-15T15:20:18.001Z"},{"id":"conv_demo_002_a1","role":"agent","content":"现货商品付款后 24 小时内发货，预售商品以商品页标注时间为准。","intent":"order","intentLabel":"查询订单","confidence":0.97,"source":"local","faqIds":[],"at":"2026-12-15T15:21:18.001Z"}],"createdAt":"2026-12-15T15:12:18.001Z","updatedAt":"2026-12-15T15:23:18.001Z"},{"id":"conv_demo_003","visitorId":"demo-visitor-03","source":"web","status":"human","intent":"support","intentLabel":"技术支持","confidence":0.95,"handoff":true,"satisfaction":null,"slots":{},"messages":[{"id":"conv_demo_003_u0","role":"user","content":"App 一打开就闪退","at":"2026-12-15T15:17:18.001Z"},{"id":"conv_demo_003_a0","role":"agent","content":"请尝试更新至最新版本、清理缓存、重启设备，并检查系统版本兼容性。","intent":"support","intentLabel":"技术支持","confidence":0.95,"source":"local","faqIds":[],"at":"2026-12-15T15:18:18.001Z"},{"id":"conv_demo_003_u1","role":"user","content":"还是不行，转人工吧","at":"2026-12-15T15:20:18.001Z"},{"id":"conv_demo_003_a1","role":"agent","content":"正在为您转接人工客服，请提供机型与系统版本以便工程师排查。","intent":"support","intentLabel":"技术支持","confidence":0.95,"source":"local","faqIds":[],"at":"2026-12-15T15:21:18.001Z"},{"id":"conv_demo_003_sys","role":"system","content":"已转接人工客服，等待接入。","at":"2026-12-15T15:23:18.001Z"}],"createdAt":"2026-12-15T15:12:18.001Z","updatedAt":"2026-12-15T15:23:18.001Z"},{"id":"conv_demo_004","visitorId":"demo-visitor-04","source":"web","status":"active","intent":"order","intentLabel":"查询订单","confidence":0.9,"handoff":false,"satisfaction":null,"slots":{},"messages":[{"id":"conv_demo_004_u0","role":"user","content":"可以改收货地址吗？","at":"2026-12-15T15:20:18.001Z"},{"id":"conv_demo_004_a0","role":"agent","content":"未发货订单可联系客服修改收货地址；发货后建议联系物流公司转寄。","intent":"order","intentLabel":"查询订单","confidence":0.9,"source":"local","faqIds":[],"at":"2026-12-15T15:21:18.001Z"}],"createdAt":"2026-12-15T15:15:18.001Z","updatedAt":"2026-12-15T15:23:18.001Z"},{"id":"conv_demo_005","visitorId":"demo-visitor-05","source":"web","status":"closed","intent":"refund","intentLabel":"退款","confidence":0.81,"handoff":false,"satisfaction":{"score":3,"comment":"","at":"2026-12-15T15:22:18.001Z"},"slots":{},"messages":[{"id":"conv_demo_005_u0","role":"user","content":"七天无理由怎么退？","at":"2026-12-15T15:20:18.001Z"},{"id":"conv_demo_005_a0","role":"agent","content":"签收后 7 天内，商品保持完好可申请无理由退货，定制类商品不适用。","intent":"refund","intentLabel":"退款","confidence":0.81,"source":"local","faqIds":[],"at":"2026-12-15T15:21:18.001Z"}],"createdAt":"2026-12-15T15:15:18.001Z","updatedAt":"2026-12-15T15:23:18.001Z"}],"settings":{"adminPassword":"[已移除]","transferThreshold":0.34,"llm":{"enabled":false,"baseUrl":"https://api.openai.com/v1","model":"gpt-4o-mini","apiKey":""}},"meta":{"createdAt":"2026-12-15T00:00:00.000Z","version":1}};
+const faqs = DATA.faqs || [];
+const convs = (DATA.conversations || []).slice().sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+let active = 'all';
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function kindOf(intent){return ({refund:'refund',order:'order',support:'support'})[intent]||'other'}
+function renderFaq(){
+  const kw = document.getElementById('q').value.trim().toLowerCase();
+  const list = faqs.filter(f => (active==='all'||f.category===active) && (!kw || [f.question,f.answer,(f.keywords||[]).join(' ')].join(' ').toLowerCase().indexOf(kw)!==-1));
+  document.getElementById('faqList').innerHTML = list.map(f =>
+    '<details class="faq"><summary><span class="cat">'+esc(f.category)+'</span>'+esc(f.question)+'</summary>'+
+    '<div class="body"><p>'+esc(f.answer)+'</p><div class="kw">关键词 · '+esc((f.keywords||[]).join(' / '))+'</div></div></details>'
+  ).join('');
+  document.getElementById('faqEmpty').style.display = list.length ? 'none' : 'block';
+}
+document.getElementById('q').addEventListener('input', renderFaq);
+document.querySelectorAll('.chip[data-cat]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip[data-cat]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); active = b.dataset.cat; renderFaq();
+}));
+renderFaq();
+document.getElementById('convList').innerHTML = convs.map(c => {
+  const sat = c.satisfaction;
+  const score = sat && typeof sat.score === 'number' ? sat.score + '/5' : '未评分';
+  return '<article class="conv"><div class="meta">'+
+    '<b>'+esc(c.intentLabel||'其他咨询')+'</b>'+
+    '<span class="pill p-'+kindOf(c.intent)+'">'+esc(c.intent||'other')+'</span>'+
+    '<span>状态 · '+esc(c.status||'-')+'</span><span>置信度 · '+esc(Math.round((c.confidence||0)*100))+'%</span>'+
+    '<span>'+esc(c.handoff?'已转人工':'未转人工')+'</span><span>满意度 · '+score+'</span>'+
+    '<span>'+esc(String(c.createdAt||'').slice(0,16).replace('T',' '))+'</span></div>'+
+    (c.messages||[]).map(m => '<div class="msg '+esc(m.role)+'"><span class="who">'+({user:'访客',agent:'客服',system:'系统'}[m.role]||m.role)+'</span><span class="txt">'+esc(m.content)+'</span></div>').join('')+
+  '</article>';
+}).join('');
+</script>
+</body>
+</html>

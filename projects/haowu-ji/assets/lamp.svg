@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="台灯线稿">
+  <rect width="800" height="1000" fill="#eeece5"/>
+  <g fill="none" stroke="#7b6f57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M270 660h260l52 238H218z" fill="#f6f4ef"/>
+    <path d="M400 660V360"/>
+    <path d="M400 360 245 232"/>
+    <path d="M245 232l-92 112 224 84z" fill="#f6f4ef"/>
+    <path d="M300 898h200"/>
+    <circle cx="400" cy="360" r="14" fill="#a46243" stroke="none"/>
+  </g>
+  <text x="400" y="958" text-anchor="middle" font-family="serif" font-size="26" fill="#7b6f57" letter-spacing="8">LAMP 01</text>
+</svg>

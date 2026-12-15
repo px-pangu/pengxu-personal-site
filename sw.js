@@ -1,7 +1,7 @@
 /* 彭栩个人站 · Service Worker
    策略：HTML 走网络优先（保证内容更新），静态资源走缓存优先（保证离线可用）
    本站已无外部 CDN 依赖，跨域缓存分支已安全移除 */
-const CACHE = "pengxu-site-v37";
+const CACHE = "pengxu-site-v38";
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,6 +45,15 @@ const ASSETS = [
   "./library/ai-music-flow.html",
   "./library/gamma-ppt-flow.html",
   "./library/video-subtitle-guide.html",
+  "./library/ai-trend-brief.html",
+  "./library/enterprise-agents-research.html",
+  "./projects/haowu-ji/index.html",
+  "./projects/haowu-ji/faq.html",
+  "./projects/haowu-ji/store.json",
+  "./projects/haowu-ji/assets/lamp.svg",
+  "./projects/haowu-ji/assets/throw.svg",
+  "./projects/haowu-ji/assets/mug.svg",
+  "./assets/docs/AI趋势情报简报.pptx",
 ];
 
 self.addEventListener("install", (event) => {

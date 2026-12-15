@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="织物毯线稿">
+  <rect width="800" height="1000" fill="#eeece5"/>
+  <g fill="none" stroke="#707b68" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 250h440v520H180z" fill="#f6f4ef"/>
+    <path d="M180 250c60 40 120 40 180 0s120-40 180 0 120 40 180 0"/>
+    <path d="M180 770c60-40 120-40 180 0s120 40 180 0 120-40 180 0"/>
+    <path d="M250 330v340M330 330v340M410 330v340M490 330v340M570 330v340" opacity=".45"/>
+    <path d="M180 250l-24 70M620 250l24 70M180 770l-24-70M620 770l24-70"/>
+  </g>
+  <text x="400" y="920" text-anchor="middle" font-family="serif" font-size="26" fill="#707b68" letter-spacing="8">THROW 02</text>
+</svg>

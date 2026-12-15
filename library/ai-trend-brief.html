@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 趋势情报简报 · 2025—2026｜彭栩</title>
+<meta name="description" content="六大前沿方向的进展、商业价值与未来判断：Agent、多模态、端侧 AI、具身智能、AI 编程、算力芯片。">
+<style>
+  :root{
+    --paper:#f5f3ee; --panel:#fffdf8; --ink:#1b1a18; --muted:#6b675f;
+    --rule:#d5d0c6; --rule-soft:#e5e1d8; --accent:#8c3b28; --gold:#9a7b3f;
+    --ok:#2f5d4a; --serif:"Noto Serif SC","Songti SC",Georgia,serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.78}
+  a{color:var(--accent);text-underline-offset:3px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 90px}
+  .topbar{border-bottom:1px solid var(--rule);background:var(--panel)}
+  .topbar .wrap{height:56px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .topbar a{font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+  .topbar a:hover{color:var(--accent)}
+  .topbar .dl{border:1px solid var(--rule);padding:5px 12px;border-radius:2px;color:var(--ink)}
+  .topbar .dl:hover{border-color:var(--accent)}
+  header{padding:62px 0 34px;border-bottom:2px solid var(--ink)}
+  .kicker{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:0 0 16px;text-transform:uppercase}
+  h1{font-family:var(--serif);font-size:clamp(32px,4.6vw,52px);line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 16px;max-width:19em}
+  .deck{font-size:17px;color:#3e3b35;max-width:52em;margin:0;line-height:1.85}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:24px;font-size:12.5px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);margin:32px 0 42px;background:var(--panel)}
+  .count{padding:18px 20px;border-right:1px solid var(--rule)}
+  .count:last-child{border-right:0}
+  .count .n{font-family:Georgia,serif;font-size:30px;line-height:1.1;display:block;color:var(--accent)}
+  .count .n small{font-family:var(--sans);font-size:13px;color:var(--ink)}
+  .count .t{font-size:12px;color:var(--muted);margin-top:7px;display:block;line-height:1.5}
+  .lede{border-left:3px solid var(--accent);background:var(--panel);padding:18px 22px;margin:0 0 34px;font-size:15px;color:#3e3b35}
+  .lede b{color:var(--accent)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 46px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:12.5px}
+  .toc a{text-decoration:none;color:var(--muted)}
+  .toc a:hover{color:var(--accent)}
+  section{padding-top:46px}
+  h2{font-family:var(--serif);font-size:26px;font-weight:600;margin:0 0 6px;padding-top:16px;border-top:1px solid var(--ink)}
+  h2 .num{font-family:Georgia,serif;color:var(--accent);font-size:15px;margin-right:12px;vertical-align:2px}
+  .lead{color:var(--muted);font-size:13.5px;margin:0 0 22px;max-width:74em}
+  .tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .tier{background:var(--panel);border:1px solid var(--rule);padding:18px 20px}
+  .tier .lab{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:600}
+  .tier h3{font-size:16px;margin:6px 0 6px}
+  .tier p{font-size:13px;color:var(--muted);margin:0}
+  .dirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .dir{background:var(--panel);border:1px solid var(--rule);padding:22px 24px}
+  .dir .i{font-family:Georgia,serif;font-size:12px;letter-spacing:.18em;color:var(--gold)}
+  .dir h3{font-family:var(--serif);font-size:19px;margin:6px 0 8px;font-weight:600}
+  .dir .headline{font-size:13.5px;color:#3e3b35;margin:0 0 14px;line-height:1.7}
+  .dir ul{margin:0 0 14px;padding-left:18px}
+  .dir li{font-size:13px;color:var(--muted);margin-bottom:5px}
+  .dir .judge{border-top:1px solid var(--rule-soft);padding-top:11px;font-size:13px;color:var(--ink)}
+  .dir .judge b{color:var(--accent)}
+  .table-scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-soft)}
+  thead th{background:#eae6dd;font-size:12px;letter-spacing:.04em;color:#3a3731;white-space:nowrap;border-bottom:1px solid var(--rule)}
+  tbody tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:600;color:var(--ink)}
+  .risk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .risk{background:var(--panel);border:1px solid var(--rule);padding:20px}
+  .risk .n{font-family:Georgia,serif;font-size:27px;color:var(--accent);line-height:1.1}
+  .risk .t{font-size:12.5px;color:var(--muted);margin-top:8px;display:block;line-height:1.6}
+  .note{font-size:13px;color:#423e37;border-left:3px solid var(--gold);padding-left:16px;margin:16px 0}
+  .steps{counter-reset:s}
+  .step{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid var(--rule-soft)}
+  .step:last-child{border-bottom:0}
+  .step .no{flex:none;width:38px;height:38px;border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:Georgia,serif;font-size:16px}
+  .step h3{font-size:16px;margin:2px 0 6px}
+  .step p{font-size:13.5px;color:var(--muted);margin:0}
+  .vars{background:var(--panel);border:1px solid var(--rule);padding:20px 24px;margin-top:22px}
+  .vars h3{font-size:15px;margin:0 0 10px}
+  .vars ol{padding-left:20px;margin:0;font-size:13px;color:var(--muted)}
+  .vars li{margin-bottom:6px}
+  .quote{font-family:var(--serif);font-size:clamp(20px,2.6vw,30px);line-height:1.55;text-align:center;margin:52px 0 30px;padding:38px 20px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+  details{border:1px solid var(--rule);background:var(--panel);padding:0 18px;margin-top:30px}
+  summary{cursor:pointer;padding:13px 0;font-size:13px;font-weight:600}
+  details ol{padding:0 0 16px 20px;margin:0;font-size:12px;color:var(--muted)}
+  details li{margin-bottom:5px}
+  footer{margin-top:46px;border-top:1px solid var(--rule);padding-top:18px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media(max-width:860px){
+    .counts{grid-template-columns:1fr 1fr}
+    .count:nth-child(2){border-right:0}
+    .count:nth-child(1),.count:nth-child(2){border-bottom:1px solid var(--rule)}
+    .tiers,.dirs,.risk-grid{grid-template-columns:1fr}
+    .wrap{padding:0 18px 70px}
+  }
+  @media(max-width:520px){
+    .counts{grid-template-columns:1fr}
+    .count{border-right:0;border-bottom:1px solid var(--rule)}
+    .count:last-child{border-bottom:0}
+    .topbar .wrap{height:auto;padding:10px 18px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a href="../index.html#portfolio">← 返回个人站 · 作品集</a>
+  <a class="dl" href="../assets/docs/AI趋势情报简报.pptx" download>下载原始 PPT（15 页）</a>
+</div></div>
+
+<div class="wrap">
+<header>
+  <p class="kicker">Future Intelligence Brief · 2025—2026</p>
+  <h1>AI 趋势情报简报</h1>
+  <p class="deck">六大前沿方向的进展、商业价值与未来判断。原稿为 15 页管理层汇报，这里按可读的文档结构重排，数字与判断保持原样。</p>
+  <div class="meta">
+    <span><b>覆盖</b> Agent · 多模态 · 端侧 AI · 具身智能 · AI 编程 · 算力芯片</span>
+    <span><b>用途</b> 行业研究 · 管理层汇报</span>
+    <span><b>时间</b> 2026.12</span>
+  </div>
+</header>
+
+<div class="counts">
+  <div class="count"><span class="n">2.52<small> 万亿美元</small></span><span class="t">全球 AI 支出 2026E · +44% YoY</span></div>
+  <div class="count"><span class="n">7,940<small> 万个</small></span><span class="t">全球活跃智能体 2026 · 2030 达 22.16 亿</span></div>
+  <div class="count"><span class="n">2,576.5<small> EFLOPS</small></span><span class="t">中国智能算力 2026E · +87.9% YoY</span></div>
+  <div class="count"><span class="n">37<small>%</small></span><span class="t">企业认可 EBIT 正向 · 44% 已规模化使用 AI</span></div>
+</div>
+
+<p class="lede"><b>总判断：</b>技术已跨过可用阈值，谁能把能力转化为可验证的业务闭环，谁才能兑现这轮投入。产业叙事从模型参数竞赛，切换为智能体自主执行与企业生产级部署。</p>
+
+<nav class="toc">
+  <a href="#summary">01 情报摘要</a><a href="#matrix">02 全景趋势矩阵</a><a href="#six">03 六大方向</a>
+  <a href="#players">04 厂商格局</a><a href="#market">05 市场预测</a><a href="#risk">06 落差与风险</a><a href="#action">07 战略建议</a>
+</nav>
+
+<section id="summary">
+  <h2><span class="num">01</span>情报摘要</h2>
+  <p class="lead">能力验证收官，2026 进入“规模调用”与“价值兑现”的兑现期。</p>
+  <div class="tiers">
+    <div class="tier"><div class="lab">算力</div><h3>战略基础设施</h3><p>算力已跃升为与电网、铁路同级的战略基础设施；中国智能算力规模 2026E 达 2,576.5 EFLOPS，同比增长 87.9%。</p></div>
+    <div class="tier"><div class="lab">智能体</div><h3>Token 增速是数量增速的 37 倍</h3><p>全球活跃智能体 2026 年约 7,940 万个，2030 年预计 22.16 亿；Token 消耗增速是智能体数量增速的 37 倍。</p></div>
+    <div class="tier"><div class="lab">投入</div><h3>2.52 万亿美元</h3><p>全球 AI 支出 2026E，同比增长 44%；算力与智能体双轮驱动，总量再上台阶。</p></div>
+    <div class="tier"><div class="lab">兑现缺口</div><h3>44% 已规模化，37% 见利润</h3><p>企业 AI 落地现实：44% 已规模化使用 AI，但仅 37% 看到利润改善，价值兑现缺口仍在。</p></div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2><span class="num">02</span>全景趋势矩阵</h2>
+  <p class="lead">气泡位置 = 商业化成熟度（横）× 技术势能（纵）；颜色对应六大方向。越靠右上，越接近“规模兑现”。</p>
+  <div class="tiers">
+    <div class="tier"><div class="lab">领跑梯队</div><h3>AI 编程 · Agent · 算力芯片</h3><p>需求真实、收入可验证，但芯片估值最贵。商业化成熟度与技术势能同时靠前。</p></div>
+    <div class="tier"><div class="lab">放量临界</div><h3>端侧 AI</h3><p>渗透率集体过半，算力重心首次从云端转向端侧，51% 以上的终端具备本地大模型能力。</p></div>
+    <div class="tier"><div class="lab">能力收敛</div><h3>多模态</h3><p>基准分逼近上限，竞争转向原生架构与长时序处理，不再以榜单分数为唯一标尺。</p></div>
+    <div class="tier"><div class="lab">待验证</div><h3>具身智能</h3><p>出货翻倍，但真正进工厂“干活”的不足一成。热度与交付之间仍有明显落差。</p></div>
+  </div>
+  <p class="note">判断：商业价值兑现速度，而非技术热度，才是本轮分化的真正标尺。</p>
+</section>
+
+<section id="six">
+  <h2><span class="num">03</span>六大方向深度扫描</h2>
+  <p class="lead">每个方向按“关键数字 → 结构变化 → 判断”压缩成一页可读卡片，数据口径见文末来源。</p>
+  <div class="dirs">
+    <article class="dir">
+      <div class="i">01 / AGENT</div>
+      <h3>从“聊天”到“干活”</h3>
+      <p class="headline">企业级智能体进入规模化元年：协议层收敛 + 推理成本下降 95%。</p>
+      <ul>
+        <li>全球 AI 智能体市场 2026E 175 亿美元，2030 超 470 亿；中国企业级 449 亿元，+111.8% YoY。</li>
+        <li>企业应用内置 Agent 比例达 40%，2025 年不足 5%。</li>
+        <li>MCP / A2A / AP2 三层协议成形；OpenAI 智能体占企业客户输出 Token 的 76%。</li>
+        <li>风险：Gartner 预测超 40% Agentic AI 项目将在 2027 年底前取消，仅约 11% 进入生产。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>胜出靠场景闭环与治理能力，不是 Demo 效果。代码与办公因边界清晰率先规模化。</div>
+    </article>
+    <article class="dir">
+      <div class="i">02 / MULTIMODAL</div>
+      <h3>分数逼近上限，架构成为分水岭</h3>
+      <p class="headline">图像问答与文本质量不再是核心区分点，两条技术路线明显分叉。</p>
+      <ul>
+        <li>全球生成式 AI 市场 2026E 1,850 亿美元；视频生成时长门槛突破 60 秒。</li>
+        <li>路线 A：结构化视觉 + 深度推理，面向金融分析、法务审核、工程设计。</li>
+        <li>路线 B：全模态原生融合，面向消费级交互、内容创作、实时助手。</li>
+        <li>基准分约 80–83%；Opus 5.5 单价下调 65%，验证“杰文斯悖论”。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>竞争从“分数”转向“架构完整度 + 单位成本”。视频生成先在企业可视化场景兑现价值。</div>
+    </article>
+    <article class="dir">
+      <div class="i">03 / EDGE AI</div>
+      <h3>端侧算力首次反超云端</h3>
+      <p class="headline">MoE 稀疏架构 + NPU 算力跃升形成共振，大模型下沉终端进入放量兑现期。</p>
+      <ul>
+        <li>全球 AI PC 2026E 1.43 亿台（+55%），中国 AI 手机 1.47 亿台（+53%）。</li>
+        <li>全球 AI 眼镜 2026 Q2 出货同比 +776%，Meta 份额 76%。</li>
+        <li>30B MoE 入端，激活仅 2B、内存小于 2.5GB；端侧算力占比达 52%。</li>
+        <li>瓶颈从算力转向存储：先进产能转向 HBM，LPDDR4/5 价格较 2025 Q4 涨约两倍。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>竞争是模型、芯片、系统、终端、生态一体化；端云协同成为标配。</div>
+    </article>
+    <article class="dir">
+      <div class="i">04 / EMBODIED</div>
+      <h3>量产元年，但“真干活”不足一成</h3>
+      <p class="headline">出货爆发与场景落地之间存在巨大落差，警惕估值透支与行业出清。</p>
+      <ul>
+        <li>2026 H1 全球人形机器人出货约 2.5 万台，同比 +432.1%；中国超 1.9 万台，占 77.9%。</li>
+        <li>2025 → 2026H1 → 2030E：1.8 → 2.5 → 75 万台，IDC 将 2030 预测上调约 50%。</li>
+        <li>热：前三季中国本体融资 818 亿元；冷：约八成用于数采、教育与商演，真正进工业的可能不足 10%。</li>
+        <li>10 月融资额环比 -67.3%，高工预计三年内 15%+ 公司被淘汰。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>竞争从硬件能力转向“技术—数据—工程—场景”闭环，触觉成为新重心。</div>
+    </article>
+    <article class="dir">
+      <div class="i">05 / CODING</div>
+      <h3>商业化最快的赛道</h3>
+      <p class="headline">SWE-bench 通过率从 1.96% 跃升至 80%+，跨过“工程师可放心托付”的临界值。</p>
+      <ul>
+        <li>Claude Code / Cursor / GitHub Copilot 合占 75–80% 收入；头部年化收入合计超 65 亿美元。</li>
+        <li>约 90% 专业开发者每周使用，68% 每天使用；2026 年 Agent 请求已超过传统工具请求。</li>
+        <li>全球市场 94.6 亿美元（2026E），CAGR 23.5%；中国 Qoder 以 47.6% 营收份额居首。</li>
+        <li>负面效应：52.8% 遭遇幻觉或错误建议，44.1% 代码审查工作量增加。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>模型能力等于定价权；企业市场真正的门槛是“信任”与可审计。</div>
+    </article>
+    <article class="dir">
+      <div class="i">06 / CHIPS</div>
+      <h3>推理成新引擎，ASIC 将首超 GPU</h3>
+      <p class="headline">算力需求从训练向应用推理外溢，但供给瓶颈与估值争议同步放大。</p>
+      <ul>
+        <li>全球 AI 芯片市场 2026E 1,635 亿美元，CAGR 21.7%；HBM 600 亿美元，缺口 43.5%。</li>
+        <li>中国 AI 芯片自给率 45%，2027E 升至 68%；华为中国份额 50%+，英伟达收缩至 8%。</li>
+        <li>ASIC 出货占比 42% → 53%（2026 → 2027E），2027 年首度超越 GPU。</li>
+        <li>Agent 单任务 Token 消耗是对话的 3–100 倍；CoWoS 产能排至 2027 年。</li>
+      </ul>
+      <div class="judge"><b>判断：</b>需求真实但分歧最大——买“单位 Token 成本下降”的确定性，而非峰值算力的估值透支。</div>
+    </article>
+  </div>
+</section>
+
+<section id="players">
+  <h2><span class="num">04</span>厂商竞争格局</h2>
+  <p class="lead">中国在端侧与具身领先，模型与算力仍由美国主导。集中度为定性判断。</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>方向</th><th>全球领先者</th><th>中国领先者</th><th>格局特征</th><th>集中度</th></tr></thead>
+    <tbody>
+      <tr><td>Agent 智能体</td><td>OpenAI · Anthropic · Google</td><td>阿里 · 字节 · 智谱</td><td>平台战争，协议标准之争</td><td>中</td></tr>
+      <tr><td>多模态</td><td>Google · OpenAI · Anthropic</td><td>通义千问 · 智谱 · 字节</td><td>多极制衡，份额快速轮动</td><td>中</td></tr>
+      <tr><td>端侧 AI</td><td>高通 · 苹果 · 联发科</td><td>华为 · 小米 · 晶晨</td><td>SoC + NPU 军备竞赛</td><td>中高</td></tr>
+      <tr><td>具身智能</td><td>Figure · 1X · Tesla</td><td>智元 · 宇树 · 优必选</td><td>中国厂商出货占全球 95%+</td><td>高（中国）</td></tr>
+      <tr><td>AI 编程</td><td>Anthropic · Cursor · GitHub</td><td>阿里 Qoder · 智谱 · 腾讯</td><td>三强合占 75–80% 收入</td><td>极高</td></tr>
+      <tr><td>算力芯片</td><td>英伟达 · 博通 · AMD</td><td>华为 · 寒武纪 · 昆仑芯</td><td>GPU 与 ASIC 双线，国产替代加速</td><td>极高</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">结论：应用层的中国力量强、基础层美国主导；AI 编程与算力芯片集中度最高，是寡头格局。</p>
+</section>
+
+<section id="market">
+  <h2><span class="num">05</span>市场规模预测</h2>
+  <p class="lead">统一折算为亿美元对比量级（端侧为人民币口径单列）；2030 多为机构预测或推算，非承诺值。</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>赛道</th><th>2026E</th><th>2030E</th><th>增速读数</th></tr></thead>
+    <tbody>
+      <tr><td>生成式 AI</td><td>1,850 亿美元</td><td>3,400 亿美元</td><td>绝对量级最大</td></tr>
+      <tr><td>AI 芯片</td><td>1,635 亿美元</td><td>3,580 亿美元</td><td>CAGR 21.7%</td></tr>
+      <tr><td>端侧 AI*</td><td>450 亿美元</td><td>1,750 亿美元</td><td>CAGR 39.6%</td></tr>
+      <tr><td>AI Agent</td><td>175 亿美元</td><td>470 亿美元</td><td>增速领跑</td></tr>
+      <tr><td>AI 编程</td><td>95 亿美元</td><td>250 亿美元</td><td>CAGR 23.5%</td></tr>
+      <tr><td>人形机器人</td><td>20 亿美元</td><td>150 亿美元</td><td>×7.5</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">*端侧 2026 为 3,219 亿元人民币折算约 450 亿美元；2030E 为推算值。判断：绝对量级仍由生成式 AI 与芯片主导，但边际增速最快的是 Agent 与端侧——价值向“执行层”和“终端侧”迁移。</p>
+</section>
+
+<section id="risk">
+  <h2><span class="num">06</span>商业化落差与资本风险</h2>
+  <p class="lead">投入—回报“剪刀差”是 2027 年最大变量：capex 已占现金流 93%。</p>
+  <div class="risk-grid">
+    <div class="risk"><span class="n">~80%</span><span class="t">部署 AI 的企业未实现净利润提升；95% 生成式 AI 试点无可衡量财务回报。</span></div>
+    <div class="risk"><span class="n">33% → 93%</span><span class="t">2023 → 2026，超大规模厂商每 1 美元经营现金要支出约 1.15 美元。</span></div>
+    <div class="risk"><span class="n">4.1 万亿</span><span class="t">2026–2028 累计 AI 资本开支（瑞银测算），美元。</span></div>
+  </div>
+  <p class="note">定价函数切换：从“给投入规模估值” → “给投入转化为自由现金流的能力估值”。融资结构已变（五大云厂年内发债约 2,960 亿美元）；若 2027 年 capex 增速回落，首当其冲的是算力芯片与光模块。</p>
+  <div class="risk-grid">
+    <div class="risk"><span class="n">1,500 亿美元</span><span class="t">2027 全球生成式 AI 市场（IDC 预测）。</span></div>
+    <div class="risk"><span class="n">ROIC ↓</span><span class="t">2026 Q3：谷歌 3.43%、亚马逊 2.82%、Meta 2.82%、微软 6.89%，环比全降。</span></div>
+    <div class="risk"><span class="n">2,960 亿美元</span><span class="t">五大云厂年内发债规模，融资结构已经改变。</span></div>
+  </div>
+</section>
+
+<section id="action">
+  <h2><span class="num">07</span>战略判断与行动建议</h2>
+  <p class="lead">从能力叙事转向价值叙事，管理层应聚焦“可验证的闭环”。</p>
+  <div class="steps">
+    <div class="step"><div class="no">01</div><div><h3>优先押注结果可验证的场景</h3><p>AI 编程与办公 Agent 边界清晰、ROI 可衡量，是最快兑现价值的入口。先在这些环节建立闭环，再向核心业务延伸。</p></div></div>
+    <div class="step"><div class="no">02</div><div><h3>算力从“买峰值”转向“买单位成本”</h3><p>关注 ASIC 放量、端云协同与推理优化，把单位 Token 成本作为核心 KPI，规避峰值算力的估值透支。</p></div></div>
+    <div class="step"><div class="no">03</div><div><h3>具身与端侧：卡位但控节奏</h3><p>端侧已过临界可加速布局；具身智能保留战略卡位，但以“真实场景交付”为投放前提，警惕融资退潮与出清。</p></div></div>
+  </div>
+  <div class="vars">
+    <h3>2027 关键观察变量</h3>
+    <ol>
+      <li>ASIC 出货是否持续超越 GPU，验证推理侧格局重估。</li>
+      <li>Agent 闭环渗透率在金融 / 制造 / 医疗能否从 0 突破。</li>
+      <li>云厂 capex 增速是否如期从约 40% 回落至 10%。</li>
+      <li>人形机器人 Q4 交付验收口径与“真干活”占比。</li>
+      <li>Token 涨价（2026 全年 30–50%）对下游应用的传导。</li>
+    </ol>
+  </div>
+  <p class="note"><b>核心原则：</b>每个论点都要有可验证的失效条件。</p>
+</section>
+
+<div class="quote">AI 的下半场，比拼的不是模型，<br>而是把能力变成现金流的速度。</div>
+
+<details>
+  <summary>来源与口径（展开）</summary>
+  <ol>
+    <li>IDC《2026 中国 AI 计算力发展评估报告》、IDC 全球人形机器人跟踪报告、IDC / 浪潮 AI 芯片数据。</li>
+    <li>麦肯锡 2026.8 调研：44% 已规模化使用 AI、37% 看到 EBIT 改善、约 80% 未实现净利润提升。</li>
+    <li>Gartner：智能体互操作与 Agentic AI 项目取消率预测、端侧与设备渗透率预测。</li>
+    <li>JetBrains 2026 开发者调查、The Business Research Company：AI 编程市场与开发者使用比例。</li>
+    <li>集微咨询《2026 端侧 AI 行业研究报告》、高工咨询、TrendForce、摩根士丹利：出货量与产业预测。</li>
+    <li>瑞银测算：2026–2028 累计 AI 资本开支 4.1 万亿美元；摩根大通、Bernstein、中金公司：估值与融资结构。</li>
+    <li>天极网《2026 AIGC 行业报告》、高盛、花旗及各厂商公开披露；不同机构口径存在差异，2030 数值为预测或推算。</li>
+  </ol>
+</details>
+
+<footer>
+  <span>行业研究 · 管理层汇报 · 2025—2026 AI 趋势情报简报 · 2026.12</span>
+  <a href="../index.html#portfolio">← 返回个人站</a>
+</footer>
+</div>
+</body>
+</html>

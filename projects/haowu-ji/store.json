@@ -1,0 +1,415 @@
+{
+  "faqs": [
+    {
+      "id": "faq_refund_01",
+      "category": "退款",
+      "question": "如何申请退款？",
+      "answer": "在「我的订单」中选择对应订单，点击「申请退款」，填写原因并提交即可。退款申请会在 1–3 个工作日内审核完成。",
+      "keywords": [
+        "退款",
+        "申请退款",
+        "怎么退",
+        "如何退",
+        "退钱"
+      ]
+    },
+    {
+      "id": "faq_refund_02",
+      "category": "退款",
+      "question": "退款多久能到账？",
+      "answer": "审核通过后，款项将原路退回：微信支付 1–3 个工作日，银行卡 3–7 个工作日，具体以支付渠道处理时间为准。",
+      "keywords": [
+        "退款到账",
+        "多久到账",
+        "几天到账",
+        "退款时间",
+        "到账"
+      ]
+    },
+    {
+      "id": "faq_refund_03",
+      "category": "退款",
+      "question": "七天无理由退货规则是什么？",
+      "answer": "签收后 7 天内，商品保持完好、不影响二次销售可申请无理由退货。定制类、拆封的音像及软件类商品不适用。",
+      "keywords": [
+        "七天无理由",
+        "7天无理由",
+        "无理由退货",
+        "退货规则",
+        "退换"
+      ]
+    },
+    {
+      "id": "faq_order_01",
+      "category": "查询订单",
+      "question": "如何查询订单物流进度？",
+      "answer": "进入「我的订单」点击订单号，即可查看实时物流轨迹；也可复制运单号到物流官网查询。",
+      "keywords": [
+        "查订单",
+        "物流",
+        "快递",
+        "运单",
+        "进度",
+        "到哪",
+        "包裹",
+        "查询订单"
+      ]
+    },
+    {
+      "id": "faq_order_02",
+      "category": "查询订单",
+      "question": "订单什么时候发货？",
+      "answer": "现货商品在付款后 24 小时内发货，预售商品以商品页标注的发货时间为准。节假日可能顺延。",
+      "keywords": [
+        "发货",
+        "什么时候发",
+        "几天发货",
+        "现货",
+        "预售"
+      ]
+    },
+    {
+      "id": "faq_order_03",
+      "category": "查询订单",
+      "question": "可以修改收货地址吗？",
+      "answer": "订单未发货前可联系客服修改收货地址；发货后无法修改，建议联系物流公司转寄。",
+      "keywords": [
+        "修改地址",
+        "收货地址",
+        "改地址",
+        "地址"
+      ]
+    },
+    {
+      "id": "faq_support_01",
+      "category": "技术支持",
+      "question": "登录时提示验证码错误怎么办？",
+      "answer": "请确认短信在 5 分钟内使用，注意区分数字 0 与字母 O；若多次失败，可切换为语音验证码或稍后重试。",
+      "keywords": [
+        "验证码",
+        "登录",
+        "登不上",
+        "登录不了",
+        "错误"
+      ]
+    },
+    {
+      "id": "faq_support_02",
+      "category": "技术支持",
+      "question": "支付失败但钱被扣了怎么办？",
+      "answer": "请先不要重复支付。支付结果通常以订单状态为准，若 30 分钟后订单仍未生效，请提供订单号，我们会在 2 小时内核对处理。",
+      "keywords": [
+        "支付失败",
+        "扣款",
+        "重复支付",
+        "钱被扣",
+        "支付"
+      ]
+    },
+    {
+      "id": "faq_support_03",
+      "category": "技术支持",
+      "question": "App 闪退或打不开怎么解决？",
+      "answer": "请依次尝试：更新至最新版本、清理缓存、重启设备、检查系统版本是否兼容。如仍无法解决，请提供机型与系统版本以便工程师排查。",
+      "keywords": [
+        "闪退",
+        "崩溃",
+        "打不开",
+        "黑屏",
+        "卡顿",
+        "故障",
+        "异常",
+        "bug"
+      ]
+    },
+    {
+      "id": "faq_support_04",
+      "category": "技术支持",
+      "question": "如何申请开具发票？",
+      "answer": "在订单详情中点击「申请开票」，填写抬头与税号后提交。电子发票将在 3 个工作日内发送至您的邮箱。",
+      "keywords": [
+        "发票",
+        "开票",
+        "报销",
+        "税号"
+      ]
+    },
+    {
+      "id": "faq_order_04",
+      "category": "查询订单",
+      "question": "如何取消订单？",
+      "answer": "未发货订单可在订单详情中直接取消，款项原路退回；已发货订单需拒收后申请退款。",
+      "keywords": [
+        "取消订单",
+        "不想要了",
+        "取消",
+        "退单"
+      ]
+    }
+  ],
+  "conversations": [
+    {
+      "id": "conv_mxouqlr46tmm2",
+      "visitorId": "web-wavimv",
+      "source": "web",
+      "status": "active",
+      "intent": "other",
+      "intentLabel": "其他咨询",
+      "confidence": 0.12,
+      "handoff": false,
+      "satisfaction": null,
+      "slots": {},
+      "messages": [],
+      "createdAt": "2026-12-15T15:24:05.152Z",
+      "updatedAt": "2026-12-15T15:24:05.152Z"
+    },
+    {
+      "id": "conv_demo_001",
+      "visitorId": "demo-visitor-01",
+      "source": "web",
+      "status": "closed",
+      "intent": "refund",
+      "intentLabel": "退款",
+      "confidence": 0.86,
+      "handoff": false,
+      "satisfaction": {
+        "score": 5,
+        "comment": "",
+        "at": "2026-12-15T15:22:18.001Z"
+      },
+      "slots": {},
+      "messages": [
+        {
+          "id": "conv_demo_001_u0",
+          "role": "user",
+          "content": "我要申请退款",
+          "at": "2026-12-15T15:17:18.001Z"
+        },
+        {
+          "id": "conv_demo_001_a0",
+          "role": "agent",
+          "content": "已记录您的退款请求。请在「我的订单」中提交退款申请，1–3 个工作日内完成审核。",
+          "intent": "refund",
+          "intentLabel": "退款",
+          "confidence": 0.86,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:18:18.001Z"
+        },
+        {
+          "id": "conv_demo_001_u1",
+          "role": "user",
+          "content": "退款多久到账？",
+          "at": "2026-12-15T15:20:18.001Z"
+        },
+        {
+          "id": "conv_demo_001_a1",
+          "role": "agent",
+          "content": "审核通过后，微信支付 1–3 个工作日到账，银行卡 3–7 个工作日，具体以支付渠道为准。",
+          "intent": "refund",
+          "intentLabel": "退款",
+          "confidence": 0.86,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:21:18.001Z"
+        }
+      ],
+      "createdAt": "2026-12-15T15:12:18.001Z",
+      "updatedAt": "2026-12-15T15:23:18.001Z"
+    },
+    {
+      "id": "conv_demo_002",
+      "visitorId": "demo-visitor-02",
+      "source": "web",
+      "status": "closed",
+      "intent": "order",
+      "intentLabel": "查询订单",
+      "confidence": 0.97,
+      "handoff": false,
+      "satisfaction": {
+        "score": 4,
+        "comment": "",
+        "at": "2026-12-15T15:22:18.001Z"
+      },
+      "slots": {},
+      "messages": [
+        {
+          "id": "conv_demo_002_u0",
+          "role": "user",
+          "content": "我的订单物流到哪了",
+          "at": "2026-12-15T15:17:18.001Z"
+        },
+        {
+          "id": "conv_demo_002_a0",
+          "role": "agent",
+          "content": "进入「我的订单」点击订单号即可查看实时物流轨迹，也可复制运单号到物流官网查询。",
+          "intent": "order",
+          "intentLabel": "查询订单",
+          "confidence": 0.97,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:18:18.001Z"
+        },
+        {
+          "id": "conv_demo_002_u1",
+          "role": "user",
+          "content": "什么时候能发货？",
+          "at": "2026-12-15T15:20:18.001Z"
+        },
+        {
+          "id": "conv_demo_002_a1",
+          "role": "agent",
+          "content": "现货商品付款后 24 小时内发货，预售商品以商品页标注时间为准。",
+          "intent": "order",
+          "intentLabel": "查询订单",
+          "confidence": 0.97,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:21:18.001Z"
+        }
+      ],
+      "createdAt": "2026-12-15T15:12:18.001Z",
+      "updatedAt": "2026-12-15T15:23:18.001Z"
+    },
+    {
+      "id": "conv_demo_003",
+      "visitorId": "demo-visitor-03",
+      "source": "web",
+      "status": "human",
+      "intent": "support",
+      "intentLabel": "技术支持",
+      "confidence": 0.95,
+      "handoff": true,
+      "satisfaction": null,
+      "slots": {},
+      "messages": [
+        {
+          "id": "conv_demo_003_u0",
+          "role": "user",
+          "content": "App 一打开就闪退",
+          "at": "2026-12-15T15:17:18.001Z"
+        },
+        {
+          "id": "conv_demo_003_a0",
+          "role": "agent",
+          "content": "请尝试更新至最新版本、清理缓存、重启设备，并检查系统版本兼容性。",
+          "intent": "support",
+          "intentLabel": "技术支持",
+          "confidence": 0.95,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:18:18.001Z"
+        },
+        {
+          "id": "conv_demo_003_u1",
+          "role": "user",
+          "content": "还是不行，转人工吧",
+          "at": "2026-12-15T15:20:18.001Z"
+        },
+        {
+          "id": "conv_demo_003_a1",
+          "role": "agent",
+          "content": "正在为您转接人工客服，请提供机型与系统版本以便工程师排查。",
+          "intent": "support",
+          "intentLabel": "技术支持",
+          "confidence": 0.95,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:21:18.001Z"
+        },
+        {
+          "id": "conv_demo_003_sys",
+          "role": "system",
+          "content": "已转接人工客服，等待接入。",
+          "at": "2026-12-15T15:23:18.001Z"
+        }
+      ],
+      "createdAt": "2026-12-15T15:12:18.001Z",
+      "updatedAt": "2026-12-15T15:23:18.001Z"
+    },
+    {
+      "id": "conv_demo_004",
+      "visitorId": "demo-visitor-04",
+      "source": "web",
+      "status": "active",
+      "intent": "order",
+      "intentLabel": "查询订单",
+      "confidence": 0.9,
+      "handoff": false,
+      "satisfaction": null,
+      "slots": {},
+      "messages": [
+        {
+          "id": "conv_demo_004_u0",
+          "role": "user",
+          "content": "可以改收货地址吗？",
+          "at": "2026-12-15T15:20:18.001Z"
+        },
+        {
+          "id": "conv_demo_004_a0",
+          "role": "agent",
+          "content": "未发货订单可联系客服修改收货地址；发货后建议联系物流公司转寄。",
+          "intent": "order",
+          "intentLabel": "查询订单",
+          "confidence": 0.9,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:21:18.001Z"
+        }
+      ],
+      "createdAt": "2026-12-15T15:15:18.001Z",
+      "updatedAt": "2026-12-15T15:23:18.001Z"
+    },
+    {
+      "id": "conv_demo_005",
+      "visitorId": "demo-visitor-05",
+      "source": "web",
+      "status": "closed",
+      "intent": "refund",
+      "intentLabel": "退款",
+      "confidence": 0.81,
+      "handoff": false,
+      "satisfaction": {
+        "score": 3,
+        "comment": "",
+        "at": "2026-12-15T15:22:18.001Z"
+      },
+      "slots": {},
+      "messages": [
+        {
+          "id": "conv_demo_005_u0",
+          "role": "user",
+          "content": "七天无理由怎么退？",
+          "at": "2026-12-15T15:20:18.001Z"
+        },
+        {
+          "id": "conv_demo_005_a0",
+          "role": "agent",
+          "content": "签收后 7 天内，商品保持完好可申请无理由退货，定制类商品不适用。",
+          "intent": "refund",
+          "intentLabel": "退款",
+          "confidence": 0.81,
+          "source": "local",
+          "faqIds": [],
+          "at": "2026-12-15T15:21:18.001Z"
+        }
+      ],
+      "createdAt": "2026-12-15T15:15:18.001Z",
+      "updatedAt": "2026-12-15T15:23:18.001Z"
+    }
+  ],
+  "settings": {
+    "adminPassword": "[已移除]",
+    "transferThreshold": 0.34,
+    "llm": {
+      "enabled": false,
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini",
+      "apiKey": ""
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-15T00:00:00.000Z",
+    "version": 1
+  }
+}

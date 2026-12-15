@@ -2052,6 +2052,16 @@ window.lucide = (function () {
       <div id="portfolio" class="sub-sec scroll-mt-28">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" id="portfolioGrid"></div>
       </div>
+      <div id="research" class="sub-sec scroll-mt-28">
+        <div class="sub-head mb-5 mt-8 flex items-start gap-3 border-t border-white/10 pt-6">
+          <span class="icon-tile"><i data-lucide="bar-chart-3" class="h-5 w-5"></i></span>
+          <div>
+            <h3 class="text-[18px] font-extrabold tracking-[-.01em] text-white">研究与演示</h3>
+            <p class="mt-1 text-[12.5px] text-slate-400">行业简报 · 企业智能体调研 · 可交互门店演示 · 客服知识库</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="researchGrid"></div>
+      </div>
       <div id="workflows" class="sub-sec scroll-mt-28">
         <div class="sub-head mb-5 mt-8 flex items-start gap-3 border-t border-white/10 pt-6">
           <span class="icon-tile"><i data-lucide="network" class="h-5 w-5"></i></span>
@@ -3061,6 +3071,30 @@ const portfolioItems = [
   }
 ];
 
+/* 1c-4. 研究与演示：四份独立文件统一在这里露出，不混进上线应用口径 */
+const researchItems = [
+  {
+    icon: "bar-chart-3", title: "AI 趋势情报简报", cat: "行业研究",
+    desc: "15 页管理层汇报重排成可读长文：六大方向、厂商格局、市场预测、资本风险与战略建议，原始 PPT 可下载。",
+    stat: "15 页 · 六大方向", link: "library/ai-trend-brief.html", linkLabel: "阅读简报"
+  },
+  {
+    icon: "bot", title: "企业智能体落地调研", cat: "调研报告",
+    desc: "按客服、研发、数据分析三段梳理具名案例，区分已确认部署、厂商演示与信息不足，并给出落地条件与限制。",
+    stat: "20 例已确认部署", link: "library/enterprise-agents-research.html", linkLabel: "打开报告"
+  },
+  {
+    icon: "layout-grid", title: "好物集 · 门店演示", cat: "可交互演示",
+    desc: "生活方式器物精选站：轮播、分类筛选、商品详情、收藏与登录态，接 WorkBuddy 云服务，页脚可直达客服知识库。",
+    stat: "站内可交互", link: "projects/haowu-ji/index.html", linkLabel: "进入演示"
+  },
+  {
+    icon: "server", title: "客服知识库与会话样本", cat: "数据结构",
+    desc: "把 store.json 做成可检索页面：11 条 FAQ 按分类筛选，6 段会话按意图、置信度与满意度展开查看。",
+    stat: "11 条 FAQ · 6 段会话", link: "projects/haowu-ji/faq.html", linkLabel: "检索数据"
+  }
+];
+
 /* ==================================================================
    1d. 碎语数据
    ================================================================== */
@@ -3443,6 +3477,7 @@ const NAV_TREE = [
       { href: "#essay", label: "刊载文章" },
       { href: "#note", label: "读站笔记" },
       { href: "#portfolio", label: "作品集" },
+      { href: "#research", label: "研究与演示" },
       { href: "#workflows", label: "AI 工作流库" },
       { href: "#murmurs", label: "碎语" },
       { href: "#media", label: "自媒体中心" },
@@ -4508,6 +4543,31 @@ function renderPortfolio() {
   });
 }
 
+function renderResearch() {
+  const wrap = $("#researchGrid");
+  if (!wrap) return;
+  researchItems.forEach((p, i) => {
+    const card = el("a", "placeholder-card group rounded-2xl reveal d-" + ((i % 4) + 1) + " p-6 flex flex-col gap-3");
+    card.href = p.link;
+    card.setAttribute("aria-label", p.title + " · " + (p.linkLabel || ""));
+    card.innerHTML = `
+      <div class="flex items-start justify-between">
+        <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400">
+          ${icon(p.icon, "h-5 w-5")}
+        </span>
+        <span class="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-medium text-cyan-300">${esc(p.cat)}</span>
+      </div>
+      <div>
+        <h3 class="text-[15px] font-bold text-slate-200">${esc(p.title)}</h3>
+        <p class="mt-1 text-[12px] leading-relaxed text-slate-500">${esc(p.desc)}</p>
+      </div>
+      <p class="mt-auto flex items-center gap-1 text-[11px] font-semibold text-cyan-300/90">${esc(p.stat)}
+        <span class="ml-auto inline-flex items-center gap-0.5 text-slate-500 transition group-hover:text-cyan-300">${esc(p.linkLabel || "")}${icon("arrow-up-right", "h-3 w-3")}</span>
+      </p>`;
+    wrap.appendChild(card);
+  });
+}
+
 /* ==================================================================
    4d. 3D 倾斜交互（仅桌面 pointer:fine）
    ================================================================== */
@@ -4880,7 +4940,14 @@ function buildCmdIndex() {
     const aw = r.querySelector(".hl-rec-award b");
     add("竞赛", nm && nm.textContent.trim(), aw ? aw.textContent.trim() : "", "#highlights");
   });
-  $$("#portfolioGrid h3").forEach((n) => add("作品集", n.textContent, "", "#portfolio"));
+  $$("#portfolioGrid h3").forEach((n) => {
+    const a = n.closest("a");
+    add("作品集", n.textContent, "", a ? a.getAttribute("href") : "#portfolio");
+  });
+  $$("#researchGrid h3").forEach((n) => {
+    const a = n.closest("a");
+    add("研究与演示", n.textContent, "", a ? a.getAttribute("href") : "#research");
+  });
   $$("#thoughtsFeed h3").forEach((n) => add("长文", n.textContent, "", "#thoughts"));
   // 技能：分组 + 具体条目
   $$("#skillGrid .skill-group").forEach((g) => {
@@ -5106,7 +5173,7 @@ function observeReveal(container) {
 }
 function initReveal() {
   // 为容器内卡片添加顺序延迟，实现视差渐入效果
-  ["#hlGrid", "#projGrid", "#skillGrid", "#awardList", "#certGrid", "#entranceGrid", "#ossGrid", "#portfolioGrid", "#gbFeed", "#friendsGrid", "#ossLiveGrid", "#murmurFeed", "#mediaPlatforms", "#mediaContent", "#cognitionGrid", "#thoughtsFeed", "#wfGrid"].forEach((sel) => {
+  ["#hlGrid", "#projGrid", "#skillGrid", "#awardList", "#certGrid", "#entranceGrid", "#ossGrid", "#portfolioGrid", "#researchGrid", "#gbFeed", "#friendsGrid", "#ossLiveGrid", "#murmurFeed", "#mediaPlatforms", "#mediaContent", "#cognitionGrid", "#thoughtsFeed", "#wfGrid"].forEach((sel) => {
     observeReveal($(sel));
   });
 
@@ -6112,6 +6179,7 @@ function buildJsonLdEmail() {
   renderCerts();
   renderOSSProjects();
   renderPortfolio();
+  renderResearch();
   renderMurmurs();
   renderMedia();
   renderCognition();
@@ -8545,6 +8613,7 @@ window.PX_PAGES = (function () {
     "essay": "creation",
     "note": "creation",
     "portfolio": "creation",
+    "research": "creation",
     "workflows": "creation",
     "murmurs": "creation",
     "media": "creation",
