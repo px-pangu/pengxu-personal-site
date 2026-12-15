@@ -1,5 +1,6 @@
 -- 个人网站 · 公开留言板（Supabase）
 -- 在 Supabase Dashboard → SQL Editor 里整段执行一次即可。
+-- 注意：执行前请关闭浏览器的网页自动翻译，否则代码会被翻译成中文导致语法错误。
 --
 -- 权限设计：
 --   · 所有访客（anon）可读公开列：id / created_at / name / text / reply / replied_at

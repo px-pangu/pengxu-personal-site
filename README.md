@@ -1,7 +1,8 @@
 # 彭栩 · 个人网站
 
 > 电气工程及其自动化大一在读，AI Agent 工作流 / 嵌入式软硬件方向。
-> 一个**单文件 HTML + PWA** 的九页个人简历站，零构建、零框架、零外部服务，浏览器打开即用。
+> 一个**单文件 HTML + PWA** 的九页个人简历站，零构建、零框架，浏览器打开即用。
+> 仅两处可选云服务：Supabase 公开留言板、Umami 访问统计；不配置时自动退回本地模式。
 
 [![HTML](https://img.shields.io/badge/HTML-single%20file-0ea5e9?style=flat-square)](index.html)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-6366f1?style=flat-square)](sw.js)
@@ -19,7 +20,7 @@
 | 竞赛 | 瑞萨杯拓新奖、新生杯一等奖、iCAN 省级三等奖、I2C 扫描实验台 |
 | 能力 | 技能矩阵、工具链、教育背景、获奖与证书 |
 | 创作 | 长文、读站笔记、作品集、AI 工作流库、碎语、自媒体 / 认知 / 思想中心 |
-| 互动 | 留言板、友链、申请表单 |
+| 互动 | 公开留言板（Supabase，全站可见，站主后台回复）、友链、申请表单 |
 
 其他细节：27 枚关键词标签按真实宽度均分断行；页尾圆钮点开全站导航（与顶部导航共用 `NAV_TREE`）；深浅双主题、响应式三档断点；四档视口（1366 / 1024 / 820 / 390）无横向溢出。
 
@@ -55,6 +56,7 @@ python -m http.server 8899
 │   ├── faq.html                store.json 的可检索阅读页
 │   ├── store.json              公开副本已移除后台口令 / API Key
 │   └── assets/*.svg            兜底数据的本地线稿图
+├── supabase/guestbook.sql   # 留言板建表脚本（表 / RLS / 列级权限 / 欢迎语）
 ├── assets/                 # 照片、证书、文档、海报
 └── icon-* / favicon*       # PWA 图标
 ```
@@ -66,6 +68,11 @@ python -m http.server 8899
 - **量化断行**：关键词标签先量真实宽度、模拟自然折行，再把总宽均分到每行，避免“首行满、末行剩两个”。
 - **PWA**：`sw.js` 里的 `CACHE` 版本号必须在每次改版时递增，否则用户会看到旧缓存。
 - **可访问性**：导航按钮带 `aria-expanded` / `aria-controls`，Esc 与点击外部均可关闭面板；`prefers-reduced-motion` 与打印样式有单独降级。
+
+## 可选云服务
+
+- **留言板（Supabase）**：在 Supabase 建项目，到 SQL Editor 执行 `supabase/guestbook.sql`，把 Project URL 与 `sb_publishable_...` 公钥填进 `index.html` 的 `supabase-url` / `supabase-anon-key` 两个 meta 即可。权限设计：匿名只能读公开列（`contact` 联系方式列仅站主在 Table Editor 可见）、只能插入，不能改删；回复由站主在 Table Editor 填 `reply` 列。未配置时留言板退回 `localStorage` 本地模式。
+- **访问统计（Umami）**：`index.html` 的 `umami-host` / `umami-website-id` 两个 meta，hash 切页会自动计数；不填则完全不加载统计脚本。
 
 ## 部署
 
