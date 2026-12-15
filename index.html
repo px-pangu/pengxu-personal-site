@@ -56,13 +56,11 @@
 
 <title>彭栩 · AI 内容创作者 / 独立开发者</title>
 
-<!-- 访问统计（Umami 自托管）
-     用法：把下面两个空配置项填上就行 ——
-       data-website-id  = Umami 后台新建站点后给的站点 ID（形如 8 位字符）；
-       UMAMI_HOST       = 你的 Umami 实例地址，用官方云则是 https://cloud.umami.is。
-     两项都没填时不注入任何脚本，不会出现无效请求；填了才异步加载。 -->
-<meta name="umami-host" content="">
-<meta name="umami-website-id" content="">
+<!-- 访问统计（Umami 官方云 · 无 Cookie / 无需隐私弹窗）
+     host 与 Website ID 已配好；页面加载时异步注入脚本。
+     Website ID 对应关系：pengxu.netlify.app → 02972fe8-6e55-4e34-a8a9-74ab43d687da -->
+<meta name="umami-host" content="https://cloud.umami.is">
+<meta name="umami-website-id" content="02972fe8-6e55-4e34-a8a9-74ab43d687da">
 <script>
   (function () {
     var host = (document.querySelector('meta[name="umami-host"]') || {}).content || "";
