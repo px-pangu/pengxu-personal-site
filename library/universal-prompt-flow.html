@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 万能提示词工作生成流 · 规范化指南</title>
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --panel: #ffffff;
+    --ink: #2b2a27;
+    --ink-soft: #6b6862;
+    --accent: #5a6b4f;
+    --accent-deep: #3e4a37;
+    --accent-light: #eef1ea;
+    --gold: #b8935a;
+    --line: #e6e2da;
+    --num-bg: #f0ede6;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(60, 55, 45, .07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    padding-bottom: 80px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* ===== Hero ===== */
+  header {
+    background: linear-gradient(135deg, #ece9e2 0%, #f4f2ee 55%, #eef1ea 100%);
+    border-bottom: 1px solid var(--line);
+    padding: 72px 0 56px;
+    text-align: center;
+  }
+  .chapter-tag {
+    display: inline-block;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 4px;
+    padding: 4px 18px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  header h1 { font-size: 34px; letter-spacing: 1px; font-weight: 700; }
+  header h1 span { color: var(--accent); }
+  header p.sub {
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 640px;
+    margin-left: auto; margin-right: auto;
+  }
+  .formula {
+    margin-top: 28px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 12px 26px;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .formula .plus { color: var(--gold); font-weight: 700; }
+  .formula .chip {
+    background: var(--accent-light);
+    color: var(--accent-deep);
+    padding: 4px 14px;
+    border-radius: 999px;
+  }
+
+  /* ===== Section ===== */
+  section { padding-top: 56px; }
+  .sec-head { text-align: center; margin-bottom: 36px; }
+  .sec-head h2 {
+    font-size: 24px;
+    display: inline-block;
+    position: relative;
+    padding-bottom: 12px;
+  }
+  .sec-head h2::after {
+    content: "";
+    position: absolute; left: 50%; bottom: 0;
+    transform: translateX(-50%);
+    width: 44px; height: 3px;
+    background: var(--gold); border-radius: 2px;
+  }
+  .sec-head p { color: var(--ink-soft); font-size: 14px; margin-top: 10px; }
+
+  /* ===== Workflow steps ===== */
+  .steps { position: relative; }
+  .steps::before {
+    content: "";
+    position: absolute;
+    left: 27px; top: 20px; bottom: 20px;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--accent) 0 6px, transparent 6px 12px);
+    opacity: .35;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    gap: 22px;
+    margin-bottom: 26px;
+  }
+  .step-num {
+    flex: none;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 20px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 6px var(--bg), 0 4px 12px rgba(60,55,45,.18);
+    z-index: 1;
+  }
+  .step-card {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    box-shadow: var(--shadow);
+  }
+  .step-card h3 { font-size: 17px; margin-bottom: 4px; }
+  .step-card .goal {
+    font-size: 12px; color: var(--gold);
+    font-weight: 600; letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .step-card ul { list-style: none; margin: 8px 0 14px; }
+  .step-card ul li {
+    padding-left: 18px;
+    position: relative;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .step-card ul li::before {
+    content: "";
+    position: absolute; left: 0; top: 11px;
+    width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+  }
+  .prompt-box {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--accent-deep);
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    white-space: pre-wrap;
+  }
+  .prompt-box .ph { color: var(--gold); font-weight: 600; }
+  .prompt-label {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* ===== Three modules grid ===== */
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .module {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+  }
+  .module .m-num {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--num-bg);
+    border: 1px solid var(--line);
+    color: var(--accent-deep);
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .module h3 { font-size: 17px; margin-bottom: 4px; }
+  .module .m-sub { font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 2px; margin-bottom: 12px; }
+  .module p { font-size: 13.5px; color: var(--ink-soft); flex: 1; }
+  .module .m-example {
+    margin-top: 16px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--accent-deep);
+    line-height: 1.7;
+  }
+  .module .m-example b { color: var(--accent); font-size: 11px; letter-spacing: 2px; }
+
+  /* ===== Table ===== */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+  .spec-table th {
+    background: var(--accent-deep);
+    color: #fff;
+    text-align: left;
+    padding: 13px 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 13.5px;
+  }
+  .spec-table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .spec-table code {
+    background: var(--accent-light);
+    color: var(--accent-deep);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: Consolas, monospace;
+  }
+
+  /* ===== Case ===== */
+  .case {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 30px 32px;
+  }
+  .case h3 { font-size: 17px; margin-bottom: 16px; color: var(--accent-deep); }
+  .case pre {
+    background: #faf9f6;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+    font-size: 13.5px;
+    line-height: 2;
+    white-space: pre-wrap;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .case pre .k { color: var(--accent); font-weight: 700; }
+  .case .note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: var(--accent-light);
+    border-radius: 8px;
+    padding: 10px 16px;
+  }
+
+  /* ===== Checklist ===== */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .check-item {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    box-shadow: var(--shadow);
+  }
+  .check-item::before {
+    content: "✓";
+    flex: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 3px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 70px;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    letter-spacing: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .modules { grid-template-columns: 1fr; }
+    .check-grid { grid-template-columns: 1fr; }
+    .steps::before { display: none; }
+    .step { flex-direction: column; gap: 10px; }
+    .step-num { align-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="chapter-tag">CHAPTER 02 · 核心工具</div>
+    <h1>AI 万能<span>提示词</span>工作生成流</h1>
+    <p class="sub">三大核心模块 · 适用于脚本、聊本、人物、场景等所有向内生成场景。本指南将图片中的框架细化为可落地的标准化流程与精确提示词模板。</p>
+    <div class="formula">
+      <span class="chip">① 身份设定</span><span class="plus">+</span>
+      <span class="chip">② 需求描述</span><span class="plus">+</span>
+      <span class="chip">③ 细节约束</span><span class="plus">+</span>
+      <span class="chip">④ 输出格式</span><span class="plus">+</span>
+      <span class="chip">⑤ 迭代优化</span>
+      <span style="color:var(--ink-soft);font-weight:400;margin-left:6px;">= 一条规范提示词</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 三大核心模块 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>三大核心模块</h2>
+      <p>图片框架的规范化重述 —— 每个模块都有明确的职责边界与写法标准</p>
+    </div>
+    <div class="modules">
+      <div class="module">
+        <div class="m-num">1</div>
+        <h3>给 AI 设定专属身份</h3>
+        <div class="m-sub">定位 · 垂直专家</div>
+        <p>打造「谁」在回答问题。为 AI 指定一个具体、垂直、有年限与专长方向的专业角色，让输出对标行业专业标准。身份越具体，输出的专业深度与语言风格越稳定。</p>
+        <div class="m-example"><b>示 例</b><br>「你是一名拥有 10 年经验的美食短视频编导，专注于探店类内容的脚本创作与镜头语言设计。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">2</div>
+        <h3>清晰说出核心需求</h3>
+        <div class="m-sub">内容 · 逻辑 · 细节 · 风格</div>
+        <p>说清「要做什么」。明确任务类型（写脚本 / 做计划 / 生成图片描述）、核心主题、关键要素与情感基调，避免模糊词，用可量化的描述代替形容词堆砌。</p>
+        <div class="m-example"><b>示 例</b><br>「请写一条 30 秒左右的城市夜景短视频脚本，主题为城市灯光变化，镜头平滑过渡，突出繁华、灯光与车流，氛围为温暖治愈。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">3</div>
+        <h3>设定回答输出格式</h3>
+        <div class="m-sub">展现 · 结构 · 排版</div>
+        <p>定义「长什么样」。指定输出结构（分镜表、模块清单、编号列表等），让 AI 产出的内容可直接拿来使用，省去二次整理成本。</p>
+        <div class="m-example"><b>示 例</b><br>「输出格式为分镜表，包含【主题、段落时长、画面镜头、台词文案、背景音乐】五个字段，按序号逐行输出。」</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 五步工作生成流 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>AI 提示词工作生成流 · 五步细化</h2>
+      <p>从模糊想法到规范提示词的标准流程，每一步都有明确的动作与产出</p>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-card">
+          <h3>明确目标与场景</h3>
+          <div class="goal">STEP 1 · 想清楚「为什么做、给谁用」</div>
+          <ul>
+            <li>确定产出用途：短视频脚本 / 聊天剧本 / 人设文案 / 图片生成描述……</li>
+            <li>确定受众与平台：抖音、视频号、公众号、内部汇报……</li>
+            <li>确定最终验收标准：时长？字数？风格？发布后要达到什么效果？</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">自检句式</span>我要生成「<span class="ph">产物类型</span>」，用于「<span class="ph">平台/场景</span>」，给「<span class="ph">目标受众</span>」看，成功的标准是「<span class="ph">可量化验收条件</span>」。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-card">
+          <h3>设定专属身份</h3>
+          <div class="goal">STEP 2 · 对应模块一：定位 + 垂直专家</div>
+          <ul>
+            <li>公式：<b>年限资历 + 垂直领域 + 专长方向</b>，三者缺一不可</li>
+            <li>垂直领域必须与任务严格对齐（写脚本→编导，写文案→文案策划，做图→视觉设计师）</li>
+            <li>可追加「工作风格」约束，如：注重数据、口语化表达、反对套话</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">标准句式</span>你是一名拥有 <span class="ph">X 年</span>经验的<span class="ph">垂直领域</span>专家，专注于「<span class="ph">具体方向</span>」，擅长「<span class="ph">核心能力</span>」，表达风格「<span class="ph">风格约束</span>」。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-card">
+          <h3>清晰说出核心需求</h3>
+          <div class="goal">STEP 3 · 对应模块二：内容 + 逻辑 + 细节 + 风格</div>
+          <ul>
+            <li>用「任务动词」开头：请写 / 请生成 / 请设计 / 请分析</li>
+            <li>四要素逐项交代：<b>主题</b>（做什么）、<b>要素</b>（必须包含什么）、<b>量化指标</b>（时长/字数/条数）、<b>情感基调</b>（温暖/悬疑/专业）</li>
+            <li>把模糊形容词翻译成可执行描述：「好看」→「低饱和莫兰迪色调、简洁留白构图」</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">标准句式</span>请<span class="ph">任务动词</span>：一条 <span class="ph">30 秒</span>左右的「<span class="ph">内容类型</span>」，主题为「<span class="ph">核心主题</span>」，需包含「<span class="ph">关键要素 A / B / C</span>」，整体基调为「<span class="ph">情感风格</span>」，禁止「<span class="ph">负面清单</span>」。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-card">
+          <h3>设定输出格式</h3>
+          <div class="goal">STEP 4 · 对应模块三：展现 + 结构 + 排版</div>
+          <ul>
+            <li>指定结构载体：分镜表 / 编号列表 / 模块化清单 / Markdown 表格</li>
+            <li>逐字段定义内容项，AI 按字段填充，产出即可直接使用</li>
+            <li>必要时限定字数与条数上限，防止冗长发散</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">标准句式</span>输出格式为「<span class="ph">分镜表/模块清单</span>」，包含【<span class="ph">字段1</span>，<span class="ph">字段2</span>，<span class="ph">字段3</span>……】共 <span class="ph">N</span> 个模块，每模块不超过 <span class="ph">X 字</span>，按序号逐项输出。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-card">
+          <h3>审阅与迭代优化</h3>
+          <div class="goal">STEP 5 · 闭环：不满意就定向修正，而非重写提示词</div>
+          <ul>
+            <li>对照验收标准逐项检查：主题是否跑偏？要素是否齐全？格式是否规范？</li>
+            <li>用「保留 + 修改」句式迭代，锁住已满意的部分，只改问题点</li>
+            <li>好的产出可反哺提示词：把有效表述沉淀为个人提示词模板库</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">迭代句式</span>整体保留，仅修改第 <span class="ph">N</span> 部分：把「<span class="ph">现状描述</span>」调整为「<span class="ph">期望描述</span>」，其余内容保持不变。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 规范化对照表 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>模糊表达 → 规范表达 对照表</h2>
+      <p>提示词精确化的核心技巧：把形容词翻译成可执行的量化描述</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:22%">模糊表达</th><th style="width:36%">规范表达</th><th>技巧说明</th></tr>
+      <tr><td>“写得专业一点”</td><td><code>对标行业头部账号文案水准，术语准确、逻辑闭环</code></td><td>把抽象要求落到具体参照物上</td></tr>
+      <tr><td>“短一点 / 长一点”</td><td><code>控制在 300 字以内 / 扩展至 800 字并增加 2 个案例</code></td><td>一切描述量化为数字</td></tr>
+      <tr><td>“画面要好看”</td><td><code>低饱和暖色调，浅景深，黄金时段光线，构图留白 1/3</code></td><td>视觉需求拆解为镜头/色彩参数</td></tr>
+      <tr><td>“有趣一点”</td><td><code>加入反转梗与口语化短句，每 10 秒设置一个记忆点</code></td><td>风格诉求转化为结构化手法</td></tr>
+      <tr><td>“不要太啰嗦”</td><td><code>禁止使用“综上所述”等总结套话，禁止重复已有信息</code></td><td>用负面清单明确禁止项</td></tr>
+      <tr><td>“帮我写个脚本”</td><td><code>请写一条 30 秒竖屏探店短视频脚本，含开场钩子、3 个卖点场景、结尾引导关注</code></td><td>任务动词 + 类型 + 结构 + 要素</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ 完整案例 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>完整示范案例 · 城市夜景短视频脚本</h2>
+      <p>五步流程组装成的一条完整规范提示词，可直接复制套用</p>
+    </div>
+    <div class="case">
+      <h3>📋 组装后的完整提示词</h3>
+      <pre><span class="k">【身份】</span>你是一名拥有 10 年经验的城市短视频编导，专注于城市风光与夜景题材的镜头语言设计，擅长用平滑运镜营造氛围感。
+
+<span class="k">【需求】</span>请写一条 30 秒左右的城市夜景短视频脚本，主题为「城市灯光渐次亮起的变化过程」，镜头过渡平滑自然，突出城市的繁华、灯光与车流，整体基调为温暖治愈。
+
+<span class="k">【约束】</span>禁用快切镜头；每段镜头描述不超过 40 字；台词口语化，不超过 2 句。
+
+<span class="k">【输出格式】</span>输出格式为分镜表，包含【序号、段落时长、画面镜头、台词文案、背景音乐】五个字段，共 5 个分镜，按序号逐行输出。</pre>
+      <div class="note">💡 案例要点：身份与任务领域严格对齐（短视频→编导）；时长、基调、负面约束全部量化；输出字段直接决定产出可用性 —— 这正是图片中「三大核心模块」在实战中的组合方式。</div>
+    </div>
+  </section>
+
+  <!-- ============ 发布前自检清单 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>提示词发布前自检清单</h2>
+      <p>发送前逐项勾选，一次到位，减少来回返工</p>
+    </div>
+    <div class="check-grid">
+      <div class="check-item">身份是否包含<b>年限 + 领域 + 专长</b>三要素，且与任务对齐？</div>
+      <div class="check-item">需求是否说清了<b>主题、要素、量化指标、基调</b>四要素？</div>
+      <div class="check-item">是否把所有模糊形容词翻译成了<b>可执行描述</b>？</div>
+      <div class="check-item">输出格式是否逐<b>字段定义</b>，AI 产出可直接使用？</div>
+      <div class="check-item">是否写明了<b>禁止项（负面清单）</b>？</div>
+      <div class="check-item">迭代时是否使用「保留 + 定向修改」句式而非全盘重写？</div>
+    </div>
+  </section>
+
+  <footer>AI 万能提示词工作生成流 · 基于「身份 × 需求 × 格式」三大核心模块规范化细化</footer>
+
+</div>
+</body>
+</html>

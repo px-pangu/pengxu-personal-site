@@ -1,0 +1,4 @@
+*.bak-*
+_comb.html
+.DS_Store
+Thumbs.db

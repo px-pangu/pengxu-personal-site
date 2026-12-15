@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>18 个开源免费 ComfyUI 工作流 · 一口气全部分享</title>
+<meta name="description" content="整理自 @Bob同学「挑战用AI做100件事」第116期：音频 4 个 + 视频 6 个 + 图片 8 个，共 18 个开源免费 ComfyUI 工作流。">
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#111721; --panel2:#0d131c; --line:#1e2836;
+    --txt:#e6edf3; --sub:#8b98a9; --dim:#5c6a7d;
+    --cyan:#22d3ee; --green:#4ade80; --yellow:#facc15; --purple:#a78bfa; --rose:#fb7185;
+    --audio:#facc15; --video:#22d3ee; --image:#4ade80;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(34,211,238,.3)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- 头部 ---------- */
+  header{
+    position:relative; overflow:hidden;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(800px 400px at 15% -10%, rgba(34,211,238,.10), transparent 60%),
+      radial-gradient(700px 380px at 85% -20%, rgba(74,222,128,.08), transparent 60%),
+      radial-gradient(500px 300px at 50% 110%, rgba(250,204,21,.05), transparent 60%);
+  }
+  .hero{padding:72px 0 56px}
+  .crumb{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:600;color:var(--sub);
+    border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;background:rgba(255,255,255,.02);
+    letter-spacing:.02em;
+  }
+  .crumb b{color:var(--yellow)}
+  h1{
+    margin:22px 0 6px;font-size:clamp(30px,5.2vw,48px);
+    font-weight:900;letter-spacing:-.02em;line-height:1.18;
+  }
+  h1 .y{color:var(--yellow)}
+  h1 .c{color:var(--cyan)}
+  h1 .g{color:var(--green)}
+  .hero-sub{margin-top:14px;max-width:640px;color:var(--sub);font-size:15px}
+  .hero-sub a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed rgba(34,211,238,.4)}
+  .hero-sub a:hover{border-bottom-style:solid}
+
+  .stat-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .stat{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;background:var(--panel2);
+  }
+  .stat .num{font-size:24px;font-weight:900;letter-spacing:-.02em}
+  .stat .lbl{font-size:12px;color:var(--sub)}
+  .stat.a .num{color:var(--audio)} .stat.v .num{color:var(--video)} .stat.i .num{color:var(--image)} .stat.t .num{color:var(--txt)}
+
+  /* ---------- 工具条 ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,14,20,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .toolbar-in{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .fbtn{
+    border:1px solid var(--line);background:transparent;color:var(--sub);
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    padding:7px 16px;border-radius:999px;transition:.18s;
+  }
+  .fbtn:hover{color:var(--txt);border-color:#2b3850}
+  .fbtn.on{color:#06121a;background:var(--cyan);border-color:var(--cyan);font-weight:800}
+  .search{
+    flex:1;min-width:180px;max-width:320px;margin-left:auto;
+    border:1px solid var(--line);border-radius:999px;
+    background:var(--panel2);color:var(--txt);
+    font:inherit;font-size:13px;padding:8px 16px;outline:none;transition:.18s;
+  }
+  .search::placeholder{color:var(--dim)}
+  .search:focus{border-color:rgba(34,211,238,.5)}
+
+  /* ---------- 分区 ---------- */
+  section{padding:52px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .sec-head h2{font-size:24px;font-weight:900;letter-spacing:-.01em}
+  .sec-head .cnt{font-size:13px;font-weight:700;color:var(--dim)}
+  .sec-desc{color:var(--sub);font-size:13.5px;margin-bottom:22px}
+  .sec-audio h2{color:var(--audio)} .sec-video h2{color:var(--video)} .sec-image h2{color:var(--image)}
+  .divider{height:1px;background:var(--line);margin-top:44px}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .card{
+    position:relative;display:flex;gap:16px;
+    border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    padding:20px;transition:.2s;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 auto 0 0;width:3px;
+    background:var(--ac,var(--cyan));opacity:.85;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#2b3850;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .card.hide{display:none}
+  .idx{
+    flex:none;width:44px;height:44px;display:grid;place-items:center;
+    border-radius:12px;font-size:17px;font-weight:900;
+    color:var(--ac,var(--cyan));
+    border:1px solid color-mix(in srgb,var(--ac,var(--cyan)) 30%,transparent);
+    background:color-mix(in srgb,var(--ac,var(--cyan)) 10%,transparent);
+  }
+  .card h3{font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+  .card p{margin-top:6px;font-size:13px;color:var(--sub)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tag{
+    font-size:11px;font-weight:700;color:var(--sub);
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;
+    background:rgba(255,255,255,.02);
+  }
+  .tag.hl{color:var(--ac,var(--cyan));border-color:color-mix(in srgb,var(--ac,var(--cyan)) 35%,transparent)}
+  .empty{display:none;padding:48px 0;text-align:center;color:var(--dim);font-size:14px}
+  .empty.show{display:block}
+
+  /* ---------- 使用指南 ---------- */
+  .guide{
+    margin:56px 0 0;border:1px solid var(--line);border-radius:18px;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    padding:32px;
+  }
+  .guide h2{font-size:20px;font-weight:900;margin-bottom:6px}
+  .guide .note{font-size:13px;color:var(--sub);margin-bottom:22px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;counter-reset:st}
+  .step{
+    border:1px solid var(--line);border-radius:14px;padding:16px;
+    background:rgba(255,255,255,.02);font-size:13px;color:var(--sub);position:relative;
+  }
+  .step b{display:block;color:var(--txt);font-size:13.5px;margin-bottom:4px}
+  .step::before{
+    counter-increment:st;content:counter(st);
+    display:inline-grid;place-items:center;width:22px;height:22px;
+    border-radius:7px;background:rgba(34,211,238,.12);color:var(--cyan);
+    font-size:12px;font-weight:800;margin-bottom:8px;
+  }
+  .hw{margin-top:18px;font-size:12.5px;color:var(--dim)}
+  .hw code{
+    font-family:ui-monospace,Consolas,monospace;font-size:12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    border-radius:6px;padding:1px 7px;color:var(--green);
+  }
+
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 44px}
+  footer p{font-size:12.5px;color:var(--dim)}
+  footer a{color:var(--sub);text-decoration:none;border-bottom:1px dashed #2b3850}
+  footer a:hover{color:var(--cyan)}
+
+  @media (max-width:560px){
+    .hero{padding:52px 0 40px}
+    .grid{grid-template-columns:1fr}
+    .search{max-width:none;width:100%;margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <span class="crumb">挑战用AI做100件事 · <b>第 116 期</b> · @Bob同学</span>
+    <h1><span class="y">把开源做极致</span><br>一口气分享 <span class="c">十八个</span><span class="g">工作流</span></h1>
+    <p class="hero-sub">
+      音频 4 个 · 视频 6 个 · 图片 8 个，全部基于 <b>ComfyUI</b> 开源免费生态。
+      整理自 @Bob同学 的抖音视频及其 ComfyUI 云端镜像说明页
+      （<a href="https://www.compshare.cn/images/500WHhII1fnz" target="_blank" rel="noopener">优云智算 · Bob同学的 ComfyUI 云端镜像</a>）。
+    </p>
+    <div class="stat-row">
+      <div class="stat t"><span class="num">18</span><span class="lbl">工作流总数</span></div>
+      <div class="stat a"><span class="num">4</span><span class="lbl">音频类</span></div>
+      <div class="stat v"><span class="num">6</span><span class="lbl">视频类</span></div>
+      <div class="stat i"><span class="num">8</span><span class="lbl">图片类</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap toolbar-in">
+    <div class="filters" role="group" aria-label="分类筛选">
+      <button class="fbtn on" data-f="all">全部 18</button>
+      <button class="fbtn" data-f="audio">音频 4</button>
+      <button class="fbtn" data-f="video">视频 6</button>
+      <button class="fbtn" data-f="image">图片 8</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="搜索工作流，如「换脸」「文生视频」…" aria-label="搜索工作流">
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ 音频 ============ -->
+  <section class="sec-audio">
+    <div class="sec-head"><h2>音频工作流</h2><span class="cnt">01 – 04</span></div>
+    <p class="sec-desc">配音、播客、歌曲创作全流程 —— 输入文字或参考音频，直接产出可用人声。</p>
+    <div class="grid">
+
+      <article class="card" data-cat="audio" style="--ac:var(--audio)">
+        <span class="idx">01</span>
+        <div>
+          <h3>语音克隆</h3>
+          <p>上传一小段参考音频，模型学会音色后「照着这个声音说话」。给解说视频、虚拟主播配音，不用自己开口。</p>
+          <div class="tags"><span class="tag hl">参考音频</span><span class="tag">音色复刻</span><span class="tag">配音</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="audio" style="--ac:var(--audio)">
+        <span class="idx">02</span>
+        <div>
+          <h3>文字转语音</h3>
+          <p>输入文本直接生成朗读音频，可调语速与情感。做知识口播、短视频解说的第一步。</p>
+          <div class="tags"><span class="tag hl">TTS</span><span class="tag">文本驱动</span><span class="tag">解说</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="audio" style="--ac:var(--audio)">
+        <span class="idx">03</span>
+        <div>
+          <h3>多人对话</h3>
+          <p>多个角色、多轮对话自动配音，每个角色分配不同音色。做播客、情景剧、有声内容直接可用。</p>
+          <div class="tags"><span class="tag hl">多角色</span><span class="tag">播客</span><span class="tag">情景剧</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="audio" style="--ac:var(--audio)">
+        <span class="idx">04</span>
+        <div>
+          <h3>歌曲创作</h3>
+          <p>输入歌词与风格描述，生成带人声演唱的完整歌曲。AI 音乐从「哼旋律」到「出成品」。</p>
+          <div class="tags"><span class="tag hl">歌词</span><span class="tag">人声演唱</span><span class="tag">完整成曲</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <!-- ============ 视频 ============ -->
+  <section class="sec-video">
+    <div class="sec-head"><h2>视频工作流</h2><span class="cnt">05 – 10</span></div>
+    <p class="sec-desc">从生成到修整的完整链路：文生视频、图生视频、动作迁移、对口型，再到放大补帧与风格转绘。</p>
+    <div class="grid">
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">05</span>
+        <div>
+          <h3>文生视频</h3>
+          <p>纯文字描述直接生成视频片段。镜像内置 MiniMax-H3 相关文生视频工作流，40 系 24G 显卡 + 1152×640 分辨率可跑 12 秒，单条约 6–8 分钟。</p>
+          <div class="tags"><span class="tag hl">MiniMax-H3</span><span class="tag">文字驱动</span><span class="tag">12s 片段</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">06</span>
+        <div>
+          <h3>图生视频</h3>
+          <p>一张静态图作为首帧，让画面动起来。海报、插画、老照片都能变成动态镜头。</p>
+          <div class="tags"><span class="tag hl">首帧驱动</span><span class="tag">Wan2.2 / MiniMax-H3</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">07</span>
+        <div>
+          <h3>图生视频对口型</h3>
+          <p>驱动画面人物的口型匹配配音，做出「真的在说这句话」的效果。数字人口播、多语言视频的核心环节。</p>
+          <div class="tags"><span class="tag hl">口型同步</span><span class="tag">数字人</span><span class="tag">口播</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">08</span>
+        <div>
+          <h3>多人动作迁移</h3>
+          <p>把参考视频里的人体动作迁移到目标角色上，也支持角色替换。基于 Wan Animate，720×1280 / 300 帧在 24G 显卡约 20 分钟跑通。</p>
+          <div class="tags"><span class="tag hl">Wan Animate</span><span class="tag">动作迁移</span><span class="tag">角色替换</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">09</span>
+        <div>
+          <h3>视频放大补帧</h3>
+          <p>低清视频高清化 + 插帧提升流畅度。AI 生成的 480p 草稿、老素材，都能拉到更高规格再交付。</p>
+          <div class="tags"><span class="tag hl">超分</span><span class="tag">插帧</span><span class="tag">画质修复</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="video" style="--ac:var(--video)">
+        <span class="idx">10</span>
+        <div>
+          <h3>视频风格转绘</h3>
+          <p>保留原视频的运动与构图，把画面整体重绘成动画、插画等其他风格。实拍转动漫一支流搞定。</p>
+          <div class="tags"><span class="tag hl">风格重绘</span><span class="tag">实拍→动画</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <!-- ============ 图片 ============ -->
+  <section class="sec-image">
+    <div class="sec-head"><h2>图片工作流</h2><span class="cnt">11 – 18</span></div>
+    <p class="sec-desc">生成、编辑、修复、放大一应俱全 —— 覆盖图片创作的绝大多数日常需求。</p>
+    <div class="grid">
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">11</span>
+        <div>
+          <h3>图片换装</h3>
+          <p>保留人物姿态与身份，把服装替换成目标款式。电商模特图、穿搭展示的省拍摄方案。</p>
+          <div class="tags"><span class="tag hl">换装</span><span class="tag">电商</span><span class="tag">Kontext 类编辑模型</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">12</span>
+        <div>
+          <h3>文生图</h3>
+          <p>文字描述直接生成图片。镜像内置 Flux 系列模型，长提示词服从度高，写完整句子效果更好。</p>
+          <div class="tags"><span class="tag hl">Flux</span><span class="tag">提示词驱动</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">13</span>
+        <div>
+          <h3>提示词反推</h3>
+          <p>给一张图，反推出它的提示词。学习别人风格怎么写的最快方式，也是复现风格的起点。</p>
+          <div class="tags"><span class="tag hl">图生文</span><span class="tag">风格复现</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">14</span>
+        <div>
+          <h3>洗图</h3>
+          <p>AI 重绘提升质感、修复瑕疵，去掉「一眼 AI 味」。出图不满意时，与其重抽不如洗一张。</p>
+          <div class="tags"><span class="tag hl">质感重绘</span><span class="tag">去 AI 味</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">15</span>
+        <div>
+          <h3>图生图</h3>
+          <p>以原图为底进行风格化重绘，构图还在、画风焕新。风格探索与批量出图的主力工作流。</p>
+          <div class="tags"><span class="tag hl">风格迁移</span><span class="tag">保构图</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">16</span>
+        <div>
+          <h3>图片换脸</h3>
+          <p>把目标面部替换到素材人物上，保留光影与角度自然融合。注意仅用于有授权的合规创作。</p>
+          <div class="tags"><span class="tag hl">面部替换</span><span class="tag">需授权合规使用</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">17</span>
+        <div>
+          <h3>图像放大</h3>
+          <p>2× / 4× 高清放大，细节重建不糊边。小图变壁纸、素材变印刷品都用它收尾。</p>
+          <div class="tags"><span class="tag hl">超分放大</span><span class="tag">细节重建</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-cat="image" style="--ac:var(--image)">
+        <span class="idx">18</span>
+        <div>
+          <h3>分镜图</h3>
+          <p>批量生成一组风格一致的连续分镜，用于故事板、短剧前期规划与视频脚本的视觉化。</p>
+          <div class="tags"><span class="tag hl">故事板</span><span class="tag">风格一致</span><span class="tag">短剧前期</span></div>
+        </div>
+      </article>
+
+    </div>
+    <p class="empty" id="empty">没有匹配的工作流，换个关键词试试～</p>
+  </section>
+
+  <!-- ============ 使用指南 ============ -->
+  <div class="guide">
+    <h2>怎么用上这 18 个工作流？</h2>
+    <p class="note">全部工作流已集成在 @Bob同学 发布的 ComfyUI 云端镜像中（约 160GB，含全部基础模型），开箱即用、无需自己配环境。</p>
+    <div class="steps">
+      <div class="step"><b>选择镜像</b>在优云智算选择「Bob同学的 ComfyUI 云端镜像」创建实例</div>
+      <div class="step"><b>选卡部署</b>按需选择 RTX 40 系 / 50 系显卡（24G / 32G / 48G），点击开机</div>
+      <div class="step"><b>启动 ComfyUI</b>开机后等约一分钟，点击 ComfyUI 直接跳转打开</div>
+      <div class="step"><b>点击即用</b>18 个工作流全部集成在镜像里，点击即可使用，默认状态实测可直接跑通</div>
+    </div>
+    <p class="hw">
+      硬件参考：<code>MiniMax-H3</code> 在 40 系 24G 显卡 + 1152×640 + 12 秒时长下可顺利跑通全部文/图生视频；
+      <code>Wan Animate</code> 动作迁移在 720×1280 / 300 帧下约 20 分钟一条；48G 显卡可进一步拉高分辨率与时长。
+    </p>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>内容整理自 @Bob同学「挑战用AI做100件事」第 116 期（抖音）及其
+      <a href="https://www.compshare.cn/images/500WHhII1fnz" target="_blank" rel="noopener">ComfyUI 云端镜像说明页</a>。
+      工作流归属原作者，模型与镜像请遵循各自的开源协议与使用条款；换脸等能力请在获得授权的前提下合规使用。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll(".fbtn");
+  var cards = document.querySelectorAll(".card");
+  var input = document.getElementById("q");
+  var empty = document.getElementById("empty");
+  var cat = "all", kw = "";
+
+  function apply() {
+    var visible = 0;
+    cards.forEach(function (c) {
+      var okCat = cat === "all" || c.dataset.cat === cat;
+      var okKw = !kw || c.textContent.toLowerCase().indexOf(kw) !== -1;
+      var show = okCat && okKw;
+      c.classList.toggle("hide", !show);
+      if (show) visible++;
+    });
+    empty.classList.toggle("show", visible === 0);
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      btns.forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      cat = b.dataset.f;
+      apply();
+    });
+  });
+  input.addEventListener("input", function () {
+    kw = input.value.trim().toLowerCase();
+    apply();
+  });
+})();
+</script>
+
+</body>
+</html>

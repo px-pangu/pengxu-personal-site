@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 6 关 · I2C 扫描实验台（RA4M2_MINI）</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76;
+    --line:#e3e8ee; --accent:#0e7490; --ok:#0e8345; --warn:#b42318;
+    --warnbg:#fff4f2; --okbg:#f0faf3; --tipbg:#eefbfd; --headbg:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px 16px 44px}
+  header.top{background:linear-gradient(135deg,#0b3d91,#0e7490);color:#fff;border-radius:14px;padding:26px 26px 22px;margin-bottom:20px}
+  header.top h1{margin:0 0 6px;font-size:24px}
+  header.top p{margin:4px 0;opacity:.93;font-size:14px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:2px 11px;font-size:12.5px;margin-right:7px;margin-top:8px}
+  h2{font-size:20px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 12px;background:var(--headbg);padding-top:7px;padding-bottom:7px;border-radius:0 8px 8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;background:#fff}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--headbg);white-space:nowrap}
+  code{font-family:Consolas,"Courier New",monospace;background:#eef1f5;border-radius:4px;padding:1px 5px;font-size:13px}
+  .warn{background:var(--warnbg);border:1px solid #f2c1bb;border-left:5px solid var(--warn);border-radius:8px;padding:11px 15px;margin:12px 0;font-size:14px}
+  .ok{background:var(--okbg);border:1px solid #b7e2c6;border-left:5px solid var(--ok);border-radius:8px;padding:11px 15px;margin:12px 0;font-size:14px}
+  .tip{background:var(--tipbg);border:1px solid #bfe7f2;border-left:5px solid var(--accent);border-radius:8px;padding:11px 15px;margin:12px 0;font-size:14px}
+/* 嵌入用：细滚动条，与仪器面板的观感一致 */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c6d0db;border:3px solid transparent;background-clip:padding-box;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.term::-webkit-scrollbar-thumb{background:#3a4a60;background-clip:padding-box}
+.ctrlbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+  padding:11px 14px;margin:0 0 16px;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 1px 3px rgba(16,24,40,.05);
+}
+.ctrlbar-text{font-size:13px;color:var(--muted)}
+.ctrlbar-text b{color:var(--ink)}
+.ctrlbar-btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.ctrlbar-btns .btn{margin:0}
+@media(max-width:640px){.ctrlbar{padding:10px 11px}.ctrlbar-btns{width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.ctrlbar-btns .btn{padding:7px 4px;font-size:12.5px}.ctrlbar-text{font-size:12.5px}}
+.specbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;
+  padding:9px 14px;margin:0 0 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  font-size:12.5px;color:var(--muted);
+}
+.specbar b{color:var(--ink);font-size:13px;letter-spacing:.02em}
+.specbar code{font-size:12px}
+.specbar-hint{margin-left:auto;color:#0e7490;font-weight:600}
+@media(max-width:900px){.specbar-hint{display:none}}
+  .small{font-size:13px;color:var(--muted)}
+  .pin{display:inline-block;background:#123a6b;color:#fff;border-radius:5px;padding:0 7px;font-family:Consolas,monospace;font-size:12.5px}
+  label.dev{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:14px}
+  label.dev:hover{background:#eefbfd}
+  label.dev input{margin-top:4px}
+  .addr{font-family:Consolas,monospace;background:#123a6b;color:#fff;border-radius:4px;padding:0 6px;font-size:12.5px}
+  .fault{display:block;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin:6px 0;cursor:pointer;font-size:14px}
+  .fault input{margin-right:8px}
+  .fault.sel{background:#eefbfd;border-color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn:disabled{background:#9aa6b2;cursor:not-allowed;filter:none}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  /* terminal */
+  .term{background:#0f172a;color:#cfe3ff;border-radius:10px;padding:12px 14px;font-family:Consolas,"Courier New",monospace;
+        font-size:13px;line-height:1.65;height:250px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+  .term .found{color:#7ee2a8;font-weight:bold}
+  .term .hdr{color:#8ab4f8}
+  .term .done{color:#ffd166;font-weight:bold}
+  .term .sys{color:#8494a8}
+  .bar{height:8px;background:#e3e8ee;border-radius:6px;overflow:hidden;margin:10px 0}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e7490,#0e8345);transition:width .06s linear}
+  .stat{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:5px 12px;font-size:14px}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .verdict{font-size:17px;font-weight:bold;padding:12px 16px;border-radius:10px;margin:10px 0}
+  .v-pass{background:#f0faf3;border:1px solid #b7e2c6;color:#0e8345}
+  .v-fail{background:#fff4f2;border:1px solid #f2c1bb;color:#b42318}
+  textarea{width:100%;min-height:90px;font-family:Consolas,monospace;font-size:13px;border:1px solid var(--line);
+           border-radius:8px;padding:10px;resize:vertical;background:#fbfcfe;color:var(--ink)}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.6;margin:8px 0}
+  .mono{font-family:Consolas,monospace}
+  .chip{display:inline-block;background:#eef2f7;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12.5px;color:#3b4a5a;margin:2px 4px 2px 0}
+  .chk{list-style:none;padding-left:0}
+  .chk li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .chk li::before{content:"☐ ";font-size:16px;color:var(--accent)}
+  details{margin:8px 0}
+  summary{cursor:pointer;color:var(--accent);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="specbar">
+  <b>RA4M2_MINI</b>
+  <span>硬件 I2C0 · SDA <code>P407</code> · SCL <code>P408</code></span>
+  <span>串口 SCI9 <code>115200 8N1</code></span>
+  <span>扫描 <code>0x08 – 0x77</code></span>
+  <span class="specbar-hint">① 选器件 · ② 选工况 · 点「开始扫描」</span>
+</div>
+
+<div class="ctrlbar">
+  <div class="ctrlbar-text">扫描范围 <b>0x08 ~ 0x77</b> · 112 个地址 · 速率 <span id="rateTxt">100 kHz</span></div>
+  <div class="ctrlbar-btns">
+    <button class="btn" id="btnRun" onclick="runScan(false)">▶ 开始扫描</button>
+    <button class="btn ghost" onclick="runScan(true)">⏩ 快进</button>
+    <button class="btn ghost" onclick="clearTerm()">清空终端</button>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- ================= 左：配置 ================= -->
+  <div>
+    <div class="card">
+      <h3 style="margin-top:0">① 总线上挂了哪些模块</h3>
+      <div id="devList"></div>
+      <div class="small" style="margin-top:8px">
+        自定义地址：<input id="customAddr" type="text" placeholder="如 3D" maxlength="2" style="width:52px;font-family:Consolas">
+        <button class="btn ghost" style="padding:4px 10px;font-size:13px" onclick="addCustom()">添加</button>
+      </div>
+      <div class="tip" style="margin-top:10px;font-size:13px"><b>注意：</b>板载气压传感器 LPS28DFW 走 P301/P302 的简易 I2C，<b>不在 IIC0 上，本关扫不到它</b>（属于正常现象）。</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">② 工况（故障对照）</h3>
+      <div id="faultList"></div>
+    </div>
+
+  </div>
+
+  <!-- ================= 右：终端与结果 ================= -->
+  <div>
+    <div class="card">
+      <h3 style="margin-top:0">串口终端（SSCOM 115200 8N1）</h3>
+      <div class="term" id="term"><span class="sys">[等待扫描… 点击左侧「开始扫描」]</span>
+</div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="stat"><span id="cur">当前地址：—</span><span id="cnt">已探测 0 / 112</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">总线波形（最近一帧）</h3>
+      <div id="wave"><svg viewBox="0 0 680 130" width="100%" style="max-width:680px">
+        <text x="340" y="60" text-anchor="middle" fill="#5f6b76" font-size="13" font-family="Microsoft YaHei">开始扫描后显示 SCL / SDA 时序</text></svg></div>
+      <div class="small" id="waveTxt">主机发 7 位地址 + 1 位读写方向；第 9 个时钟 SDA 被拉低 = ACK（器件存在）</div>
+    </div>
+
+    <div class="card" id="resultCard">
+      <h3 style="margin-top:0">扫描结果</h3>
+      <div id="verdict" class="verdict v-fail" style="background:#eefbfd;border-color:#bfe7f2;color:#0e7490">尚未开始扫描</div>
+      <div id="resultTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 真机诊断 ================= -->
+<h2>把你真机的串口输出贴进来 → 自动诊断</h2>
+<div class="card">
+  <p class="small">烧录后在 SSCOM 里看到的内容，整段复制粘贴到下面，点击诊断。支持识别：地址数量、器件型号、7/8 位地址换算，并判断是哪一种故障工况。</p>
+  <textarea id="paste" placeholder="粘贴示例：
+===== I2C Scan | IIC0  SDA=P407  SCL=P408 =====
+  [FOUND] 7-bit = 0x3C   写地址 0x78 / 读地址 0x79
+===== done : 1 device(s) found ====="></textarea>
+  <div class="btnrow">
+    <button class="btn" onclick="diagnose()">🔍 诊断我的输出</button>
+    <button class="btn ghost" onclick="downloadTxt()">⬇ 导出本次结果 txt</button>
+  </div>
+  <div id="diagOut"></div>
+</div>
+
+<!-- ================= 代码 ================= -->
+<h2>烧进板子的代码（与仿真行为一致）</h2>
+<div class="card">
+  <div class="btnrow"><button class="btn ghost" onclick="copyCode()">📋 复制代码</button>
+  <span class="small">前提：第 5 关 printf(SCI9,115200) 已打通；FSP 已添加 IIC Master(r_iic_master)，Channel=0，Callback=<code>i2c_master0_callback</code>，P407/P408 无冲突。</span></div>
+  <pre id="codeBlock">#include "hal_data.h"
+#include &lt;stdio.h&gt;
+#include &lt;assert.h&gt;
+
+volatile bool               g_i2c_done  = false;
+volatile i2c_master_event_t g_i2c_event = I2C_MASTER_EVENT_ABORTED;
+
+void i2c_master0_callback(i2c_master_callback_args_t *p_args)
+{
+    if (NULL != p_args)
+    {
+        g_i2c_event = p_args-&gt;event;
+        g_i2c_done  = true;
+    }
+}
+
+static bool i2c_probe_addr(uint8_t addr)
+{
+    uint8_t  dummy = 0x00;
+    fsp_err_t err;
+
+    g_i2c_done  = false;
+    g_i2c_event = I2C_MASTER_EVENT_ABORTED;
+
+    err = R_IIC_MASTER_SlaveAddressSet(&amp;g_i2c_master0_ctrl, addr, I2C_MASTER_ADDR_MODE_7BIT);
+    if (FSP_SUCCESS != err) return false;
+
+    err = R_IIC_MASTER_Write(&amp;g_i2c_master0_ctrl, &amp;dummy, 1, false);
+    if (FSP_SUCCESS != err) { R_IIC_MASTER_Abort(&amp;g_i2c_master0_ctrl); return false; }
+
+    uint32_t t = 5000;
+    while (!g_i2c_done &amp;&amp; t--) R_BSP_SoftwareDelay(1, BSP_DELAY_UNITS_MICROSECONDS);
+
+    if (!g_i2c_done)
+    {
+        R_IIC_MASTER_Abort(&amp;g_i2c_master0_ctrl);
+        R_BSP_SoftwareDelay(200, BSP_DELAY_UNITS_MICROSECONDS);
+        return false;
+    }
+    return (I2C_MASTER_EVENT_TX_COMPLETE == g_i2c_event);
+}
+
+void i2c_scan(void)
+{
+    uint8_t found = 0;
+    printf("\r\n===== I2C Scan | IIC0  SDA=P407  SCL=P408 =====\r\n");
+    for (uint16_t a = 0x08; a &lt;= 0x77; a++)
+    {
+        if (i2c_probe_addr((uint8_t)a))
+        {
+            printf("  [FOUND] 7-bit = 0x%02X   写地址 0x%02X / 读地址 0x%02X\r\n",
+                   (unsigned)a, (unsigned)((a&lt;&lt;1)&amp;0xFE), (unsigned)((a&lt;&lt;1)|0x01));
+            found++;
+            R_BSP_SoftwareDelay(1, BSP_DELAY_UNITS_MILLISECONDS);
+        }
+    }
+    printf("===== done : %u device(s) found =====\r\n", (unsigned)found);
+}
+
+void hal_entry(void)
+{
+    fsp_err_t err = R_IIC_MASTER_Open(&amp;g_i2c_master0_ctrl, &amp;g_i2c_master0_cfg);
+    assert(FSP_SUCCESS == err);
+    R_BSP_SoftwareDelay(300, BSP_DELAY_UNITS_MILLISECONDS);
+    printf("\r\nI2C scanner ready. Press RESET to rescan.\r\n");
+    while (1)
+    {
+        i2c_scan();
+        R_BSP_SoftwareDelay(3000, BSP_DELAY_UNITS_MILLISECONDS);
+    }
+}</pre>
+</div>
+
+<!-- ================= 怎么真跑 ================= -->
+<h2>3 步在真机上跑出同样的结果</h2>
+<div class="card">
+  <div class="kv">
+    <div>第 1 步</div><div>e² studio 复制第 5 关串口工程 → 改名 <code>Project_I2C_Scan</code>；FSP 加 <code>Connectivity → IIC Master</code>，Channel=0，Callback 填 <code>i2c_master0_callback</code>，Rate 先 100 kHz，Pins 确认 <span class="pin">P407</span>/<span class="pin">P408</span> 无红色冲突 → Generate。</div>
+    <div>第 2 步</div><div>把上面代码粘进 <code>src/hal_entry.c</code>，编译烧录。<b>先不接模块</b>跑一次 → 应为 <code>0 device(s) found</code>（基线通过）。</div>
+    <div>第 3 步</div><div>断电 → 按接线表插 4 根线（SDA→P407、SCL→P408、VCC→3V3、GND→GND）→ 上电按 RESET → 应出现 <code>0x3C</code>。把串口内容贴回本页「自动诊断」核对。</div>
+  </div>
+  <div class="ok"><b>验收：</b>空总线 0 个 → 接 OLED 出现 <code>0x3C</code> → 并联 BH1750 多出 <code>0x23</code> → 拔掉 OLED 只剩 <code>0x23</code>。四步全对 = 第 6 关通过。</div>
+  <ul class="chk">
+    <li>空总线扫描 = 0 个器件</li>
+    <li>接上 OLED 出现 0x3C</li>
+    <li>并联 BH1750 出现 0x23</li>
+    <li>能说出 0x3C 与 0x78 的关系（7 位地址左移一位 + 读写位）</li>
+    <li>结果截图存档 + Git 提交 <code>feat: i2c scan pass</code></li>
+  </ul>
+</div>
+
+<p style="text-align:center;color:#5f6b76;margin-top:26px;font-size:13px">第 6 关 I2C 扫描实验台 · 仿真结果需与真机串口逐字对照 · 打印后边做边勾</p>
+</div>
+
+<script>
+/* ================= 器件库 ================= */
+const DEVICES = [
+  {id:'oled',   name:'SSD1306 OLED 0.96"',  addr:0x3C, note:'第 7 关要用的屏'},
+  {id:'bh1750', name:'BH1750 光照 GY-302',  addr:0x23, note:'ADDR 接地=0x23'},
+  {id:'sht30',  name:'SHT30 温湿度',        addr:0x44, note:'ADDR 接地=0x44'},
+  {id:'aht20',  name:'AHT20 温湿度',        addr:0x38, note:'固定地址'},
+  {id:'mpu',    name:'MPU6050 六轴',        addr:0x68, note:'AD0 接地=0x68'},
+  {id:'eeprom', name:'24C02 EEPROM',        addr:0x50, note:'建议改用"读探测"'},
+];
+const KNOWN = {0x3C:'SSD1306/SH1106 OLED',0x3D:'OLED(SA0=1)',0x23:'BH1750 光照',0x5C:'BH1750(ADDR=1)',
+  0x44:'SHT30/SHT31',0x45:'SHT30(ADDR=1)',0x38:'AHT20/AHT21',0x68:'MPU6050/9250',0x69:'MPU6050(AD0=1)',
+  0x76:'BMP280/BME280',0x77:'BMP280(SDO=1)',0x48:'ADS1115',0x20:'PCF8574 IO扩展',0x50:'24Cxx EEPROM',
+  0x29:'TCS34725 / VL53L0X',0x5D:'LPS28DFW(板载,不在IIC0)'};
+
+/* ================= 工况 ================= */
+const FAULTS = [
+  {id:'ok',      name:'正常（接线全对）',        desc:'只应答真实挂载的器件'},
+  {id:'swap',    name:'SDA / SCL 接反',          desc:'全部地址 NACK → 0 个（新手第一大坑）'},
+  {id:'nognd',   name:'忘记共地',                desc:'电平参考丢失 → 0 个或读数乱跳'},
+  {id:'nopull',  name:'缺少 4.7kΩ 上拉电阻',     desc:'总线被拉低 → 几乎每个地址都"有"'},
+  {id:'fast400', name:'400kHz + 长杜邦线',       desc:'波形畸变 → ACK 时有时无，随机丢器件'},
+  {id:'v5',      name:'模块误接 VIN/5V',         desc:'器件异常甚至烧毁 → 0 个（危险！）'},
+];
+let selectedDevs = new Set(['oled']);
+let fault = 'ok';
+let custom = [];
+let running = false;
+let logLines = [];
+
+/* ================= 渲染 ================= */
+function hex2(n){ return '0x' + n.toString(16).toUpperCase().padStart(2,'0'); }
+
+function renderDevs(){
+  const box = document.getElementById('devList');
+  box.innerHTML = DEVICES.map(d =>
+    `<label class="dev"><input type="checkbox" ${selectedDevs.has(d.id)?'checked':''}
+     onchange="toggleDev('${d.id}',this.checked)">
+     <span><b>${d.name}</b> <span class="addr">${hex2(d.addr)}</span><br><span class="small">${d.note}</span></span></label>`
+  ).join('') + custom.map((a,i)=>
+    `<label class="dev"><input type="checkbox" checked onchange="custom.splice(${i},1);renderDevs()">
+     <span><b>自定义器件</b> <span class="addr">${hex2(a)}</span> <span class="small">${KNOWN[a]||'未知型号'}（取消勾选移除）</span></span></label>`
+  ).join('');
+}
+function renderFaults(){
+  document.getElementById('faultList').innerHTML = FAULTS.map(f =>
+    `<label class="fault ${fault===f.id?'sel':''}"><input type="radio" name="f" ${fault===f.id?'checked':''}
+     onchange="fault='${f.id}';renderFaults()"><b>${f.name}</b><br><span class="small">${f.desc}</span></label>`
+  ).join('');
+  document.getElementById('rateTxt').textContent = fault==='fast400' ? '400 kHz' : '100 kHz';
+}
+function toggleDev(id,on){ on ? selectedDevs.add(id) : selectedDevs.delete(id); }
+function addCustom(){
+  const v = parseInt(document.getElementById('customAddr').value,16);
+  if(isNaN(v)||v<0x08||v>0x77){ alert('请输入 08~77 之间的两位十六进制地址'); return; }
+  if(!custom.includes(v)) custom.push(v);
+  document.getElementById('customAddr').value='';
+  renderDevs();
+}
+
+/* ================= 判定逻辑（模拟真实总线行为） ================= */
+function mountedAddrs(){
+  const s = new Set();
+  DEVICES.forEach(d=>{ if(selectedDevs.has(d.id)) s.add(d.addr); });
+  custom.forEach(a=>s.add(a));
+  return s;
+}
+function probe(addr){
+  const set = mountedAddrs();
+  switch(fault){
+    case 'ok':      return set.has(addr);
+    case 'swap':    return false;
+    case 'nognd':   return false;
+    case 'v5':      return false;
+    case 'nopull':  return true;                       // 总线被拉低：每个地址都"应答"
+    case 'fast400': return set.has(addr) && Math.random() < 0.45; // 45% 概率探到
+  }
+  return false;
+}
+
+/* ================= 扫描 ================= */
+function clearTerm(){ document.getElementById('term').innerHTML='<span class="sys">[已清空]</span>\n'; logLines=[]; }
+function tprint(html, plain){
+  const t = document.getElementById('term');
+  t.innerHTML += html + '\n';
+  if(plain!==undefined) logLines.push(plain);
+  t.scrollTop = t.scrollHeight;
+}
+function runScan(fast){
+  if(running) return;
+  running = true;
+  document.getElementById('btnRun').disabled = true;
+  document.getElementById('term').innerHTML = '';
+  logLines = [];
+  const results = [];
+  let addr = 0x08;
+  tprint('<span class="sys">I2C scanner ready. Press RESET to rescan.</span>','I2C scanner ready. Press RESET to rescan.');
+  tprint('<span class="hdr">===== I2C Scan | IIC0  SDA=P407  SCL=P408 =====</span>','===== I2C Scan | IIC0  SDA=P407  SCL=P408 =====');
+
+  const stepDelay = fast ? 0 : 14;
+  function step(){
+    const ok = probe(addr);
+    drawWave(addr, ok);
+    if(ok){
+      const w = hex2((addr<<1)&0xFE), r = hex2((addr<<1)|0x01);
+      const line = `  [FOUND] 7-bit = ${hex2(addr)}   写地址 ${w} / 读地址 ${r}`;
+      tprint('<span class="found">'+line.replace(/</g,'&lt;')+'</span>', line);
+      results.push(addr);
+    }
+    addr++;
+    document.getElementById('prog').style.width = ((addr-0x08)/112*100)+'%';
+    document.getElementById('cnt').textContent = `已探测 ${addr-0x08} / 112`;
+    document.getElementById('cur').textContent = '当前地址：' + hex2(Math.min(addr,0x77));
+    if(addr > 0x77){
+      const done = `===== done : ${results.length} device(s) found =====`;
+      tprint('<span class="done">'+done+'</span>', done);
+      showResult(results);
+      running = false;
+      document.getElementById('btnRun').disabled = false;
+      return;
+    }
+    if(stepDelay) setTimeout(step, stepDelay); else step();
+  }
+  if(stepDelay) setTimeout(step, stepDelay); else step();
+}
+
+/* ================= 波形 ================= */
+function drawWave(addr, ack){
+  const bits = [];
+  for(let i=6;i>=0;i--) bits.push((addr>>i)&1);
+  bits.push(0); // 写方向位
+  const X0=55, W=62, base=70;
+  let scl='', sda='', labels='';
+  for(let i=0;i<9;i++){
+    const x = X0 + i*W;
+    scl += `<polyline points="${x},${base} ${x+22},${base} ${x+22},${base-22} ${x+44},${base-22} ${x+44},${base} ${x+W},${base}" fill="none" stroke="#0e7490" stroke-width="2"/>`;
+    const high = (i<8) ? bits[i]===1 : (!ack);
+    const y = high ? base-34 : base-18;
+    sda += `<rect x="${x+4}" y="${y}" width="${W-8}" height="7" fill="${high?'#b7950b':'#0e8345'}"/>`;
+    labels += `<text x="${x+W/2}" y="${base+26}" text-anchor="middle" font-size="11" fill="#5f6b76" font-family="Consolas">${i<7?'A'+(6-i):(i===7?'R/W':'ACK')}</text>`;
+  }
+  const ackX = X0 + 8*W;
+  const svg = `<svg viewBox="0 0 680 130" width="100%" style="max-width:680px">
+    <text x="55" y="26" font-size="13" fill="#123a6b" font-family="Microsoft YaHei">地址 ${hex2(addr)} · 8 位 = ${bits.join('')} · 第 9 位 ACK = </text>
+    <text x="330" y="26" font-size="13" font-family="Microsoft YaHei" fill="${ack?'#0e8345':'#b42318'}">${ack?'0（器件应答，有器件）':'1（NACK，无应答）'}</text>
+    <text x="14" y="${base-30}" font-size="12" fill="#5f6b76" font-family="Consolas">SDA</text>
+    <text x="14" y="${base-6}" font-size="12" fill="#5f6b76" font-family="Consolas">SCL</text>
+    ${scl}${sda}${labels}
+    <line x1="${ackX}" y1="30" x2="${ackX}" y2="105" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </svg>`;
+  document.getElementById('wave').innerHTML = svg;
+  document.getElementById('waveTxt').innerHTML = ack
+    ? `地址 ${hex2(addr)} 收到 ACK → 主机判定「总线上有器件」`
+    : `地址 ${hex2(addr)} 无 ACK（NACK）→ FSP 回调 <code>I2C_MASTER_EVENT_ABORTED</code>，跳过`;
+}
+
+/* ================= 结果 ================= */
+function showResult(results){
+  const v = document.getElementById('verdict');
+  const expect = mountedAddrs().size;
+  let cls='v-pass', title='', advice='';
+  if(fault==='ok'){
+    if(results.length===0 && expect===0){ title='✅ 空总线基线通过：0 个器件（总线干净，代码与 FSP 配置正确）'; }
+    else if(results.length===expect){ title=`✅ 第 6 关通过：找到 ${results.length} 个器件，与预期一致`; }
+    else { cls='v-fail'; title='⚠ 数量与预期不符，检查接线'; }
+    advice = (expect===0) ? '下一步：接上 OLED 再扫一次，应出现 0x3C。'
+                          : '下一步：并联 BH1750 再扫一次，应多出 0x23；拔掉 OLED 后应只剩 0x23。';
+  } else if(fault==='swap'){ cls='v-fail'; title='❌ 0 个器件 —— SDA/SCL 接反的典型表现'; advice='断电，把 SDA↔SCL 两根线对调（模块 SDA→板子 P407，模块 SCL→板子 P408）。'; }
+  else if(fault==='nognd'){ cls='v-fail'; title='❌ 0 个器件 —— 未共地的典型表现'; advice='每个模块的 GND 都必须接回板子 GND，缺一根整个总线就废。'; }
+  else if(fault==='v5'){ cls='v-fail'; title='❌ 0 个器件 —— 且请立刻断电！'; advice='模块 VCC 应接 3V3 而非 VIN/5V；5V 灌进 3.3V 器件有烧毁风险。'; }
+  else if(fault==='nopull'){ cls='v-fail'; title=`❌ 异常：${results.length} 个地址全部"应答"（总线被拉低）`; advice='给 SDA→3V3、SCL→3V3 各加一个 4.7kΩ 上拉电阻，再检查是否有短路。'; }
+  else if(fault==='fast400'){ cls='v-fail'; title=`⚠ 不稳定：只探到 ${results.length} 个（预期 ${expect} 个），ACK 时有时无`; advice='把 FSP 的 Rate 改回 Standard 100 kHz，或缩短杜邦线/加 4.7kΩ 上拉。'; }
+
+  v.className = 'verdict ' + cls;
+  v.innerHTML = `<div>${title}</div><div style="font-weight:normal;font-size:14px;margin-top:6px">${advice}</div>`;
+
+  const rows = results.length ? results.map(a=>{
+    const nm = KNOWN[a] || [...DEVICES,...custom.map(x=>({addr:x,name:'自定义器件'}))].find(d=>d.addr===a)?.name || '未知器件';
+    return `<tr><td><span class="addr">${hex2(a)}</span></td><td>${hex2((a<<1)&0xFE)}</td><td>${hex2((a<<1)|0x01)}</td><td>${nm}</td></tr>`;
+  }).join('') : '<tr><td colspan="4">总线上没有应答任何地址</td></tr>';
+  document.getElementById('resultTable').innerHTML =
+    `<table><tr><th>7 位地址</th><th>8 位写地址</th><th>8 位读地址</th><th>识别结果</th></tr>${rows}</table>
+     <div class="small">换算：<code>7 位 = 8 位 &gt;&gt; 1</code>。手册若写 0x78，除以 2 即 0x3C，填进 FSP。</div>`;
+  window.__lastResults = results.slice();
+}
+
+/* ================= 真机诊断 ================= */
+function diagnose(){
+  const txt = document.getElementById('paste').value;
+  const addrs = [...new Set((txt.match(/0x[0-9A-Fa-f]{2}/g)||[]).map(s=>parseInt(s,16)))].filter(a=>a>=0x08&&a<=0x77).sort((a,b)=>a-b);
+  const n = addrs.length;
+  let head='', body='';
+  if(/done\s*:\s*0\s*device/i.test(txt)){
+    head='<div class="verdict v-fail">❌ 真机输出：0 个器件 —— 按此顺序排查</div>';
+    body=`<ol><li><b>SDA / SCL 是否接反</b>（最高频原因，占 70%）</li>
+          <li>模块 VCC 接的是 <b>3V3</b> 吗？GND 共地了吗？</li>
+          <li>换一根杜邦线（虚接极常见）</li>
+          <li>FSP 里 Callback 名是不是 <code>i2c_master0_callback</code>？P407/P408 有无红色冲突？</li>
+          <li>把 Rate 降到 100 kHz 再试</li>
+          <li>断电重插、按 RESET</li></ol>
+          <div class="tip">先做「空总线基线」：拔掉全部模块再扫，若也是 0 个 → 说明代码+FSP 链路已通，问题在接线/模块。</div>`;
+  } else if(n > 60){
+    head=`<div class="verdict v-fail">❌ 真机输出：${n} 个地址全部"应答" —— 总线电平异常</div>`;
+    body=`<p>这不是真的挂了 ${n} 个器件，而是 <b>SDA 被持续拉低</b>：主机发任何地址都能读到低电平，误判为 ACK。</p>
+          <ol><li>给 SDA→3V3、SCL→3V3 各加一个 <b>4.7 kΩ 上拉电阻</b></li>
+          <li>检查 SDA / SCL 是否与 GND 短路、杜邦线是否破皮</li>
+          <li>拔掉所有模块再扫一次，仍全满则是板子侧问题</li></ol>`;
+  } else if(n > 0){
+    head=`<div class="verdict v-pass">✅ 真机输出：找到 ${n} 个器件 —— 总线工作正常</div>`;
+    body=`<table><tr><th>地址</th><th>8 位写/读</th><th>识别结果</th></tr>` +
+      addrs.map(a=>`<tr><td><span class="addr">${hex2(a)}</span></td><td>${hex2((a<<1)&0xFE)} / ${hex2((a<<1)|0x01)}</td><td>${KNOWN[a]||'未知（查模块型号+I2C address）'}</td></tr>`).join('') +
+      `</table><div class="ok">第 6 关达成：扫描能打印出地址即通过。记得 Git 提交 <code>feat: i2c scan pass</code>，并截图存档。</div>`;
+  } else {
+    head='<div class="verdict v-fail" style="background:#eefbfd;border-color:#bfe7f2;color:#0e7490">未识别到有效输出</div>';
+    body='<p>没找到 <code>done : N device(s)</code> 或 <code>[FOUND] 0x??</code> 这类内容。请确认：串口助手波特率 <b>115200</b>、8N1、无流控、COM 口选对，并按过 RESET；再把完整内容整段复制过来。</p>';
+  }
+  document.getElementById('diagOut').innerHTML = head + body;
+}
+
+/* ================= 工具 ================= */
+function downloadTxt(){
+  const txt = logLines.length ? logLines.join('\n') : '（尚未扫描）';
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '第6关_I2C扫描结果.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function copyCode(){
+  const t = document.getElementById('codeBlock').textContent;
+  navigator.clipboard.writeText(t).then(()=>alert('代码已复制，粘贴到 src/hal_entry.c 即可'),
+    ()=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('代码已复制'); });
+}
+
+renderDevs(); renderFaults();
+</script>
+
+<!-- 嵌入用补丁：把真实高度报给父页面，页内展开时不留内部滚动条；不影响本页独立打开 -->
+<script>
+(function () {
+  function report() {
+    try {
+      var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      if (parent !== window) parent.postMessage({ __pxLabHeight: h }, "*");
+    } catch (e) {}
+  }
+  window.addEventListener("load", function () { report(); setTimeout(report, 400); setTimeout(report, 1200); });
+  if (window.ResizeObserver) { new ResizeObserver(report).observe(document.body); }
+  document.addEventListener("click", function () { setTimeout(report, 260); });
+})();
+</script>
+</body>
+
+</html>

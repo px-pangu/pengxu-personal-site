@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 视频工作流 · 大纲先行 + 提示词先行</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --panel:#fff; --ink:#2b2a27; --ink-soft:#6b6862;
+    --accent:#7d5a3c; --accent-deep:#4a3524; --accent-light:#f3ece4;
+    --gold:#b8935a; --line:#e6e2da; --num-bg:#f0ede6;
+    --radius:14px; --shadow:0 6px 24px rgba(60,55,45,.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;padding-bottom:80px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  header{background:linear-gradient(135deg,#ece9e2 0%,#f4f2ee 55%,#f3ece4 100%);border-bottom:1px solid var(--line);padding:72px 0 56px;text-align:center}
+  .chapter-tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-size:12px;letter-spacing:4px;padding:4px 18px;border-radius:999px;margin-bottom:18px}
+  header h1{font-size:34px;letter-spacing:1px;font-weight:700}
+  header h1 span{color:var(--accent)}
+  header p.sub{margin-top:12px;color:var(--ink-soft);font-size:15px;max-width:660px;margin-left:auto;margin-right:auto}
+  .formula{margin-top:28px;display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 26px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+  .formula .plus{color:var(--gold);font-weight:700}
+  .formula .chip{background:var(--accent-light);color:var(--accent-deep);padding:4px 14px;border-radius:999px}
+  section{padding-top:56px}
+  .sec-head{text-align:center;margin-bottom:36px}
+  .sec-head h2{font-size:24px;display:inline-block;position:relative;padding-bottom:12px}
+  .sec-head h2::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:44px;height:3px;background:var(--gold);border-radius:2px}
+  .sec-head p{color:var(--ink-soft);font-size:14px;margin-top:10px}
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .module{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .module .m-num{width:34px;height:34px;border-radius:50%;background:var(--num-bg);border:1px solid var(--line);color:var(--accent-deep);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:15px}
+  .module h3{font-size:17px;margin-bottom:4px}
+  .module .m-sub{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:2px;margin-bottom:12px}
+  .module p{font-size:13.5px;color:var(--ink-soft);flex:1}
+  .module .m-example{margin-top:16px;background:var(--accent-light);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--accent-deep);line-height:1.7}
+  .module .m-example b{color:var(--accent);font-size:11px;letter-spacing:2px}
+  .steps{position:relative}
+  .steps::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(to bottom,var(--accent) 0 6px,transparent 6px 12px);opacity:.35}
+  .step{position:relative;display:flex;gap:22px;margin-bottom:26px}
+  .step-num{flex:none;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg),0 4px 12px rgba(60,55,45,.18);z-index:1}
+  .step-card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow)}
+  .step-card h3{font-size:17px;margin-bottom:4px}
+  .step-card .goal{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px;margin-bottom:10px}
+  .step-card ul{list-style:none;margin:8px 0 14px}
+  .step-card ul li{padding-left:18px;position:relative;font-size:14px;color:var(--ink-soft);margin-bottom:5px}
+  .step-card ul li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--accent);border-radius:50%}
+  .prompt-box{background:var(--accent-light);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:13.5px;color:var(--accent-deep);font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;white-space:pre-wrap}
+  .prompt-box .ph{color:var(--gold);font-weight:600}
+  .prompt-label{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:2px;margin-bottom:6px;display:block;font-family:inherit}
+  .spec-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  .spec-table th{background:var(--accent-deep);color:#fff;text-align:left;padding:13px 18px;font-weight:600;letter-spacing:1px;font-size:13.5px}
+  .spec-table td{padding:13px 18px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  .spec-table tr:last-child td{border-bottom:none}
+  .spec-table td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  .spec-table code{background:var(--accent-light);color:var(--accent-deep);padding:2px 8px;border-radius:5px;font-size:13px;font-family:Consolas,monospace}
+  .case{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 32px}
+  .case h3{font-size:17px;margin-bottom:16px;color:var(--accent-deep)}
+  .case pre{background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:13.5px;line-height:2;white-space:pre-wrap;font-family:inherit;color:var(--ink)}
+  .case pre .k{color:var(--accent);font-weight:700}
+  .case .note{margin-top:14px;font-size:13px;color:var(--ink-soft);background:var(--accent-light);border-radius:8px;padding:10px 16px}
+  .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .check-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+  .check-item::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  footer{text-align:center;margin-top:70px;color:var(--ink-soft);font-size:12.5px;letter-spacing:2px}
+  @media (max-width:860px){
+    .modules{grid-template-columns:1fr}
+    .check-grid{grid-template-columns:1fr}
+    .steps::before{display:none}
+    .step{flex-direction:column;gap:10px}
+    .step-num{align-self:center}
+    header h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="chapter-tag">CHAPTER 04 · 内容生产</div>
+    <h1>AI 视频<span>工作流</span></h1>
+    <p class="sub">不是「一句话出片」，是「先用 AI 写出大纲，再用大纲去生成；先用 AI 写出提示词，再用提示词去生成」。八个目录，一条线走到底。</p>
+    <div class="formula">
+      <span class="chip">① 故事大纲</span><span class="plus">+</span>
+      <span class="chip">② 分镜表</span><span class="plus">+</span>
+      <span class="chip">③ 角色／场景资产</span><span class="plus">+</span>
+      <span class="chip">④ 关键帧</span><span class="plus">+</span>
+      <span class="chip">⑤ 画面提示词</span><span class="plus">+</span>
+      <span class="chip">⑥ 生成与剪辑</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 方法 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>先想清楚：哪一个环节交给 AI</h2>
+      <p>视频模型只会照着描述画，不会替你想故事。所以真正的顺序是「AI 写大纲 → 大纲转提示词 → 模型生成」</p>
+    </div>
+    <div class="modules">
+      <div class="module">
+        <div class="m-num">1</div>
+        <h3>大纲先行</h3>
+        <div class="m-sub">先定骨架，再谈画面</div>
+        <p>先让语言模型把「一句话想法」扩成有起承转合的故事大纲：谁、在哪、想要什么、卡在哪、怎么解决。大纲定了，后面每一个镜头才有存在理由。</p>
+        <div class="m-example"><b>示 例</b><br>「写一个 45 秒竖屏短剧大纲：深夜自习室，男生发现台灯在替他数熬夜次数，结局是他关灯睡觉。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">2</div>
+        <h3>提示词先行</h3>
+        <div class="m-sub">把「感觉」翻译成「参数」</div>
+        <p>「氛围感」「电影感」对模型等于没说。要换成可执行描述：景别、机位、焦段、光位、色温、动作幅度、时长。一条镜头一段提示词，逐镜检查。</p>
+        <div class="m-example"><b>示 例</b><br>「中近景，固定机位略低于视线，35mm，侧逆光从右上打进来，暖 3200K，人物低头翻书，动作幅度小。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">3</div>
+        <h3>资产收敛</h3>
+        <div class="m-sub">角色先做成「一个人」</div>
+        <p>同一角色在 6 个镜头里必须长得一样。做法是先出角色三视图定妆照、再出场景图，后面所有镜头都从这些资产驱动，而不是每镜重新描述一遍。</p>
+        <div class="m-example"><b>示 例</b><br>角色定妆：正面／侧面／背面三张同光位；场景定妆：同一房间白天、夜晚两版。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 八目录 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>八步流水线 · 一个目录一步</h2>
+      <p>项目文件夹就按 01–08 建：素材、成品、废稿各归各位，返工时不用靠记忆找文件</p>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-card">
+          <h3>01 剧本 · 先出大纲再出正文</h3>
+          <div class="goal">STEP 1 · 产出：一页纸的故事线 + 逐镜一句话</div>
+          <ul>
+            <li>先要大纲：一句话 logline、三幕结构、情绪走向</li>
+            <li>再要正文：按镜头拆成「第 N 镜：谁在哪做什么」，一句话一镜</li>
+            <li>总时长先定死（30 / 45 / 60 秒），镜头数 = 总时长 ÷ 单镜时长</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">送给语言模型的大纲请求</span>你是竖屏短剧编剧。主题「<span class="ph">一句话想法</span>」，时长 <span class="ph">45 秒</span>，共 <span class="ph">7 个镜头</span>。先给三幕大纲（每幕一句），再按镜头输出表格：【镜号／场景／人物动作／台词或无台词／情绪】。禁止旁白解释剧情。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-card">
+          <h3>02 分镜 · 把文字翻成镜位</h3>
+          <div class="goal">STEP 2 · 产出：镜号 / 景别 / 机位 / 运镜 / 时长</div>
+          <ul>
+            <li>一条镜头只做一件事：要么推进信息，要么推进情绪</li>
+            <li>景别要有节奏：远景立环境 → 中景讲动作 → 近景给情绪 → 特写落细节</li>
+            <li>运镜能固定就别推拉，AI 生成的运镜越多越容易崩</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">分镜转译请求</span>把上面大纲转成分镜表，字段【镜号／景别／机位高度／运镜／画面内容／时长】。规则：≤2 秒的镜头只允许固定机位；全片推拉镜头不超过 2 个；相邻两镜景别不重复。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-card">
+          <h3>03 角色 / 04 场景 · 先立资产</h3>
+          <div class="goal">STEP 3 · 产出：角色三视图 + 场景定妆各 1 张</div>
+          <ul>
+            <li>角色：正面 / 侧面 / 背面三视图，同光位、同服装、纯色背景</li>
+            <li>场景：同一空间的白天与夜晚两版，机位固定，方便后续对齐</li>
+            <li>这两步用图片模型做，比视频模型便宜得多，且改起来快</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">角色定妆提示词骨架</span>人物三视图，<span class="ph">年龄性别</span>，<span class="ph">发型</span>，<span class="ph">服装</span>，正面／侧面／背面并排，纯白背景，柔光，全身，写实风格，无文字水印。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-card">
+          <h3>05 关键帧 · 每镜先出一张静帧</h3>
+          <div class="goal">STEP 4 · 产出：每镜 1 张首帧图</div>
+          <ul>
+            <li>先定首帧再生成视频：构图、光影、人物位置在静帧阶段就锁死</li>
+            <li>首帧不满意就重出静帧，别拿去喂视频模型碰运气</li>
+            <li>同一角色沿用同一张定妆图做参考，脸才不漂</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">首帧提示词骨架</span><span class="ph">景别</span>，<span class="ph">主体与动作定格</span>，<span class="ph">环境</span>，<span class="ph">光位与色温</span>，<span class="ph">风格</span>，<span class="ph">画幅 9:16</span>。参考图：角色定妆图 + 场景图。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-card">
+          <h3>06 视频片段 · 图生视频为主</h3>
+          <div class="goal">STEP 5 · 产出：每镜 3 版候选，挑 1 版</div>
+          <ul>
+            <li>图生视频比文生视频稳：构图已定，模型只负责「动」</li>
+            <li>单镜控制在 3–5 秒（以平台当前档位为准），长镜头拆成两段接</li>
+            <li>同一镜跑 3 版挑一版：一看动作是否自然，二看脸有没有崩，三看镜头有没有漂</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">运动描述只写三件事</span><span class="ph">主体做什么</span> + <span class="ph">镜头怎么动</span> + <span class="ph">环境怎么动</span>。例：人物缓慢抬头看向窗外，镜头固定不动，窗帘被风轻轻吹起。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-card">
+          <h3>07 音频 · 配音、音效、BGM 三条轨</h3>
+          <div class="goal">STEP 6 · 产出：一条能听的对白轨 + 一条音乐轨</div>
+          <ul>
+            <li>对白先出文字稿，再用配音工具出声，最后按镜头切齐</li>
+            <li>BGM 单独生成一条，进剪辑器后再调音量，不要混在视频里生成</li>
+            <li>音效只补三类：动作声、环境底噪、转场提示</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-card">
+          <h3>08 成片 · 剪辑定生死</h3>
+          <div class="goal">STEP 7 · 产出：一条可发布的成片</div>
+          <ul>
+            <li>顺序：粗剪对节奏 → 配字幕 → 铺音乐 → 调色 → 导出</li>
+            <li>节奏不对先砍镜头，不要靠转场特效去救</li>
+            <li>字幕压在安全区内（竖屏底部留出 15% 平台 UI 高度）</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 提示词公式 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>一条镜头提示词的七个槽位</h2>
+      <p>缺哪个补哪个，别写形容词大礼包；七个槽位填满，出片率立刻不一样</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:16%">槽位</th><th style="width:44%">写什么</th><th>反例 → 正例</th></tr>
+      <tr><td>主体</td><td>谁 / 什么东西，年龄、服装、关键特征</td><td><code>一个男生</code> → <code>17 岁男生，灰色卫衣，短发</code></td></tr>
+      <tr><td>动作</td><td>一个动词，幅度要小，一瞬间的事</td><td><code>在看书</code> → <code>低头翻过一页，手指停在页角</code></td></tr>
+      <tr><td>景别</td><td>远景／全景／中景／近景／特写</td><td><code>拍得好看点</code> → <code>中近景，胸部以上</code></td></tr>
+      <tr><td>机位</td><td>高度、角度、是否固定</td><td><code>电影感</code> → <code>略低于视线，固定机位，轻微仰拍</code></td></tr>
+      <tr><td>光影</td><td>光位 + 色温 + 强弱</td><td><code>氛围好</code> → <code>右上方侧逆光，暖 3200K，暗部保留细节</code></td></tr>
+      <tr><td>风格</td><td>写实／黏土／国风／胶片颗粒</td><td><code>高级感</code> → <code>写实电影感，轻微胶片颗粒</code></td></tr>
+      <tr><td>负面</td><td>明确不要什么</td><td><code>别太怪</code> → <code>无文字、无水印、无多手多指、不换脸</code></td></tr>
+    </table>
+  </section>
+
+  <!-- ============ 一致性 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>一致性的四把锁</h2>
+      <p>AI 视频最贵的不是算力，是「同一个角色第二次出现就不像了」</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:20%">锁</th><th style="width:40%">怎么做</th><th>解决什么</th></tr>
+      <tr><td>脸锁</td><td>角色定妆图固定一张，每镜都作为参考图传入</td><td>换脸、五官漂移</td></tr>
+      <tr><td>装锁</td><td>服装写死颜色与材质，同片内不换装（除非剧情需要）</td><td>衣服颜色跳变</td></tr>
+      <tr><td>光锁</td><td>同一场景统一光位与色温，白天夜晚各一套参数</td><td>一会儿冷一会儿暖</td></tr>
+      <tr><td>位锁</td><td>同场景机位高度固定，只用景别变化制造节奏</td><td>空间关系错乱</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ 排障 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>六种翻车，六种改法</h2>
+      <p>先判断是「提示词没写清」还是「素材不够」，再决定重写还是重出</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:22%">症状</th><th style="width:38%">大概率原因</th><th>对策</th></tr>
+      <tr><td>脸崩 / 变形</td><td>没有参考图，或参考图分辨率低</td><td>换高清定妆图做参考，删掉提示词里对脸部的形容词</td></tr>
+      <tr><td>动作僵硬</td><td>一条镜头写了三个以上动作</td><td>拆镜，一镜一动作；动作幅度改小</td></tr>
+      <tr><td>镜头乱漂</td><td>提示词里写了推拉摇移</td><td>改成固定机位，运动交给主体</td></tr>
+      <tr><td>口型对不上</td><td>用视频模型对口型</td><td>先出口型素材，再用配音对齐，或改无台词镜头</td></tr>
+      <tr><td>画面闪烁</td><td>首帧太复杂（细节密度过高）</td><td>简化背景，主体占比放大</td></tr>
+      <tr><td>时长不够</td><td>单镜超过平台上限</td><td>拆两段生成，剪辑处用动作衔接</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ 案例 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>一条完整镜头：从大纲到提示词</h2>
+      <p>同一件事，先说人话，再说模型话 —— 中间那次转译才是手艺</p>
+    </div>
+    <div class="case">
+      <h3>📋 大纲原句 → 分镜行 → 生成提示词</h3>
+      <pre><span class="k">【大纲】</span>深夜自习室，男生发现台灯在替他数熬夜次数，最后他关灯睡了。
+
+<span class="k">【分镜第 4 镜】</span>中近景 / 固定机位 / 男生抬头看台灯 / 3 秒 / 情绪：疑惑转警觉
+
+<span class="k">【首帧】</span>中近景，17 岁男生穿灰色卫衣，抬头看向画面上方，桌面台灯亮着暖光，
+背景是深夜教室的暗部与几排空桌椅，右上方侧逆光，暖 3200K，写实电影感，9:16。
+
+<span class="k">【运动】</span>男生缓慢抬头，眼神从书本移到台灯；镜头固定不动；台灯光晕轻微呼吸。</pre>
+      <div class="note">💡 要点：大纲里那句「发现台灯在数熬夜次数」是抽象的，分镜把它变成「抬头看灯」这个具体动作，提示词再把动作落到景别、光位、时长。三层各自只干一件事，才不互相拖累。</div>
+    </div>
+  </section>
+
+  <!-- ============ 自检 ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>开生成前的自检清单</h2>
+      <p>这几条不过，跑出来的镜头大概率要重做</p>
+    </div>
+    <div class="check-grid">
+      <div class="check-item">大纲是否有<b>明确的结尾</b>，而不是「然后呢」？</div>
+      <div class="check-item">总时长与镜头数是否<b>算得出来</b>（总时长 ÷ 单镜）？</div>
+      <div class="check-item">角色是否已有<b>三视图定妆</b>，服装颜色写死了吗？</div>
+      <div class="check-item">每条提示词是否只有<b>一个动作</b>，机位是否固定？</div>
+      <div class="check-item">是否写清了<b>光位与色温</b>，而不是「氛围感」？</div>
+      <div class="check-item">负面清单是否包含<b>文字、水印、多指</b>？</div>
+    </div>
+  </section>
+
+  <footer>AI 视频工作流 · 大纲先行 / 提示词先行 / 资产收敛 · 八目录流水线</footer>
+
+</div>
+</body>
+</html>

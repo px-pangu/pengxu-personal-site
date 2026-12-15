@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 演示文稿工作流 · 大纲先行，版式交给 Gamma</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --panel:#fff; --ink:#2b2a27; --ink-soft:#6b6862;
+    --accent:#3c5a7a; --accent-deep:#26394e; --accent-light:#eaeff5;
+    --gold:#b8935a; --line:#e6e2da; --num-bg:#f0ede6;
+    --radius:14px; --shadow:0 6px 24px rgba(60,55,45,.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;padding-bottom:80px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  header{background:linear-gradient(135deg,#ece9e2 0%,#f4f2ee 55%,#eaeff5 100%);border-bottom:1px solid var(--line);padding:72px 0 56px;text-align:center}
+  .chapter-tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-size:12px;letter-spacing:4px;padding:4px 18px;border-radius:999px;margin-bottom:18px}
+  header h1{font-size:34px;letter-spacing:1px;font-weight:700}
+  header h1 span{color:var(--accent)}
+  header p.sub{margin-top:12px;color:var(--ink-soft);font-size:15px;max-width:660px;margin-left:auto;margin-right:auto}
+  .formula{margin-top:28px;display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 26px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+  .formula .plus{color:var(--gold);font-weight:700}
+  .formula .chip{background:var(--accent-light);color:var(--accent-deep);padding:4px 14px;border-radius:999px}
+  section{padding-top:56px}
+  .sec-head{text-align:center;margin-bottom:36px}
+  .sec-head h2{font-size:24px;display:inline-block;position:relative;padding-bottom:12px}
+  .sec-head h2::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:44px;height:3px;background:var(--gold);border-radius:2px}
+  .sec-head p{color:var(--ink-soft);font-size:14px;margin-top:10px}
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .module{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .module .m-num{width:34px;height:34px;border-radius:50%;background:var(--num-bg);border:1px solid var(--line);color:var(--accent-deep);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:15px}
+  .module h3{font-size:17px;margin-bottom:4px}
+  .module .m-sub{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:2px;margin-bottom:12px}
+  .module p{font-size:13.5px;color:var(--ink-soft);flex:1}
+  .module .m-example{margin-top:16px;background:var(--accent-light);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--accent-deep);line-height:1.7}
+  .module .m-example b{color:var(--accent);font-size:11px;letter-spacing:2px}
+  .steps{position:relative}
+  .steps::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(to bottom,var(--accent) 0 6px,transparent 6px 12px);opacity:.35}
+  .step{position:relative;display:flex;gap:22px;margin-bottom:26px}
+  .step-num{flex:none;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg),0 4px 12px rgba(60,55,45,.18);z-index:1}
+  .step-card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow)}
+  .step-card h3{font-size:17px;margin-bottom:4px}
+  .step-card .goal{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px;margin-bottom:10px}
+  .step-card ul{list-style:none;margin:8px 0 14px}
+  .step-card ul li{padding-left:18px;position:relative;font-size:14px;color:var(--ink-soft);margin-bottom:5px}
+  .step-card ul li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--accent);border-radius:50%}
+  .prompt-box{background:var(--accent-light);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:13.5px;color:var(--accent-deep);font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;white-space:pre-wrap}
+  .prompt-box .ph{color:var(--gold);font-weight:600}
+  .prompt-label{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:2px;margin-bottom:6px;display:block;font-family:inherit}
+  .spec-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  .spec-table th{background:var(--accent-deep);color:#fff;text-align:left;padding:13px 18px;font-weight:600;letter-spacing:1px;font-size:13.5px}
+  .spec-table td{padding:13px 18px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  .spec-table tr:last-child td{border-bottom:none}
+  .spec-table td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  .spec-table code{background:var(--accent-light);color:var(--accent-deep);padding:2px 8px;border-radius:5px;font-size:13px;font-family:Consolas,monospace}
+  .case{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 32px}
+  .case h3{font-size:17px;margin-bottom:16px;color:var(--accent-deep)}
+  .case pre{background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:13.5px;line-height:2;white-space:pre-wrap;font-family:inherit;color:var(--ink)}
+  .case pre .k{color:var(--accent);font-weight:700}
+  .case .note{margin-top:14px;font-size:13px;color:var(--ink-soft);background:var(--accent-light);border-radius:8px;padding:10px 16px}
+  .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .check-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+  .check-item::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  footer{text-align:center;margin-top:70px;color:var(--ink-soft);font-size:12.5px;letter-spacing:2px}
+  @media (max-width:860px){
+    .modules{grid-template-columns:1fr}
+    .check-grid{grid-template-columns:1fr}
+    .steps::before{display:none}
+    .step{flex-direction:column;gap:10px}
+    .step-num{align-self:center}
+    header h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="chapter-tag">CHAPTER 06 · 内容生产</div>
+    <h1>AI <span>演示文稿</span>工作流</h1>
+    <p class="sub">Gamma 给的是版式，不是逻辑。所以顺序必须是：先用 AI 把大纲写到「一页一个论点」，再把大纲喂给 Gamma 生成。</p>
+    <div class="formula">
+      <span class="chip">① 定场合与结论</span><span class="plus">+</span>
+      <span class="chip">② 大纲（一页一论点）</span><span class="plus">+</span>
+      <span class="chip">③ 生成</span><span class="plus">+</span>
+      <span class="chip">④ 按页修</span><span class="plus">+</span>
+      <span class="chip">⑤ 导出交付</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <h2>三个判断，决定这份 PPT 好不好看</h2>
+      <p>工具只解决排版；内容和逻辑必须在进 Gamma 之前就定下来</p>
+    </div>
+    <div class="modules">
+      <div class="module">
+        <div class="m-num">1</div>
+        <h3>大纲是命门</h3>
+        <div class="m-sub">先有论点，再有页面</div>
+        <p>直接丢一个标题进去，生成的一定是「背景—现状—问题—方案—总结」的模板文。先让 AI 把每页写成一句可辩驳的结论，页面才有信息量。</p>
+        <div class="m-example"><b>反 → 正</b><br>「项目介绍」→「两周把裸板做成可交件的样机」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">2</div>
+        <h3>一页一个论点</h3>
+        <div class="m-sub">多一个就删一个</div>
+        <p>一页放两个论点，观众两个都记不住。每页只留：一句结论 + 三个支撑（数据、对比、图）。支撑超过三条，说明该拆页。</p>
+        <div class="m-example"><b>示 例</b><br>结论：这套方案把调试时间压到 1/4。支撑：三个数字，一张对比图。</div>
+      </div>
+      <div class="module">
+        <div class="m-num">3</div>
+        <h3>版式交给工具</h3>
+        <div class="m-sub">别自己从空白页搭</div>
+        <p>配色、栅格、字号梯度这些交给 Gamma；你要管的是顺序、密度、以及每页到底想让人记住什么。改版式是为了让论点更清楚，不是为了好看。</p>
+        <div class="m-example"><b>示 例</b><br>同一套主题色贯穿全篇，只在「结论页」换一次强调色。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>五步出稿</h2>
+      <p>从「要讲什么」到「能发出去的链接」，中间只有一次真正的创作：写大纲</p>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-card">
+          <h3>定场合：谁看、看多久、要什么决定</h3>
+          <div class="goal">STEP 1 · 产出：一句话任务书</div>
+          <ul>
+            <li>听众是谁：老师 / 评委 / 同学 / 客户，决定术语密度</li>
+            <li>时长多少：5 分钟 ≈ 8–10 页，15 分钟 ≈ 15–18 页</li>
+            <li>听完要发生什么：给分、通过、记住一个结论</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">任务书句式</span>给<span class="ph">听众</span>讲<span class="ph">时长</span>，讲完希望他们<span class="ph">做出什么判断</span>。场合是<span class="ph">答辩／汇报／路演</span>。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-card">
+          <h3>让 AI 出大纲：每页一句结论</h3>
+          <div class="goal">STEP 2 · 产出：n 行表格，一行一页</div>
+          <ul>
+            <li>要求输出表格：页码 / 页面标题 / 一句话结论 / 三个支撑</li>
+            <li>明确页数上限，否则一定给你 25 页</li>
+            <li>先不要它写正文，正文留到生成后再补</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">大纲请求</span>主题「<span class="ph">主题</span>」，听众「<span class="ph">谁</span>」，时长 <span class="ph">8 分钟</span>。输出 <span class="ph">10 页</span>以内的大纲表格：【页码／标题／一句话结论／三个支撑】。标题必须是结论句，不许用「项目介绍」「背景分析」这类空标题。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-card">
+          <h3>把大纲喂给 Gamma</h3>
+          <div class="goal">STEP 3 · 产出：一份初稿，页数与大纲一致</div>
+          <ul>
+            <li>用「粘贴文本 / 从大纲生成」，不要用「一句话生成」</li>
+            <li>粘贴时保留表格结构，Gamma 会按行拆页</li>
+            <li>选「演示文稿」而不是「文档」，卡片式适合内部速览，不适合答辩</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">粘贴格式</span>第 1 页｜两周做出可交件样机｜从裸板到装盒只用 14 天｜迭代 23 次 · 烤机 5 小时 0 复位 · 提交包按期交付</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-card">
+          <h3>按页修，不做整体重roll</h3>
+          <div class="goal">STEP 4 · 产出：每页信息密度达标</div>
+          <ul>
+            <li>先删字：每页正文控制在 40 字内，能上图的不要写字</li>
+            <li>再调节奏：结论页放大、过程页缩小，视觉上要有轻重</li>
+            <li>最后统一：主题色、字号梯度、页脚页码三件套</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-card">
+          <h3>导出与交付</h3>
+          <div class="goal">STEP 5 · 产出：PDF 或在线链接</div>
+          <ul>
+            <li>答辩/交作业导出 PDF：字体不会跑版</li>
+            <li>分享给人看用在线链接：改一次全端同步</li>
+            <li>导出后逐页检查：图有没有糊、字有没有被裁、页码对不对</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>大纲表长什么样</h2>
+      <p>这张表填完，PPT 其实已经讲完了；Gamma 只是把它排版</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:8%">页</th><th style="width:26%">标题（必须是结论句）</th><th style="width:30%">一句话结论</th><th>三个支撑</th></tr>
+      <tr><td>1</td><td>两周，把裸板做成可交件的样机</td><td>从选型到装盒全部独立完成</td><td>14 天 · 23 次迭代 · 5 小时烤机</td></tr>
+      <tr><td>2</td><td>难点不在写代码，在四路感知抢资源</td><td>单核 MCU 上四个传感器互相拖慢</td><td>时序图 · 阻塞时长对比 · 分片方案</td></tr>
+      <tr><td>3</td><td>把整帧刷新拆成六段时间片</td><td>主循环不再被 OLED 卡住</td><td>302ms→76ms · 1.33ms 阻塞 · 波形截图</td></tr>
+      <tr><td>4</td><td>所以它能连续记录七天不宕机</td><td>稳定性来自调度，不来自运气</td><td>烤机数据 · 故障复盘表 · 复位次数 0</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>五个坑，五个改法</h2>
+      <p>都是「内容没定就先生成」的连锁反应</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:22%">症状</th><th style="width:34%">原因</th><th>改法</th></tr>
+      <tr><td>全是套话</td><td>用一句话生成，没给大纲</td><td>退回第 2 步，先写结论句标题</td></tr>
+      <tr><td>页数爆炸</td><td>没给页数上限</td><td>明确「10 页以内」，多余的合并</td></tr>
+      <tr><td>每页字太满</td><td>把文档段落直接粘进去</td><td>每页 40 字以内，长句拆成关键词</td></tr>
+      <tr><td>图表是假数据</td><td>让模型自由发挥</td><td>自己给数字，让它只做排版</td></tr>
+      <tr><td>导出字体变了</td><td>用了本地字体</td><td>换系统字体，或直接导 PDF</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>一份可直接复制的生成输入</h2>
+      <p>把上面的表压成文本，一次粘进去</p>
+    </div>
+    <div class="case">
+      <h3>📊 粘贴给 Gamma 的完整大纲</h3>
+      <pre><span class="k">【主题】</span>书桌健康守护仪 · 新生杯答辩（8 分钟 / 10 页以内）
+
+<span class="k">【大纲】</span>
+1｜两周做出可交件样机｜从裸板到装盒全部独立完成｜14 天 · 23 次迭代 · 5 小时烤机
+2｜难点在四路感知抢资源｜单核 MCU 上四个传感器互相拖慢｜时序图 · 阻塞对比 · 分片方案
+3｜把整帧刷新拆成六段时间片｜主循环不再被 OLED 卡住｜302→76ms · 1.33ms · 波形
+4｜它能连续记录七天不宕机｜稳定性来自调度而不是运气｜烤机数据 · 故障复盘 · 0 复位
+5｜所以拿到了校赛一等奖与瑞萨拓新奖｜作品被学校与瑞萨公众号报道｜两张证书 · 报道截图
+
+<span class="k">【要求】</span>演示文稿模式；主题色深青；每页正文不超过 40 字；有数字的页优先用图表；不要目录页。</pre>
+      <div class="note">💡 要点：标题全部写成结论句（能被人反驳的句子），而不是栏目名。这样即使版式一般，观众也能顺着标题读完整个论证；反过来，版式再漂亮，标题是「背景分析」也救不回来。</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>生成前自检</h2>
+      <p>六条过完再点生成</p>
+    </div>
+    <div class="check-grid">
+      <div class="check-item">是否写清了<b>听众、时长、要什么决定</b>？</div>
+      <div class="check-item">每页标题是否是<b>结论句</b>而不是栏目名？</div>
+      <div class="check-item">是否给了<b>页数上限</b>？</div>
+      <div class="check-item">每页支撑是否<b>不超过三条</b>？</div>
+      <div class="check-item">数字是否<b>自己提供</b>而不是让模型编？</div>
+      <div class="check-item">导出格式是否选<b>PDF</b>（答辩/交作业）？</div>
+    </div>
+  </section>
+
+  <footer>AI 演示文稿工作流 · 大纲先行 / 一页一论点 · Gamma 及同类工具通用</footer>
+
+</div>
+</body>
+</html>

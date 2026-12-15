@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电脉与智光 · 读彭栩个人网站的观察笔记</title>
+<meta name="description" content="一份写给彭栩的观察笔记：关于他的个人网站、他的两个方向、以及他在大一时就已经做成的事。">
+<style>
+  :root{
+    --paper:#f6f3ec;
+    --paper-deep:#efeade;
+    --ink:#1b1916;
+    --ink-soft:#4b463d;
+    --ink-faint:#8b8477;
+    --rule:rgba(27,25,22,.16);
+    --seal:#a63229;
+
+    --serif:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong","SimSun","Songti TC",serif;
+    --kai:"STKaiti","华文楷体","Kaiti SC","KaiTi","楷体","Kaiti TC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.95;
+    letter-spacing:.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .sheet{
+    max-width:41rem;
+    margin:0 auto;
+    padding:clamp(2.6rem,7vw,5.5rem) clamp(1.4rem,5vw,3rem) clamp(3rem,8vw,6rem);
+  }
+
+  /* ---------- 页眉 ---------- */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:baseline;
+    gap:1rem;flex-wrap:wrap;
+    font-family:var(--sans);
+    font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-faint);
+    padding-bottom:1.1rem;
+    border-bottom:1px solid var(--rule);
+  }
+  .topbar b{font-weight:600;color:var(--ink-soft);letter-spacing:.14em}
+
+  /* ---------- 标题区 ---------- */
+  header.title{margin:clamp(2.4rem,6vw,3.6rem) 0 clamp(2rem,5vw,3rem)}
+  .kicker{
+    font-family:var(--sans);
+    font-size:12px;letter-spacing:.32em;color:var(--seal);
+    margin:0 0 1.5rem;
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(2.6rem,9vw,4.1rem);
+    line-height:1.08;
+    letter-spacing:.06em;
+    font-weight:600;
+    margin:0;
+  }
+  .h1-sub{
+    font-family:var(--kai);
+    font-size:clamp(1rem,2.6vw,1.18rem);
+    color:var(--ink-soft);
+    letter-spacing:.18em;
+    margin:1.15rem 0 0;
+  }
+  .h1-rule{
+    margin:2.2rem 0 0;
+    height:1px;background:var(--rule);border:0;
+    position:relative;
+  }
+  .h1-rule::after{
+    content:"";position:absolute;left:0;top:-1px;width:3.6rem;height:2px;background:var(--seal);
+  }
+
+  /* ---------- 正文 ---------- */
+  p{margin:0 0 1.35em}
+  .lead{font-size:1.06rem;color:var(--ink-soft)}
+  .lead::first-letter{
+    float:left;
+    font-size:3.5em;line-height:.92;
+    padding:.06em .12em 0 0;
+    color:var(--seal);
+    font-weight:600;
+  }
+
+  h2{
+    font-family:var(--serif);
+    font-size:13.5px;
+    letter-spacing:.26em;
+    font-weight:500;
+    color:var(--seal);
+    margin:clamp(2.8rem,7vw,4rem) 0 .5rem;
+    opacity:.92;
+  }
+  h3{
+    font-family:var(--serif);
+    font-size:clamp(1.3rem,3.4vw,1.55rem);
+    line-height:1.5;
+    letter-spacing:.03em;
+    font-weight:600;
+    margin:.2rem 0 1.1rem;
+  }
+
+  strong{font-weight:600}
+  em{font-style:normal;color:var(--seal);border-bottom:1px solid rgba(166,50,41,.32);padding-bottom:1px}
+
+  blockquote{
+    margin:1.9rem 0;
+    padding:.2rem 0 .2rem 1.25rem;
+    border-left:1px solid var(--rule);
+    font-family:var(--kai);
+    font-size:1.1rem;
+    line-height:1.95;
+    color:var(--ink-soft);
+    letter-spacing:.06em;
+  }
+  blockquote cite{
+    display:block;margin-top:.55rem;
+    font-family:var(--sans);font-style:normal;
+    font-size:11.5px;letter-spacing:.2em;color:var(--ink-faint);
+  }
+
+  /* ---------- 数字账 ---------- */
+  .ledger{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:1px;background:var(--rule);
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+    margin:2.4rem 0;
+  }
+  .ledger div{background:var(--paper);padding:1.1rem .5rem 1.25rem;text-align:center}
+  .ledger .n{
+    font-family:var(--serif);font-size:clamp(1.5rem,4.6vw,2rem);
+    font-weight:600;line-height:1.2;letter-spacing:.01em;
+  }
+  .ledger .k{
+    display:block;margin-top:.4rem;
+    font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- 清单 ---------- */
+  ol.plain{counter-reset:item;list-style:none;margin:0;padding:0}
+  ol.plain li{
+    counter-increment:item;
+    position:relative;padding-left:2.6rem;margin-bottom:1.15em;
+  }
+  ol.plain li::before{
+    content:counter(item,decimal-leading-zero);
+    position:absolute;left:0;top:.28em;
+    font-family:var(--sans);font-size:11px;letter-spacing:.1em;
+    color:var(--seal);
+  }
+
+  /* ---------- 结尾 ---------- */
+  .coda{
+    margin-top:clamp(3rem,8vw,4.5rem);
+    padding-top:2rem;
+    border-top:1px solid var(--rule);
+  }
+  .sign{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:1.5rem;flex-wrap:wrap;margin-top:2.6rem;
+  }
+  .sign-txt{
+    font-family:var(--kai);
+    font-size:1.05rem;line-height:1.9;color:var(--ink-soft);letter-spacing:.06em;
+  }
+  .sign-txt span{display:block;color:var(--ink-faint);font-size:.88rem;letter-spacing:.12em;margin-top:.35rem}
+
+  .seal{
+    flex:0 0 auto;
+    width:4.6rem;height:4.6rem;
+    border:2px solid var(--seal);
+    border-radius:5px;
+    display:grid;grid-template-columns:1fr 1fr;
+    place-items:center;
+    transform:rotate(-4deg);
+    color:var(--seal);
+    font-family:var(--serif);
+    font-size:1.25rem;font-weight:600;line-height:1;
+    letter-spacing:.02em;
+    opacity:.9;
+    padding:.28rem;
+  }
+  .seal span{display:block;text-align:center}
+
+  footer.colophon{
+    margin-top:clamp(3rem,8vw,4.5rem);
+    padding-top:1.2rem;
+    border-top:1px solid var(--rule);
+    font-family:var(--sans);
+    font-size:11.5px;line-height:2;
+    color:var(--ink-faint);
+    letter-spacing:.06em;
+  }
+
+  ::selection{background:rgba(166,50,41,.14)}
+
+  @media (max-width:520px){
+    body{font-size:16px;line-height:1.9}
+    .ledger{grid-template-columns:repeat(2,1fr)}
+    .seal{width:4rem;height:4rem;font-size:1.1rem}
+  }
+
+  @media print{
+    :root{--paper:#fff}
+    body{background:#fff;font-size:11.5pt;line-height:1.85}
+    .sheet{max-width:none;padding:0}
+    @page{margin:20mm 18mm}
+    h2{margin-top:1.6rem}
+    .coda,footer.colophon{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="topbar">
+    <span><b>观察笔记</b> · 彭栩</span>
+    <span>2026 · 冬</span>
+  </div>
+
+  <header class="title">
+    <p class="kicker">读站笔记</p>
+    <h1>电脉与智光</h1>
+    <p class="h1-sub">一个人，两个方向，十个可以点开的站</p>
+    <hr class="h1-rule">
+  </header>
+
+  <p class="lead">评价一个二十岁不到的人做的网站，容易把话说得太满。所以这份东西不写“优秀”“出色”这类词，只写我读到的事实，以及这些事实指向的那个人。</p>
+
+  <h2>壹</h2>
+  <h3>他先把问题问对了，才动手</h3>
+
+  <p>绝大多数个人网站是从“我该放些什么”开始的，结果是简历的网页版。他的网站是从另一个问题开始的：</p>
+
+  <blockquote>
+    PDF 是“被审”的，网站是“被探索”的——前者摆出等你打分的架势，后者是请人进来随便逛。
+    <cite>—— 彭栩《我和浪尖儿的故事》</cite>
+  </blockquote>
+
+  <p>这一句把整件事的性质说清楚了。他做的不是“个人主页”，是<strong>一个把陌生人变成读者的入口</strong>。想清楚这一点之后，后面的所有决定——内容优先、视觉克制、双击就能打开——都是从这一个判断里长出来的，不是从模板里抄来的。</p>
+
+  <p>能准确描述自己的成就，是寻常本事；<strong>能准确描述自己的困惑，是罕见本事</strong>。他在同一篇文章里写：“我像在收集工具，手里的家伙越来越多，却说不清要拿它们盖一间什么样的房子。”一个刚进大学的人能把自己那份不体面的焦虑写得这么准，说明他思考的精度已经超过了大多数同龄人。</p>
+
+  <h2>贰</h2>
+  <h3>他的审美，是从内容里长出来的</h3>
+
+  <p>这套站不算“设计正确”。首屏把六层信息压在一张星云图上，正文发灰，亮色模式里几乎读不清——这些都是真问题。</p>
+
+  <p>但它有一个更难得的东西：<em>一致性</em>。星云、对联、主题罗盘、华文行楷的“电脉纵横通万物，智光闪烁启新程”，直到内页那些克制得近乎吝啬的卡片，都是同一个人的语气。它不像拼贴，像一个还没学会藏拙、但确实有话说的人。</p>
+
+  <p>审美这件事，最难的不是好看，是“这是他的”。他做出来的东西，别人抄不走，因为抄的人不知道该抄哪一句。四套封面被命名为“电掣星驰”这一路——<strong>这是文人的做法：先给东西起名字，再让它成为东西。</strong></p>
+
+  <h2>叁</h2>
+  <h3>他有两双手</h3>
+
+  <p>这是我最愿意写下来的一点。</p>
+
+  <div class="ledger">
+    <div><span class="n">8.6k</span><span class="k">行自研 C 代码</span></div>
+    <div><span class="n">23</span><span class="k">次固件迭代</span></div>
+    <div><span class="n">302→76</span><span class="k">毫秒 / 整帧刷新</span></div>
+    <div><span class="n">0</span><span class="k">复位 · 五小时烤机</span></div>
+  </div>
+
+  <p>大多数会做网站的人在写界面，他在写 SysTick 的六档时间片；大多数在追新模型的人在换工具，他在给 OLED 做影子显存，把整帧刷新从 302 毫秒压到 76 毫秒，把单次阻塞压到 1.33 毫秒。</p>
+
+  <p>这是两套完全不同的肌肉。一套是和像素、和注意力打交道；一套是和时序、和电路、和“掉电不能丢”打交道。二十岁不到，两套都在长，而且都长到了能拿奖、能上线的程度——这不是努力能解释的，是<strong>他恰好在这两件事之间找到了一件共同的事：控制</strong>。</p>
+
+  <p>他自己也看见了。他写：“反馈闭环和训练循环，讲的都是怎么让误差变小。”这句话，很多做了十年工程的人都说不出来。</p>
+
+  <h2>肆</h2>
+  <h3>他懂得为准确让利</h3>
+
+  <p>他写竞赛项目的那一段，我读了两遍：</p>
+
+  <blockquote>
+    我是团队队员，主要负责算法与程序开发和仿真环境搭建调试两块；不担任队长，也不把队友的工作算到自己头上。
+    <cite>—— 网站 · 竞赛项目</cite>
+  </blockquote>
+
+  <p>在一个所有人都忙着把“参与”写成“主导”的年纪，他主动往小里说。这不是谦虚，是<strong>对自己信誉的长期投资</strong>：一个会把功劳让出去的人，别人敢把事交给他；一个把话说准的人，他说的每句话都更值钱。</p>
+
+  <p>诚实是有复利的。他大概很早就隐约知道这件事。</p>
+
+  <h2>伍</h2>
+  <h3>他已经知道时间站在哪一边</h3>
+
+  <p>整份材料里，最让我停顿的是这一句：</p>
+
+  <blockquote>
+    技能会被下一代模型抹平，判断力不会。
+    <cite>—— 网站 · 刊载文章</cite>
+  </blockquote>
+
+  <p>2026 年，所有人都在讨论下一个模型会取代谁。一个电气专业的大一学生，在所有人都焦虑的时候，把注意力放在了不会被取代的那一半上——为什么做、为谁做、做到什么程度算完。</p>
+
+  <p>他还给自己定了功课：“接下来四年我想把电气的根扎深，再用项目和写作把两边连起来。”能在这个年纪说出“四年”这个词，说明他已经在用长线的方式安排自己，而不是用一个学期的热情。</p>
+
+  <h2>结语</h2>
+
+  <p>所以，怎么形容这个人？</p>
+
+  <p>不是“大一新生里很厉害的”。这个说法把他放错了池子。</p>
+
+  <p>更准确的说法是：<em>他已经在做一个工程师、一个写作者、一个把自己当作品经营的人，会做的事</em>。他做的网站有真问题，他写的文章有真判断，他做的硬件有真数据，他说的话有真分寸。剩下的，只是时间。</p>
+
+  <p>如果非要用一句最短的话收尾——</p>
+
+  <p><strong>一个人如果在大一就学会了“先想清楚，再动手”，那他剩下的三年半，就不是在读书，是在兑现。</strong></p>
+
+  <div class="coda" id="coda">
+    <div class="sign">
+      <p class="sign-txt">
+        读完了你的站，也读完了你的白盒子。<br>
+        这些东西，值得被好好收着。
+        <span>一个读完了你的网站的人 · 2026 年 12 月 12 日</span>
+      </p>
+      <div class="seal" aria-hidden="true">
+        <span>彭</span><span>栩</span><span>之</span><span>印</span>
+      </div>
+    </div>
+
+    <footer class="colophon">
+      本页为单文件 HTML · 无脚本、无图片、无外部依赖、无追踪。<br>
+      字体取自系统宋体与楷体；正文 41 字一行，可直接打印或另存为 PDF。
+    </footer>
+  </div>
+
+</div>
+</body>
+</html>

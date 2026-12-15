@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 音乐工作流 · 先大纲后歌词，先风格后生成</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --panel:#fff; --ink:#2b2a27; --ink-soft:#6b6862;
+    --accent:#6b4f7a; --accent-deep:#3f2c4a; --accent-light:#f1ecf4;
+    --gold:#b8935a; --line:#e6e2da; --num-bg:#f0ede6;
+    --radius:14px; --shadow:0 6px 24px rgba(60,55,45,.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;padding-bottom:80px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  header{background:linear-gradient(135deg,#ece9e2 0%,#f4f2ee 55%,#f1ecf4 100%);border-bottom:1px solid var(--line);padding:72px 0 56px;text-align:center}
+  .chapter-tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);font-size:12px;letter-spacing:4px;padding:4px 18px;border-radius:999px;margin-bottom:18px}
+  header h1{font-size:34px;letter-spacing:1px;font-weight:700}
+  header h1 span{color:var(--accent)}
+  header p.sub{margin-top:12px;color:var(--ink-soft);font-size:15px;max-width:660px;margin-left:auto;margin-right:auto}
+  .formula{margin-top:28px;display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:12px 26px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+  .formula .plus{color:var(--gold);font-weight:700}
+  .formula .chip{background:var(--accent-light);color:var(--accent-deep);padding:4px 14px;border-radius:999px}
+  section{padding-top:56px}
+  .sec-head{text-align:center;margin-bottom:36px}
+  .sec-head h2{font-size:24px;display:inline-block;position:relative;padding-bottom:12px}
+  .sec-head h2::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:44px;height:3px;background:var(--gold);border-radius:2px}
+  .sec-head p{color:var(--ink-soft);font-size:14px;margin-top:10px}
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .module{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .module .m-num{width:34px;height:34px;border-radius:50%;background:var(--num-bg);border:1px solid var(--line);color:var(--accent-deep);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:15px}
+  .module h3{font-size:17px;margin-bottom:4px}
+  .module .m-sub{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:2px;margin-bottom:12px}
+  .module p{font-size:13.5px;color:var(--ink-soft);flex:1}
+  .module .m-example{margin-top:16px;background:var(--accent-light);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--accent-deep);line-height:1.7}
+  .module .m-example b{color:var(--accent);font-size:11px;letter-spacing:2px}
+  .steps{position:relative}
+  .steps::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(to bottom,var(--accent) 0 6px,transparent 6px 12px);opacity:.35}
+  .step{position:relative;display:flex;gap:22px;margin-bottom:26px}
+  .step-num{flex:none;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg),0 4px 12px rgba(60,55,45,.18);z-index:1}
+  .step-card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow)}
+  .step-card h3{font-size:17px;margin-bottom:4px}
+  .step-card .goal{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px;margin-bottom:10px}
+  .step-card ul{list-style:none;margin:8px 0 14px}
+  .step-card ul li{padding-left:18px;position:relative;font-size:14px;color:var(--ink-soft);margin-bottom:5px}
+  .step-card ul li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--accent);border-radius:50%}
+  .prompt-box{background:var(--accent-light);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:13.5px;color:var(--accent-deep);font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;white-space:pre-wrap}
+  .prompt-box .ph{color:var(--gold);font-weight:600}
+  .prompt-label{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:2px;margin-bottom:6px;display:block;font-family:inherit}
+  .spec-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  .spec-table th{background:var(--accent-deep);color:#fff;text-align:left;padding:13px 18px;font-weight:600;letter-spacing:1px;font-size:13.5px}
+  .spec-table td{padding:13px 18px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  .spec-table tr:last-child td{border-bottom:none}
+  .spec-table td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  .spec-table code{background:var(--accent-light);color:var(--accent-deep);padding:2px 8px;border-radius:5px;font-size:13px;font-family:Consolas,monospace}
+  .case{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 32px}
+  .case h3{font-size:17px;margin-bottom:16px;color:var(--accent-deep)}
+  .case pre{background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:18px 22px;font-size:13.5px;line-height:2;white-space:pre-wrap;font-family:inherit;color:var(--ink)}
+  .case pre .k{color:var(--accent);font-weight:700}
+  .case .note{margin-top:14px;font-size:13px;color:var(--ink-soft);background:var(--accent-light);border-radius:8px;padding:10px 16px}
+  .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .check-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+  .check-item::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+  footer{text-align:center;margin-top:70px;color:var(--ink-soft);font-size:12.5px;letter-spacing:2px}
+  @media (max-width:860px){
+    .modules{grid-template-columns:1fr}
+    .check-grid{grid-template-columns:1fr}
+    .steps::before{display:none}
+    .step{flex-direction:column;gap:10px}
+    .step-num{align-self:center}
+    header h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="chapter-tag">CHAPTER 05 · 内容生产</div>
+    <h1>AI <span>音乐</span>工作流</h1>
+    <p class="sub">昆仑万维 Mureka（及同类平台）通用：先用 AI 生成结构大纲，再用大纲写歌词；先用 AI 生成风格提示词，再用提示词去生成。</p>
+    <div class="formula">
+      <span class="chip">① 主题一句话</span><span class="plus">+</span>
+      <span class="chip">② 结构大纲</span><span class="plus">+</span>
+      <span class="chip">③ 歌词</span><span class="plus">+</span>
+      <span class="chip">④ 风格提示词</span><span class="plus">+</span>
+      <span class="chip">⑤ 批量生成</span><span class="plus">+</span>
+      <span class="chip">⑥ 挑选与收尾</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <h2>三件必须先想清楚的事</h2>
+      <p>音乐生成最容易犯的错，是把「写歌」和「出成品」一步做完；拆开之后每一步都能单独改</p>
+    </div>
+    <div class="modules">
+      <div class="module">
+        <div class="m-num">1</div>
+        <h3>先结构，后句子</h3>
+        <div class="m-sub">哪里起，哪里炸</div>
+        <p>先定段落骨架：前奏 → 主歌 → 预副歌 → 副歌 → 间奏 → 副歌 → 尾声。哪一段该情绪最高，写之前就定好，歌词才会往那个点收。</p>
+        <div class="m-example"><b>示 例</b><br>「45 秒短视频 BGM：4 秒前奏铺底，12 秒主歌，8 秒副歌，结尾 3 秒留白。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">2</div>
+        <h3>先情绪，后形容词</h3>
+        <div class="m-sub">把「好听」拆成参数</div>
+        <p>「好听」不是一个指令。要换成：人声性别与音色、编制（钢琴／弦乐／合成器）、速度 BPM、调性大调小调、年代感、参考曲风。</p>
+        <div class="m-example"><b>示 例</b><br>「女声气声，钢琴＋弦乐，BPM 78，小调，2010 年代华语抒情，克制的伤感。」</div>
+      </div>
+      <div class="module">
+        <div class="m-num">3</div>
+        <h3>先生成，后挑选</h3>
+        <div class="m-sub">一次出四条，挑一条</div>
+        <p>同一组歌词与风格词，一次跑 3–4 个版本。人声、编曲每次都不一样，挑比改快得多，改到第三条通常还不如重跑。</p>
+        <div class="m-example"><b>示 例</b><br>同一份输入跑 4 版，选副歌最立得住的一版，再拿它做二次微调。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>五步出歌 · 每一句都能直接抄</h2>
+      <p>从一句话到一条能用的音轨，中间只有五次提问</p>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-card">
+          <h3>定主题：一句话 + 一个场景</h3>
+          <div class="goal">STEP 1 · 产出：一句可以用作歌词内核的话</div>
+          <ul>
+            <li>主题必须能被一句话说完，说不完就是还没想清楚</li>
+            <li>配一个具体场景（深夜教室 / 雨后的公交站），歌词才有画面</li>
+            <li>同时定用途：短视频 BGM、片尾曲、还是完整单曲</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">大纲请求</span>我要写一首<span class="ph">华语流行</span>歌，主题「<span class="ph">一句话内核</span>」，场景「<span class="ph">具体地点与时刻</span>」，用途是<span class="ph">45 秒短视频 BGM</span>。先给结构大纲，不要歌词。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-card">
+          <h3>结构大纲：先排段，再排情绪</h3>
+          <div class="goal">STEP 2 · 产出：段落表 + 每段情绪关键词</div>
+          <ul>
+            <li>短视频用的 BGM 通常只保留：前奏 4 秒 → 主歌 → 副歌 → 收尾</li>
+            <li>每段标一个情绪词，副歌那段的情绪词要最强烈</li>
+            <li>时长先算好，别等生成完再剪</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">结构模板</span>[Intro 4s · 铺底] → [Verse 12s · 叙述] → [Pre-Chorus 4s · 蓄力] → [Chorus 16s · 释放] → [Outro 9s · 留白]</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-card">
+          <h3>歌词：字数先定，押韵后改</h3>
+          <div class="goal">STEP 3 · 产出：可直接贴进平台的歌词文本</div>
+          <ul>
+            <li>每句控制在 7–12 字，太长的句子唱出来会糊</li>
+            <li>副歌第一句就是记忆点，必须短、必须押韵</li>
+            <li>用段标签写清结构：<code>[Verse]</code> <code>[Chorus]</code>，平台会按标签排段</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">歌词请求</span>按上面的结构写歌词，每句 <span class="ph">7–12 字</span>，副歌首句必须是可重复的记忆句；用 [Intro] [Verse] [Chorus] [Outro] 标注段落；不要出现英文，不要出现说教句。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-card">
+          <h3>风格提示词：八个槽位填满</h3>
+          <div class="goal">STEP 4 · 产出：一行可复用的风格描述</div>
+          <ul>
+            <li>人声（性别 / 音色 / 唱法）、编制、BPM、调性、年代、情绪、参考曲风、混音倾向</li>
+            <li>器乐 BGM 要明确写「纯音乐 / 无人声」，否则大概率会加唱</li>
+            <li>风格词写稳定后存成模板，下次只换主题与 BPM</li>
+          </ul>
+          <div class="prompt-box"><span class="prompt-label">风格词示例</span><span class="ph">女声气声</span>，钢琴 + 弦乐 + 轻电子鼓，BPM <span class="ph">78</span>，<span class="ph">小调</span>，2010 年代华语抒情，克制伤感，副歌弦乐加厚，混音偏暖，无人声和声堆叠。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-card">
+          <h3>批量生成 → 挑选 → 收尾</h3>
+          <div class="goal">STEP 5 · 产出：一条能直接进剪辑器的音轨</div>
+          <ul>
+            <li>一次跑 3–4 版，按「副歌是否立得住」排序，而不是按前奏好不好听</li>
+            <li>选中后单独导出，剪辑里做 0.5 秒淡入、1.5 秒淡出</li>
+            <li>人声作品再补一次响度统一，避免与旁白打架</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>风格词库 · 照着替换就行</h2>
+      <p>同一句歌词，换一组词就是另一种气质</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:18%">维度</th><th style="width:52%">可选词</th><th>影响</th></tr>
+      <tr><td>人声</td><td><code>女声气声</code> <code>男声低音</code> <code>合唱</code> <code>童声</code> <code>无人声</code></td><td>决定整首歌的亲近感</td></tr>
+      <tr><td>编制</td><td><code>钢琴</code> <code>木吉他</code> <code>弦乐</code> <code>合成器</code> <code>电子鼓</code></td><td>决定「贵不贵」</td></tr>
+      <tr><td>速度</td><td><code>BPM 68–80 抒情</code> <code>90–110 流行</code> <code>120+ 励志</code></td><td>决定视频能不能卡点</td></tr>
+      <tr><td>调性</td><td><code>大调明朗</code> <code>小调克制</code> <code>五声音阶国风</code></td><td>决定情绪底色</td></tr>
+      <tr><td>年代</td><td><code>90 年代港乐</code> <code>2010 华语抒情</code> <code>2020 卧室流行</code></td><td>决定质感与怀旧度</td></tr>
+      <tr><td>混音</td><td><code>偏暖</code> <code>干声近场</code> <code>大厅混响</code></td><td>决定「在耳边」还是「在厅里」</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>五种常见翻车</h2>
+      <p>大部分不是模型不行，是输入里少了一句约束</p>
+    </div>
+    <table class="spec-table">
+      <tr><th style="width:24%">症状</th><th style="width:34%">原因</th><th>改法</th></tr>
+      <tr><td>人声糊成一团</td><td>歌词句子太长、字太密</td><td>每句压到 10 字以内，副歌再短</td></tr>
+      <tr><td>副歌不炸</td><td>没有段落标签，模型平均用力</td><td>加 <code>[Chorus]</code>，并在风格词里写「副歌弦乐加厚」</td></tr>
+      <tr><td>咬字听不懂</td><td>风格词只写了曲风，没写唱法</td><td>补「清晰咬字 / 口语化唱法」</td></tr>
+      <tr><td>结构乱</td><td>没有先给大纲，直接贴长歌词</td><td>回到第 2 步，先排段再填词</td></tr>
+      <tr><td>时长不对</td><td>没算过段落秒数</td><td>按目标时长反推每段字数与 BPM</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>一份完整输入长什么样</h2>
+      <p>复制改词即可开跑</p>
+    </div>
+    <div class="case">
+      <h3>🎧 45 秒短视频 BGM · 完整请求</h3>
+      <pre><span class="k">【主题】</span>深夜自习室，一个人和台灯互相陪着熬夜。
+
+<span class="k">【结构】</span>[Intro 4s 铺底] [Verse 12s 叙述] [Chorus 16s 释放] [Outro 9s 留白]
+
+<span class="k">【歌词】</span>
+[Intro]
+（钢琴单音）
+[Verse]
+灯还亮着 笔尖停在第几页
+窗外的风 替我数了几遍
+[Chorus]
+别急 天还没亮
+再写一行 就快天光
+[Outro]
+（弦乐收）
+
+<span class="k">【风格】</span>女声气声，钢琴 + 弦乐，BPM 76，小调，2010 年代华语抒情，
+克制伤感，副歌弦乐加厚，混音偏暖，不要电子鼓。</pre>
+      <div class="note">💡 要点：主题一句、结构四段、副歌两句、风格八个词 —— 四块齐了再去生成，第一版就大概率能用。缺任何一块，模型都会自己替你决定，而它决定的方向通常不是你想要的。</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>生成前自检</h2>
+      <p>六条过完再点生成，省掉三轮返工</p>
+    </div>
+    <div class="check-grid">
+      <div class="check-item">主题是否能<b>一句话说完</b>，有没有具体场景？</div>
+      <div class="check-item">结构是否标了段，副歌位置是否<b>提前定好</b>？</div>
+      <div class="check-item">每句歌词是否在 <b>7–12 字</b>之间？</div>
+      <div class="check-item">风格词是否写清<b>人声 / 编制 / BPM / 调性</b>？</div>
+      <div class="check-item">是否需要纯音乐，有没有写<b>无人声</b>？</div>
+      <div class="check-item">是否准备了一次跑 <b>3–4 版</b>再挑？</div>
+    </div>
+  </section>
+
+  <footer>AI 音乐工作流 · 结构大纲先行 / 风格提示词先行 · Mureka 及同类平台通用</footer>
+
+</div>
+</body>
+</html>
