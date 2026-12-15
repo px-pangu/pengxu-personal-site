@@ -61,6 +61,11 @@
      Website ID 对应关系：pengxu.netlify.app → 02972fe8-6e55-4e34-a8a9-74ab43d687da -->
 <meta name="umami-host" content="https://cloud.umami.is">
 <meta name="umami-website-id" content="02972fe8-6e55-4e34-a8a9-74ab43d687da">
+
+<!-- 留言板（Supabase）：填 Project URL 与 anon public key 后启用公开留言。
+     两个值都为公开值，权限由数据库 RLS 控制；留空时留言只保存在访客本机。 -->
+<meta name="supabase-url" content="https://ysmkihvkdqajtqzsuktk.supabase.co">
+<meta name="supabase-anon-key" content="sb_publishable_mJ8nl5hJtEsng4rtUsUb_w_x9RK-XdF">
 <script>
   (function () {
     var host = (document.querySelector('meta[name="umami-host"]') || {}).content || "";
@@ -1274,7 +1279,60 @@ window.lucide = (function () {
   .gb-note[data-mode="server"]{
     background:rgba(var(--c-accent),.08); border:1px solid rgba(var(--c-accent),.28); color:var(--c-accent-bright);
   }
+  .gb-note[data-mode="supabase"]{
+    background:rgba(var(--c-accent),.08); border:1px solid rgba(var(--c-accent),.28); color:var(--c-accent-bright);
+  }
   .gb-note svg, .gb-note i{ flex:none; margin-top:1px; opacity:.9; }
+
+  /* 留言卡片里站主的公开回复 */
+  .gb-reply{
+    margin-top:6px; padding:8px 10px 8px 12px; border-left:2px solid rgba(var(--c-accent),.55);
+    border-radius:0 10px 10px 0; background:rgba(var(--c-accent),.07);
+    font-size:12.5px; line-height:1.7; color:rgb(var(--c-slate-300));
+  }
+  .gb-reply b{ color:var(--c-accent-bright); font-weight:700; margin-right:6px; }
+  [data-theme="light"] .gb-reply{ color:#334155; }
+  [data-theme="light"] .gb-reply b{ color:#0e7490; }
+
+  /* 常驻留言小提示：左下角、可关闭，不挡正文与右上下箭头 */
+  .px-gb-hint{
+    position:fixed; left:16px; bottom:58px; z-index:120;
+    display:flex; align-items:center; gap:6px;
+    max-width:calc(100vw - 32px);
+    padding:7px 8px 7px 13px; border-radius:999px;
+    border:1px solid rgba(var(--c-accent),.30);
+    background:rgba(8,15,28,.84); color:rgb(var(--c-slate-200));
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    box-shadow:0 14px 36px -18px rgba(0,0,0,.75);
+    font-size:12.5px; line-height:1.4;
+    opacity:0; transform:translateY(6px); pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .px-gb-hint[hidden]{ display:none; }
+  .px-gb-hint.is-on{ opacity:1; transform:none; pointer-events:auto; }
+  .px-gb-hint-main{
+    display:inline-flex; align-items:center; gap:7px;
+    color:inherit; text-decoration:none; white-space:nowrap;
+  }
+  .px-gb-hint-main i, .px-gb-hint-main svg{ color:var(--c-accent-line); flex:none; }
+  .px-gb-hint-main:hover{ color:var(--c-accent-bright); }
+  .px-gb-hint-main:hover span{ text-decoration:underline; text-underline-offset:3px; }
+  .px-gb-hint-x{
+    display:grid; place-items:center; width:20px; height:20px; flex:none;
+    border:0; border-radius:50%; background:transparent; cursor:pointer;
+    color:rgb(var(--c-slate-500)); transition:color .15s ease, background .15s ease;
+  }
+  .px-gb-hint-x:hover{ color:rgb(var(--c-slate-200)); background:rgba(148,163,184,.14); }
+  [data-theme="light"] .px-gb-hint{
+    background:rgba(255,253,248,.94); border-color:rgba(14,116,144,.28); color:#0f172a;
+    box-shadow:0 14px 34px -18px rgba(15,23,42,.35);
+  }
+  [data-theme="light"] .px-gb-hint-main:hover{ color:#0e7490; }
+  [data-theme="light"] .px-gb-hint-x:hover{ color:#0f172a; background:rgba(15,23,42,.08); }
+  @media (max-width:640px){
+    .px-gb-hint{ left:12px; bottom:54px; max-width:calc(100vw - 24px); font-size:12px; padding:6px 6px 6px 11px; }
+    .px-gb-hint-main{ white-space:normal; }
+  }
 
   /* 碎语板块关闭渲染跳过：content-visibility 会造成卡片区出现空白块 */
   #murmurs{ content-visibility: visible; }
@@ -2154,9 +2212,14 @@ window.lucide = (function () {
             <i data-lucide="send" class="h-4 w-4"></i>发布
           </button>
         </div>
-        <p id="gbStatus" class="gb-note" data-mode="local">
+        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <input id="gbContact" maxlength="60" autocomplete="off" placeholder="联系方式（选填，方便我回复你）"
+                 class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-[12.5px] text-slate-200 transition placeholder:text-slate-500 focus:border-cyan-400/40 sm:w-[320px]">
+          <span class="text-[11px] text-slate-500">联系方式不会公开显示</span>
+        </div>
+        <p id="gbStatus" class="gb-note" data-mode="supabase">
           <i data-lucide="info" class="h-3.5 w-3.5"></i>
-          <span id="gbStatusText">留言保存在你当前浏览器本地，不会公开给其他访客（换设备或清理缓存会丢失）</span>
+          <span id="gbStatusText">留言会公开显示在这里，所有访客都能看到；我一定会看到并回复。</span>
         </p>
       </form>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" id="gbFeed"></div>
@@ -2215,6 +2278,17 @@ window.lucide = (function () {
         class="glass btn-glow fixed bottom-6 right-6 z-[60] grid h-11 w-11 place-items-center text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300">
   <i data-lucide="arrow-up" class="h-5 w-5"></i>
 </button>
+
+<!-- 常驻留言小提示（左下角，可关闭；进「互动」页自动收起） -->
+<aside class="px-gb-hint" id="gbHint" hidden aria-label="留言提示">
+  <a class="px-gb-hint-main" href="#guestbook">
+    <i data-lucide="message-circle" class="h-4 w-4"></i>
+    <span>点击互动，给我留言，我一定会看到也必回</span>
+  </a>
+  <button class="px-gb-hint-x" id="gbHintClose" type="button" aria-label="关闭留言提示" title="关闭">
+    <i data-lucide="x" class="h-3.5 w-3.5"></i>
+  </button>
+</aside>
 
 <!-- 复制成功 Toast -->
 <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -5843,9 +5917,15 @@ function initGuestbook() {
   const feed = $("#gbFeed"), status = $("#gbStatus");
   if (!feed) return;
   const seed = [{ name: "彭栩", text: "欢迎来到我的小站！有任何想法都可以留言交流～", ts: Date.now() - 86400000 }];
+  const meta = n => { const m = document.querySelector('meta[name="' + n + '"]'); return (m && m.getAttribute("content") || "").trim(); };
+  const sbUrl = meta("supabase-url").replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+  const sbKey = meta("supabase-anon-key");
+  const sbOn = !!(sbUrl && sbKey);
+
   const render = (list) => {
     feed.innerHTML = "";
-    (list || []).slice().sort((a, b) => b.ts - a.ts).forEach(m => {
+    const items = (list || []).slice().sort((a, b) => b.ts - a.ts);
+    items.forEach(m => {
       const c = el("div", "glass hover-lift reveal p-4 flex flex-col gap-2");
       const d = new Date(m.ts);
       c.innerHTML =
@@ -5853,9 +5933,15 @@ function initGuestbook() {
         '<span class="grid h-8 w-8 place-items-center rounded-full border border-cyan-500/25 bg-cyan-500/10 text-[13px] font-bold text-cyan-300">' + esc((m.name || "匿")[0]) + '</span>' +
         '<span class="text-[13px] font-bold text-white">' + esc(m.name || "匿名") + '</span>' +
         '<span class="ml-auto text-[11px] text-slate-500">' + d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + '</span></div>' +
-        '<p class="break-words text-[13px] leading-relaxed text-slate-300">' + esc(m.text || "") + '</p>';
+        '<p class="break-words text-[13px] leading-relaxed text-slate-300">' + esc(m.text || "") + '</p>' +
+        (m.reply ? '<div class="gb-reply"><b>彭栩 回复</b>' + esc(m.reply) + '</div>' : '');
       feed.appendChild(c);
     });
+    if (!items.length) {
+      const empty = el("p", "col-span-full py-4 text-center text-[12.5px] text-slate-500");
+      empty.textContent = "还没有留言，来做第一个吧。";
+      feed.appendChild(empty);
+    }
     if (window.lucide) lucide.createIcons();
     observeReveal(feed);
   };
@@ -5865,38 +5951,73 @@ function initGuestbook() {
     if (t) t.textContent = txt; else box.textContent = txt;
     box.dataset.mode = m || "local";
   };
-  let mode = "local";
-  (async () => {
-    const r = await apiGet("/api/guestbook");
-    if (r && r.items) {
-      mode = "server"; render(r.items);
-      setNote("已连接服务端 · 留言会同步给所有访客", "server");
-    } else {
+
+  const fromRow = r => ({
+    id: r.id, name: r.name, text: r.text,
+    reply: r.reply || "", ts: Date.parse(r.created_at) || Date.now()
+  });
+  async function fetchList() {
+    const url = sbUrl + "/rest/v1/guestbook?select=id,created_at,name,text,reply,replied_at&order=created_at.desc&limit=200";
+    const r = await fetch(url, { headers: { apikey: sbKey, Authorization: "Bearer " + sbKey, Accept: "application/json" } });
+    if (!r.ok) throw new Error("GET " + r.status);
+    const rows = await r.json();
+    return (Array.isArray(rows) ? rows : []).map(fromRow);
+  }
+
+  async function load() {
+    if (!sbOn) {
       render(lsStore.get("px_gb", seed));
-      setNote("留言保存在你当前浏览器本地，不会公开给其他访客（换设备或清理缓存会丢失）", "local");
+      setNote("留言板尚未接入云端，当前只保存在你本机浏览器（其他访客看不到）", "local");
+      return;
     }
-  })();
+    try {
+      const list = await fetchList();
+      render(list);
+      setNote("留言公开显示在这里，所有访客都能看到；我一定会看到并回复。", "supabase");
+    } catch (e) {
+      render(lsStore.get("px_gb", seed));
+      setNote("留言板暂时连不上，请稍后再试；下面的留言仅来自你本机。", "local");
+    }
+  }
+  load();
+
   const form = $("#gbForm");
   if (form) form.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const msg = { name: $("#gbName").value.trim(), text: $("#gbText").value.trim(), ts: Date.now() };
-    if (!msg.name || !msg.text) return;
-    if (mode === "server") {
-      const r = await apiPost("/api/guestbook", msg);
-      if (r) {
-        const fresh = await apiGet("/api/guestbook");
-        render((fresh && fresh.items) || []);
-        form.reset();
-        return;
-      }
-      mode = "local";
+    const name = $("#gbName").value.trim();
+    const text = $("#gbText").value.trim();
+    const contactEl = $("#gbContact");
+    const contact = contactEl ? contactEl.value.trim() : "";
+    if (!name || !text) return;
+
+    if (!sbOn) {
+      const list = lsStore.get("px_gb", seed);
+      list.push({ name, text, contact: contact || null, ts: Date.now() });
+      lsStore.set("px_gb", list);
+      render(list);
+      form.reset();
+      setNote("已保存到本机浏览器 · 云端未连接时其他访客看不到这条留言", "local");
+      return;
     }
-    const list = lsStore.get("px_gb", seed);
-    list.push(msg);
-    lsStore.set("px_gb", list);
-    render(list);
-    form.reset();
-    setNote("已保存到本机浏览器 · 其他访客看不到这条留言", "local");
+
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch(sbUrl + "/rest/v1/guestbook", {
+        method: "POST",
+        headers: { apikey: sbKey, Authorization: "Bearer " + sbKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ name, text, contact: contact || null })
+      });
+      if (!r.ok) throw new Error("POST " + r.status);
+      form.reset();
+      const list = await fetchList();
+      render(list);
+      setNote("已发布 · 所有访客都能看到这条留言，我一定会看到并回复。", "supabase");
+    } catch (e) {
+      setNote("这条留言没有发出去，请稍后再试（内容还在输入框里）。", "local");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 }
 
@@ -8806,6 +8927,47 @@ window.PX_PAGES = (function () {
   });
 
   build();
+})();
+</script>
+<script>
+/* 常驻留言小提示：左下角、可关闭，进互动页自动收起；点关闭后不再出现 */
+(function () {
+  var hint = document.getElementById("gbHint");
+  if (!hint) return;
+  var closeBtn = document.getElementById("gbHintClose");
+  var KEY_LS = "px_gb_hint_v1", KEY_SS = "px_gb_hint_session_v1";
+  function read(k, store) { try { return store.getItem(k) === "1"; } catch (e) { return false; } }
+  function write(k, store) { try { store.setItem(k, "1"); } catch (e) {} }
+  var closed = read(KEY_LS, localStorage) || read(KEY_SS, sessionStorage);
+
+  function onConnect() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    return h === "connect" || h === "guestbook" || h === "friends";
+  }
+  function sync() {
+    if (closed || onConnect()) {
+      hint.classList.remove("is-on");
+      return;
+    }
+    hint.hidden = false;
+    requestAnimationFrame(function () { hint.classList.add("is-on"); });
+  }
+  function hideNow() {
+    hint.classList.remove("is-on");
+    setTimeout(function () { if (closed || onConnect()) hint.hidden = true; }, 240);
+  }
+  if (!closed) setTimeout(sync, 1300);
+  window.addEventListener("hashchange", sync);
+  window.addEventListener("popstate", sync);
+  if (closeBtn) closeBtn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    closed = true; write(KEY_LS, localStorage); hideNow();
+  });
+  var link = hint.querySelector("a");
+  if (link) link.addEventListener("click", function () {
+    write(KEY_SS, sessionStorage);
+    setTimeout(function () { hint.classList.remove("is-on"); }, 0);
+  });
 })();
 </script>
 </body>
