@@ -1,44 +1,77 @@
 # 彭栩 · 个人网站
 
-电气工程及其自动化大一在读，AI Agent 工作流 / 嵌入式软硬件方向的个人站。
-一个**单文件 HTML + PWA** 的九页 Sites 结构，零构建、零框架依赖，浏览器打开即用。
+> 电气工程及其自动化大一在读，AI Agent 工作流 / 嵌入式软硬件方向。
+> 一个**单文件 HTML + PWA** 的九页个人简历站，零构建、零框架、零外部服务，浏览器打开即用。
+
+[![HTML](https://img.shields.io/badge/HTML-single%20file-0ea5e9?style=flat-square)](index.html)
+[![PWA](https://img.shields.io/badge/PWA-offline%20ready-6366f1?style=flat-square)](sw.js)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
+
+## 站点一览
+
+| 页 | 内容 |
+|---|---|
+| 首页 | 星云封面、对联、主题罗盘、音效开关、打字机叙事、常用工具链 |
+| 关于 | 简介、简历下载、文档资料、生活影像 |
+| 亮点 | 六格总览条（全校前三 / 6 项竞赛 / 10 个应用 / 2 个 MIT 仓库 / 2 张认证 / 29 篇内容）+ 六张成果卡 + 19 项工具链 |
+| 经历 | 十个分类切换（独立开发 / 校园工作 / 项目工作 / 内容创作 / 课程 / 认证 / 竞赛…），默认全部展开 |
+| 开源项目 | 两个 MIT 仓库：学习目标管理台、文章转知识卡片 |
+| 竞赛 | 瑞萨杯拓新奖、新生杯一等奖、iCAN 省级三等奖、I2C 扫描实验台 |
+| 能力 | 技能矩阵、工具链、教育背景、获奖与证书 |
+| 创作 | 长文、读站笔记、作品集、AI 工作流库、碎语、自媒体 / 认知 / 思想中心 |
+| 互动 | 留言板、友链、申请表单 |
+
+其他细节：27 枚关键词标签按真实宽度均分断行；页尾圆钮点开全站导航（与顶部导航共用 `NAV_TREE`）；深浅双主题、响应式三档断点；四档视口（1366 / 1024 / 820 / 390）无横向溢出。
 
 ## 本地运行
 
 ```bash
+git clone https://github.com/px-pangu/pengxu-personal-site.git
+cd pengxu-personal-site
 python -m http.server 8899
-# 打开 http://localhost:8899
+# 浏览器打开 http://localhost:8899
 ```
 
-`index.html` 里集中放了简历数据、页面文案、路由和交互；`library/` 是站内的长文/工作流文档；`assets/` 是图片与证书。Service Worker 在 `sw.js`，每次改版请同步升级其中的 `CACHE` 版本号。
+不需要 `npm install`，不需要构建。直接双击 `index.html` 也能看，但 Service Worker 需要 http 环境才能注册。
 
-## 站点内容
-
-- **九页路由**：首页 / 关于 / 亮点 / 经历 / 开源项目 / 竞赛 / 能力 / 创作 / 互动，hash 路由 + 子锚点归属映射。
-- **首屏**：星云封面、对联、主题罗盘、音效开关、打字机叙事、27 枚关键词标签。
-- **亮点成果**：六格总览条 + 六张成果卡 + 19 项工具链整行卡，卡片可点开细项。
-- **经历**：十个分类的小栏切换，默认全部展开；支持横向拖动轨道。
-- **创作**：长文、读站笔记、作品集、AI 工作流库（AI 视频八目录流水线 / AI 音乐 / Gamma PPT）、碎语、自媒体中心、认知中心、思想中心。
-- **页尾导航**：圆钮点开全站目录，菜单与顶部导航共用一份 `NAV_TREE`。
-- **主题**：深浅双主题、亮暗色变量、响应式三档断点，四档视口无横向溢出。
-
-## 目录
+## 目录结构
 
 ```
 .
-├── index.html          # 单文件主站（数据 / 结构 / 样式 / 交互都在这里）
-├── sw.js               # PWA 缓存与离线策略
-├── manifest.webmanifest
-├── library/            # 站内独立文档页（字幕指南、AI 工作流等）
-├── assets/             # 图片、证书、文档
-└── favicon / icon-*    # PWA 图标
+├── index.html              # 主站：数据 / 结构 / 样式 / 交互都在这一个文件里
+├── sw.js                   # PWA 缓存、离线回退与版本管理
+├── manifest.webmanifest    # 安装到桌面的名称 / 图标 / 主题色
+├── robots.txt / sitemap.xml
+├── library/                # 站内独立文档页
+│   ├── ai-video-flow.html      AI 视频 · 八目录流水线
+│   ├── ai-music-flow.html      AI 音乐 · 结构大纲到风格词
+│   ├── gamma-ppt-flow.html     Gamma PPT · 一页一论点
+│   ├── video-subtitle-guide.html
+│   └── ...
+├── assets/                 # 照片、证书、文档、海报
+└── icon-* / favicon*       # PWA 图标
 ```
+
+## 设计与技术要点
+
+- **单文件数据驱动**：`resume` 对象集中放简历数据，改一处，九个页面同步更新。
+- **hash 路由**：`PX_PAGES` 管顶级页，`SUB_OWNER` 把子锚点映射回所属页，切页时唤醒 reveal 动画。
+- **量化断行**：关键词标签先量真实宽度、模拟自然折行，再把总宽均分到每行，避免“首行满、末行剩两个”。
+- **PWA**：`sw.js` 里的 `CACHE` 版本号必须在每次改版时递增，否则用户会看到旧缓存。
+- **可访问性**：导航按钮带 `aria-expanded` / `aria-controls`，Esc 与点击外部均可关闭面板；`prefers-reduced-motion` 与打印样式有单独降级。
 
 ## 部署
 
-纯静态站点，直接把本目录作为站点根目录发布即可（GitHub Pages / Netlify / 任意静态托管）。
-部署后建议检查：`sw.js` 的缓存版本是否已升级、图标路径是否为相对路径、`sitemap.xml` 中的域名是否需要替换。
+纯静态站点，把本目录作为站点根目录发布即可（GitHub Pages、Netlify 或任意静态托管）。
 
-## 说明
+部署检查清单：
 
-站点中的简历、联系方式与证书图片均为本人公开资料；仓库不包含任何第三方凭据。
+1. `sw.js` 的 `CACHE` 版本是否已经递增；
+2. `sitemap.xml` 中的域名是否替换成实际域名；
+3. 图标路径保持相对路径，不要改成根目录绝对路径（子目录部署会断）。
+
+## License
+
+[MIT](LICENSE) © 2026 彭栩（Peng Xu）。
+
+代码与工作流文档按 MIT 开源；仓库中的个人照片、证书扫描件与简历 PDF 仅用于本站展示。
