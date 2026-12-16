@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西游记 · 东方神话绘卷文化读本 ｜ 彭栩个人站</title>
+<meta name="description" content="《西游记》文化读本：从玄奘西行到百回巨著，从大闹天宫到五圣成真。十二页绘卷在线阅读，附 PDF 原件下载（12 页 · 约 8.2 MB）。">
+<meta name="theme-color" content="#F3E8D2">
+<style>
+:root{
+  --paper:#F3E8D2;
+  --paper-lt:#FAF4E6;
+  --paper-dk:#E9DCC0;
+  --ink:#1D1915;
+  --ink-soft:#4A4137;
+  --ink-mute:#7A6E5D;
+  --cinnabar:#B83A32;
+  --cinnabar-dk:#9A2E27;
+  --gold:#C89B4B;
+  --rule:rgba(29,25,21,.16);
+  --rule-strong:rgba(29,25,21,.34);
+  --night:#17130F;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(1100px 520px at 88% -4%, rgba(200,155,75,.16), transparent 62%),
+    radial-gradient(820px 480px at -6% 26%, rgba(184,58,50,.055), transparent 60%);
+  background-repeat:no-repeat;
+  color:var(--ink);
+  font-family:var(--serif);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cinnabar);outline-offset:3px}
+.reader-sec a:focus-visible,.reader-sec button:focus-visible{outline-color:var(--gold)}
+.wrap{width:min(1120px, calc(100% - 48px));margin-inline:auto}
+@media (max-width:640px){.wrap{width:calc(100% - 36px)}}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(243,232,210,.96);border-bottom:1px solid var(--rule)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.back{display:inline-flex;align-items:center;gap:6px;padding:8px 2px;text-decoration:none;color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
+.back:hover{color:var(--cinnabar)}
+.dl-top{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:2px;background:var(--cinnabar);color:#F8EFDD;text-decoration:none;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.03em;white-space:nowrap;transition:background .2s}
+.dl-top:hover{background:var(--cinnabar-dk)}
+@media (max-width:420px){
+  .back{font-size:12px}
+  .dl-top{padding:8px 11px;font-size:12px}
+}
+
+/* 首屏 */
+.hero{padding:clamp(38px,6.5vh,78px) 0 clamp(42px,7vh,88px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(280px,.72fr);gap:clamp(32px,5vw,72px);align-items:center}
+.kicker{margin:0;display:flex;align-items:center;gap:9px;font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.16em;color:var(--cinnabar);text-transform:uppercase}
+.kicker::before{content:"";width:7px;height:7px;background:var(--cinnabar);transform:rotate(45deg);flex:none}
+.title-row{display:flex;align-items:flex-start;gap:clamp(14px,2.2vw,26px);margin-top:22px}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-weight:900;
+  font-size:clamp(70px,11vw,158px);
+  line-height:.98;
+  letter-spacing:.02em;
+  color:var(--ink);
+  white-space:nowrap;
+}
+h1 .r{color:var(--cinnabar)}
+.title-side{
+  display:flex;
+  gap:clamp(8px,1.2vw,14px);
+  height:clamp(118px,12.6vw,164px);
+  margin-top:6px;
+  padding-left:clamp(12px,1.6vw,20px);
+  border-left:1px solid var(--gold);
+}
+.v-side{writing-mode:vertical-rl;font-size:clamp(14px,1.55vw,21px);font-weight:600;letter-spacing:.24em;line-height:1;color:var(--ink)}
+.v-latin{writing-mode:vertical-rl;font-family:var(--sans);font-size:clamp(7px,.72vw,9px);letter-spacing:.2em;line-height:1;color:var(--ink-mute);margin-top:2px}
+.hero-quote{margin:clamp(24px,3.6vh,38px) 0 0;padding:2px 0 2px 16px;border-left:2px solid var(--cinnabar)}
+.hero-quote p{margin:0;font-size:clamp(16px,1.6vw,20px);font-weight:600;letter-spacing:.08em;color:var(--ink)}
+.hero-quote cite{display:block;margin-top:7px;font-style:normal;font-family:var(--sans);font-size:11.5px;letter-spacing:.04em;color:var(--ink-mute)}
+.nw{white-space:nowrap}
+.lead{margin:18px 0 0;max-width:34em;font-size:14.5px;line-height:1.95;color:var(--ink-soft);letter-spacing:.01em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:2px;border:1px solid transparent;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.04em;text-decoration:none;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.btn.solid{background:var(--cinnabar);color:#FAF3E5}
+.btn.solid:hover{background:var(--cinnabar-dk);transform:translateY(-1px)}
+.btn.line{border-color:var(--rule-strong);color:var(--ink)}
+.btn.line:hover{border-color:var(--ink);background:rgba(29,25,21,.04)}
+.meta{margin:14px 0 0;font-family:var(--sans);font-size:11.5px;letter-spacing:.03em;color:var(--ink-mute)}
+.cover-card{justify-self:center;position:relative;width:min(100%,356px);padding:10px;background:var(--paper-lt);border:1px solid rgba(200,155,75,.7);box-shadow:0 26px 50px -24px rgba(29,25,21,.5), 0 2px 0 rgba(29,25,21,.06)}
+.cover-card::before{content:"";position:absolute;inset:4px;border:1px solid rgba(29,25,21,.14);pointer-events:none}
+.cover-card img{display:block;width:100%;height:auto}
+.seal{position:absolute;left:-16px;bottom:44px;padding:10px 8px;background:var(--cinnabar);color:#F8EEDB;font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.1;letter-spacing:.12em;writing-mode:vertical-rl;border:1px solid rgba(250,243,229,.35);box-shadow:0 8px 18px -8px rgba(29,25,21,.4)}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .cover-card{width:min(78%,300px)}
+  .title-side{height:clamp(108px,27vw,150px)}
+}
+
+/* 区块标题 */
+.toc{padding:clamp(46px,7vh,72px) 0;border-top:1px solid var(--rule)}
+.sec-head{max-width:44em;margin-bottom:clamp(22px,3.4vh,32px)}
+.sec-num{margin:0;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--cinnabar)}
+.sec-head h2{margin:8px 0 0;font-family:var(--serif);font-size:clamp(26px,3.1vw,38px);font-weight:900;line-height:1.28;letter-spacing:.01em;color:var(--ink)}
+.sec-head p{margin:10px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-soft)}
+
+/* 目录 */
+.toc-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.toc-item{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:15px 15px;text-align:left;background:rgba(250,244,230,.72);border:1px solid var(--rule);border-radius:2px;cursor:pointer;color:inherit;font-family:inherit;transition:border-color .2s,background .2s,transform .2s}
+.toc-item:hover{border-color:var(--gold);background:var(--paper-lt);transform:translateY(-2px)}
+.toc-item .no{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1;color:var(--cinnabar);min-width:30px;letter-spacing:.02em}
+.toc-item b{display:block;font-size:15.5px;font-weight:700;letter-spacing:.04em;color:var(--ink);line-height:1.4}
+.toc-item em{display:block;margin-top:4px;font-style:normal;font-family:var(--sans);font-size:11.5px;line-height:1.55;color:var(--ink-mute)}
+.toc-item .pg{padding-left:11px;border-left:1px solid var(--rule);font-family:var(--sans);font-size:11px;letter-spacing:.06em;color:var(--ink-mute);white-space:nowrap}
+@media (max-width:920px){.toc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.toc-grid{grid-template-columns:1fr;gap:9px}.toc-item{padding:13px 14px}}
+
+/* 翻阅器 */
+.reader-sec{padding:clamp(42px,6.5vh,68px) 0 clamp(38px,6vh,60px);background:var(--night);color:#F3E8D2;border-top:3px solid var(--cinnabar);border-bottom:1px solid rgba(200,155,75,.5)}
+.reader-sec .sec-num{color:var(--gold)}
+.reader-sec .sec-head h2{color:#F6EDDB}
+.reader-sec .sec-head p{color:rgba(243,232,210,.66)}
+.reader{position:relative}
+.stage{position:relative;display:flex;justify-content:center;align-items:center;width:fit-content;max-width:100%;margin-inline:auto;touch-action:pan-y}
+.page-frame{margin:0;width:min(100%, 720px);width:min(100%, calc((100svh - 240px) * 0.7068));max-width:720px;background:var(--paper);border:1px solid rgba(200,155,75,.55);box-shadow:0 36px 64px -24px rgba(0,0,0,.8)}
+.page-frame img{display:block;width:100%;height:auto;aspect-ratio:1075 / 1521;transition:opacity .18s ease}
+.page-frame img.loading{opacity:.28}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(243,232,210,.3);background:rgba(23,19,15,.55);color:#F3E8D2;font-family:var(--serif);font-size:25px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+.nav:hover{background:var(--cinnabar);border-color:var(--cinnabar)}
+.nav:disabled{opacity:.24;cursor:default;pointer-events:none}
+.nav.prev{left:-60px}
+.nav.next{right:-60px}
+@media (max-width:960px){
+  .nav{width:40px;height:40px;font-size:21px}
+  .nav.prev{left:8px}
+  .nav.next{right:8px}
+}
+.reader-meta{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.rm-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.rm-chapter{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.12em;color:#F6EDDB}
+.rm-sep{width:1px;height:13px;background:rgba(243,232,210,.3)}
+.rm-count{font-family:var(--sans);font-size:12.5px;letter-spacing:.08em;color:var(--gold);font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:560px}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid rgba(243,232,210,.22);border-radius:2px;background:transparent;color:rgba(243,232,210,.7);font-family:var(--sans);font-size:10.5px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.dot:hover{border-color:var(--gold);color:#F6EDDB}
+.dot[aria-current="true"]{background:var(--cinnabar);border-color:var(--cinnabar);color:#FAF3E5}
+@media (max-width:480px){
+  .dot{width:22px;height:22px;gap:5px;font-size:10px}
+  .dots{gap:5px}
+}
+.reader-hint{margin:14px 0 0;text-align:center;font-family:var(--sans);font-size:12px;line-height:1.8;letter-spacing:.03em;color:rgba(243,232,210,.56)}
+.reader-hint b{font-weight:600;color:rgba(243,232,210,.82)}
+
+/* 取卷下载 */
+.takeaway{padding:clamp(46px,7.5vh,80px) 0;border-top:1px solid var(--rule)}
+.takeaway-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:clamp(28px,5vw,64px);align-items:start}
+.takeaway h2{margin:8px 0 0;font-family:var(--serif);font-size:clamp(26px,3.1vw,38px);font-weight:900;line-height:1.28;color:var(--ink)}
+.takeaway .desc{margin:12px 0 0;max-width:32em;font-size:14px;line-height:1.95;color:var(--ink-soft)}
+.palette-head{margin:0 0 10px;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--ink-mute)}
+.palette{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.palette li{padding:11px 11px 10px;border:1px solid var(--rule);background:rgba(250,244,230,.66);font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;color:var(--ink-soft)}
+.palette i{display:block;height:46px;margin-bottom:9px;border:1px solid rgba(29,25,21,.16)}
+.palette em{display:block;margin-top:3px;font-style:normal;font-size:10.5px;letter-spacing:.08em;color:var(--ink-mute)}
+@media (max-width:820px){
+  .takeaway-grid{grid-template-columns:1fr;gap:30px}
+}
+
+/* 页脚 */
+.foot{border-top:1px solid var(--rule);padding:24px 0 40px;text-align:center;font-family:var(--sans);font-size:11.5px;line-height:1.95;letter-spacing:.02em;color:var(--ink-mute)}
+.foot p{margin:0}
+.foot p + p{margin-top:6px}
+.foot a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule-strong)}
+.foot a:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.nav,.dots,.reader-hint,.cta{display:none}
+  body{background:#fff}
+  .reader-sec{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="back" href="../index.html#docs">← 返回个人站 · 资料下载</a>
+    <a class="dl-top" href="../assets/docs/西游记_东方神话绘卷_文化读本.pdf" download>下载 PDF 原件</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">中国古典四大名著 · 文化读本</p>
+        <div class="title-row">
+          <h1 aria-label="西游记">西<span class="r">游</span>记</h1>
+          <div class="title-side" aria-hidden="true">
+            <span class="v-side">东方神话绘卷</span>
+            <span class="v-latin">ORIENTAL MYTHOLOGY</span>
+          </div>
+        </div>
+        <blockquote class="hero-quote">
+          <p>“灵根育孕源流出，心性修持大道生。”</p>
+          <cite><span class="nw">《西游记》第一回 · 回目</span>　｜　<span class="nw">明 · 吴承恩 著（通行署名）· 一百回</span></cite>
+        </blockquote>
+        <p class="lead">从玄奘西行到百回巨著，从大闹天宫到五圣成真。十二页绘卷，重走十万八千里——看故事，也看故事里的自己。</p>
+        <div class="cta">
+          <a class="btn solid" href="#read">展卷阅读</a>
+          <a class="btn line" href="../assets/docs/西游记_东方神话绘卷_文化读本.pdf" download>下载 PDF 原件</a>
+        </div>
+        <p class="meta">12 页 · 九章 · PDF 原件约 8.2 MB · 可在线阅读，也可下载保存</p>
+      </div>
+      <div class="cover-card">
+        <img src="../assets/docs/xiyou-pages/page-00.webp" width="1075" height="1521" alt="西游记 · 东方神话绘卷封面：宣纸水墨群山、朱砂落日与持棒西行的悟空">
+        <span class="seal" aria-hidden="true">西游读本</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="toc" id="toc">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-num">CONTENTS · 九章</p>
+        <h2>展卷目录</h2>
+        <p>点一章，直接翻开对应页；也可以从卷首第一页顺着读下去。</p>
+      </header>
+      <ol class="toc-grid">
+        <li><button class="toc-item" type="button" data-page="2"><span class="no">01</span><span><b>创作背景</b><em>从玄奘西行到百回巨著</em></span><span class="pg">03</span></button></li>
+        <li><button class="toc-item" type="button" data-page="3"><span class="no">02</span><span><b>故事主线</b><em>石破天惊，一路向西</em></span><span class="pg">04</span></button></li>
+        <li><button class="toc-item" type="button" data-page="4"><span class="no">03</span><span><b>取经路线</b><em>十万八千里示意图</em></span><span class="pg">05</span></button></li>
+        <li><button class="toc-item" type="button" data-page="5"><span class="no">04</span><span><b>主要人物</b><em>同一路，四种修行</em></span><span class="pg">06</span></button></li>
+        <li><button class="toc-item" type="button" data-page="6"><span class="no">05</span><span><b>人物关系</b><em>一张网，撑起天地神魔</em></span><span class="pg">07</span></button></li>
+        <li><button class="toc-item" type="button" data-page="7"><span class="no">06</span><span><b>经典情节</b><em>四面照见人心的镜子</em></span><span class="pg">08</span></button></li>
+        <li><button class="toc-item" type="button" data-page="8"><span class="no">07</span><span><b>法宝图鉴</b><em>一器一命，一物一心</em></span><span class="pg">09</span></button></li>
+        <li><button class="toc-item" type="button" data-page="9"><span class="no">08</span><span><b>神魔体系</b><em>三界如镜，照见人间</em></span><span class="pg">10</span></button></li>
+        <li><button class="toc-item" type="button" data-page="10"><span class="no">09</span><span><b>文化影响</b><em>一只猴子，走过四百年</em></span><span class="pg">11</span></button></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="reader-sec" id="read">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-num">READER · 十二页翻阅</p>
+        <h2>展卷 · 东方神话绘卷</h2>
+        <p>键盘 ← → 翻页，手机上左右滑动；也可以点下方页码或上方目录直接跳页。</p>
+      </header>
+      <div class="reader" id="reader" data-page="0">
+        <div class="stage" id="stage">
+          <button class="nav prev" id="prevBtn" type="button" aria-label="上一页">‹</button>
+          <figure class="page-frame">
+            <img id="pageImg" src="../assets/docs/xiyou-pages/page-00.webp" width="1075" height="1521" decoding="async" alt="西游记文化读本 第 1 页：封面">
+          </figure>
+          <button class="nav next" id="nextBtn" type="button" aria-label="下一页">›</button>
+        </div>
+        <div class="reader-meta">
+          <div class="rm-line">
+            <span class="rm-chapter" id="pageChapter">封面</span>
+            <span class="rm-sep" aria-hidden="true"></span>
+            <span class="rm-count" id="pageCount" aria-live="polite">01 / 12</span>
+          </div>
+          <div class="dots" id="dots" role="group" aria-label="选择页码"></div>
+        </div>
+        <p class="reader-hint"><b id="pageCaption">中国古典四大名著 · 文化读本</b>　·　左右滑动或按方向键翻页</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="takeaway" id="download">
+    <div class="wrap takeaway-grid">
+      <div>
+        <p class="sec-num">TAKE THE SCROLL · 取卷</p>
+        <h2>把整卷带走</h2>
+        <p class="desc">《西游记 · 东方神话绘卷文化读本》PDF 原件，共 12 页，约 8.2 MB。内容与上方翻阅页一致，适合离线阅读、打印收藏与分享。</p>
+        <div class="cta">
+          <a class="btn solid" href="../assets/docs/西游记_东方神话绘卷_文化读本.pdf" download>下载 PDF 原件（12 页 · 约 8.2 MB）</a>
+          <a class="btn line" href="../index.html#docs">返回个人站 · 资料下载</a>
+        </div>
+      </div>
+      <div>
+        <p class="palette-head">东方神话绘卷 · 色彩谱系</p>
+        <ul class="palette">
+          <li><i style="background:#F3E8D2"></i>宣纸米白<em>#F3E8D2</em></li>
+          <li><i style="background:#B83A32"></i>朱砂红<em>#B83A32</em></li>
+          <li><i style="background:#1D1915"></i>墨黑<em>#1D1915</em></li>
+          <li><i style="background:#C89B4B"></i>鎏金<em>#C89B4B</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>西游记 · 东方神话绘卷文化读本　｜　明 · 吴承恩 著（通行署名）· 一百回　｜　12 页 · PDF 约 8.2 MB</p>
+    <p>文本依据《西游记》百回通行本 / 《大唐西域记》 / 《中国小说史略》　·　插图：原创水墨风格数字插画　·　版式：东方神话绘卷</p>
+    <p><a href="../index.html#docs">← 返回个人站 · 资料下载</a>　｜　<a href="../assets/docs/西游记_东方神话绘卷_文化读本.pdf" download>下载 PDF 原件</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var PAGES = [
+    {t:"封面", d:"中国古典四大名著 · 文化读本"},
+    {t:"卷首 · 目录", d:"一卷西行 · 万象东方"},
+    {t:"卷一 · 创作背景", d:"从丝路驼铃，到神魔长卷"},
+    {t:"卷二 · 故事主线", d:"石破天惊，一路向西"},
+    {t:"卷三 · 取经路线", d:"十万八千里，步步是修行"},
+    {t:"卷四 · 主要人物", d:"同一路，四种修行"},
+    {t:"卷四 · 人物关系", d:"一张关系网，撑起天地神魔"},
+    {t:"卷五 · 经典情节", d:"八十一难，照见人心的四面镜子"},
+    {t:"卷六 · 法宝图鉴", d:"一器一命，一物一心"},
+    {t:"卷七 · 神魔体系", d:"神魔世界，是人间的一面镜子"},
+    {t:"卷八 · 文化影响", d:"一只猴子，走过四百年"},
+    {t:"卷终 · 合卷", d:"路，在脚下"}
+  ];
+  var TOTAL = PAGES.length;
+  var BASE = "../assets/docs/xiyou-pages/page-";
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function src(i){ return BASE + pad(i) + ".webp"; }
+
+  var img = document.getElementById("pageImg");
+  var stage = document.getElementById("stage");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var chapterEl = document.getElementById("pageChapter");
+  var countEl = document.getElementById("pageCount");
+  var captionEl = document.getElementById("pageCaption");
+  var dotsWrap = document.getElementById("dots");
+  var reader = document.getElementById("reader");
+  var cur = -1;
+
+  var dots = [];
+  for (var i = 0; i < TOTAL; i++) {
+    (function(i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dot";
+      b.textContent = i + 1;
+      b.setAttribute("aria-label", "第 " + (i + 1) + " 页：" + PAGES[i].t);
+      b.addEventListener("click", function(){ show(i, true); });
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    })(i);
+  }
+
+  var preloaded = {};
+  function preload(i){
+    if (i < 0 || i >= TOTAL || preloaded[i]) return;
+    preloaded[i] = true;
+    var im = new Image();
+    im.src = src(i);
+  }
+
+  function show(i, updateHash){
+    i = Math.max(0, Math.min(TOTAL - 1, i));
+    if (i === cur) return;
+    cur = i;
+    reader.setAttribute("data-page", i);
+    var target = src(i);
+    img.classList.add("loading");
+    var loader = new Image();
+    function apply(){
+      img.src = target;
+      img.alt = "西游记文化读本 第 " + (i + 1) + " 页：" + PAGES[i].t;
+      img.classList.remove("loading");
+    }
+    loader.onload = apply;
+    loader.onerror = apply;
+    loader.src = target;
+
+    chapterEl.textContent = PAGES[i].t;
+    countEl.textContent = pad(i + 1) + " / " + pad(TOTAL);
+    captionEl.textContent = PAGES[i].d;
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === TOTAL - 1;
+    for (var k = 0; k < TOTAL; k++) {
+      dots[k].setAttribute("aria-current", k === i ? "true" : "false");
+    }
+    preload(i + 1);
+    preload(i - 1);
+    if (updateHash && history.replaceState) {
+      try { history.replaceState(null, "", "#p" + (i + 1)); } catch (e) {}
+    }
+  }
+
+  prevBtn.addEventListener("click", function(){ show(cur - 1, true); });
+  nextBtn.addEventListener("click", function(){ show(cur + 1, true); });
+
+  var tocBtns = document.querySelectorAll(".toc-item[data-page]");
+  for (var j = 0; j < tocBtns.length; j++) {
+    tocBtns[j].addEventListener("click", function(){
+      var p = parseInt(this.getAttribute("data-page"), 10);
+      if (!isNaN(p)) {
+        show(p, true);
+        var sec = document.getElementById("read");
+        if (sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function(e){
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft") { show(cur - 1, true); }
+    else if (e.key === "ArrowRight") { show(cur + 1, true); }
+  });
+
+  var tx = 0, ty = 0, tracking = false;
+  stage.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1) { tracking = false; return; }
+    tracking = true;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+  }, {passive:true});
+  stage.addEventListener("touchend", function(e){
+    if (!tracking || !e.changedTouches.length) return;
+    tracking = false;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      show(dx < 0 ? cur + 1 : cur - 1, true);
+    }
+  }, {passive:true});
+
+  var startPage = 0;
+  var m = /^#p(\d+)$/.exec(location.hash || "");
+  if (m) {
+    startPage = Math.max(0, Math.min(TOTAL - 1, parseInt(m[1], 10) - 1));
+  }
+  show(startPage, false);
+  if (startPage > 0) {
+    var sec = document.getElementById("read");
+    if (sec) sec.scrollIntoView({block:"start"});
+  }
+})();
+</script>
+</body>
+</html>

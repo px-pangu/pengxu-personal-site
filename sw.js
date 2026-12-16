@@ -1,7 +1,7 @@
 /* 彭栩个人站 · Service Worker
    策略：HTML 走网络优先（保证内容更新），静态资源走缓存优先（保证离线可用）
    本站已无外部 CDN 依赖，跨域缓存分支已安全移除 */
-const CACHE = "pengxu-site-v43";
+const CACHE = "pengxu-site-v44";
 const ASSETS = [
   "./",
   "./index.html",
@@ -62,6 +62,10 @@ const ASSETS = [
   "./assets/docs/AI趋势情报简报.pptx",
   "./library/annual-review-2026.html",
   "./assets/docs/2026个人年终总结_彭栩.pdf",
+  "./library/xiyou-cultural-reader.html",
+  "./assets/docs/xiyou-pages/page-00.webp",
+  "./assets/docs/xiyou-pages/page-01.webp",
+  "./assets/docs/xiyou-pages/page-02.webp",
 ];
 
 self.addEventListener("install", (event) => {

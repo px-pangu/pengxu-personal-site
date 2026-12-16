@@ -51,6 +51,7 @@ python -m http.server 8899
 │   ├── ai-trend-brief.html     AI 趋势情报简报 · 15 页 PPT 重排
 │   ├── enterprise-agents-research.html  企业智能体落地调研
 │   ├── annual-review-2026.html  2026 个人年终总结 · 10 页幻灯重排长文
+│   ├── xiyou-cultural-reader.html  西游记 · 东方神话绘卷文化读本（12 页翻阅 + PDF 下载）
 │   └── ...
 ├── projects/haowu-ji/      # 可交互演示 + 脱敏客服数据
 │   ├── index.html              好物集门店演示（云端不可用时显示兜底数据）
