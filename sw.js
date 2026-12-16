@@ -1,7 +1,7 @@
 /* 彭栩个人站 · Service Worker
    策略：HTML 走网络优先（保证内容更新），静态资源走缓存优先（保证离线可用）
    本站已无外部 CDN 依赖，跨域缓存分支已安全移除 */
-const CACHE = "pengxu-site-v40";
+const CACHE = "pengxu-site-v41";
 const ASSETS = [
   "./",
   "./index.html",
@@ -49,6 +49,10 @@ const ASSETS = [
   "./library/video-subtitle-guide.html",
   "./library/ai-trend-brief.html",
   "./library/enterprise-agents-research.html",
+  "./projects/qingchuanghui/index.html",
+  "./projects/zhixuetang/index.html",
+  "./projects/zhixuetang/assets/index-6af36a31.css",
+  "./projects/zhixuetang/assets/index-2fc9b8b4.js",
   "./projects/haowu-ji/index.html",
   "./projects/haowu-ji/faq.html",
   "./projects/haowu-ji/store.json",

@@ -57,6 +57,8 @@ python -m http.server 8899
 │   ├── store.json              公开副本已移除后台口令 / API Key
 │   └── assets/*.svg            兜底数据的本地线稿图
 ├── supabase/guestbook.sql   # 留言板建表脚本（表 / RLS / 列级权限 / 欢迎语）
+├── projects/qingchuanghui/ # 青创汇活动报名小程序 · 单文件网页演示版
+├── projects/zhixuetang/    # 智学堂 · 全栈学习平台静态演示（Hash 路由、可子路径访问）
 ├── assets/                 # 照片、证书、文档、海报
 └── icon-* / favicon*       # PWA 图标
 ```

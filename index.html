@@ -2131,7 +2131,7 @@ window.lucide = (function () {
           <span class="icon-tile"><i data-lucide="bar-chart-3" class="h-5 w-5"></i></span>
           <div>
             <h3 class="text-[18px] font-extrabold tracking-[-.01em] text-white">研究与演示</h3>
-            <p class="mt-1 text-[12.5px] text-slate-400">行业简报 · 企业智能体调研 · 可交互门店演示 · 客服知识库</p>
+            <p class="mt-1 text-[12.5px] text-slate-400">智学堂 · 青创汇小程序演示 · 行业简报 · 企业智能体调研 · 好物集门店 · 客服知识库</p>
           </div>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="researchGrid"></div>
@@ -3179,6 +3179,16 @@ const portfolioItems = [
 
 /* 1c-4. 研究与演示：四份独立文件统一在这里露出，不混进上线应用口径 */
 const researchItems = [
+  {
+    icon: "graduation-cap", title: "智学堂 · 沉浸式学习平台", cat: "全栈项目",
+    desc: "React + Express 全栈学习平台：9 学科 27 门课程、互动练习台、AI 随堂答疑、写作评分与角色扮演，后端统一代理 LLM、前端零密钥。",
+    stat: "27 门课程 · 12 个页面", link: "projects/zhixuetang/index.html", linkLabel: "进入演示"
+  },
+  {
+    icon: "calendar-check", title: "青创汇 · 活动报名小程序", cat: "小程序",
+    desc: "微信原生小程序 + 云开发：活动首页、活动详情、在线报名、报名记录与我的，云函数事务保证名额并发准确；这里可体验完整网页演示版。",
+    stat: "5 个页面 · 网页演示", link: "projects/qingchuanghui/index.html", linkLabel: "进入演示"
+  },
   {
     icon: "bar-chart-3", title: "AI 趋势情报简报", cat: "行业研究",
     desc: "15 页管理层汇报重排成可读长文：六大方向、厂商格局、市场预测、资本风险与战略建议，原始 PPT 可下载。",
