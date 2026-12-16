@@ -54,6 +54,7 @@ python -m http.server 8899
 │   ├── xiyou-cultural-reader.html  西游记 · 东方神话绘卷文化读本（12 页翻阅 + PDF 下载）
 │   ├── tongxue-liangyisui-notes.html  同学两亿岁 · 观后手记（原版 PDF 内嵌在线阅读 + 下载）
 │   ├── story-of-your-life-notes.html  你一生的故事 · 私人阅读与展板文案（原版 PDF 内嵌在线阅读 + 下载）
+│   ├── yuluo-xilou-notes.html  雨落西楼 · 西楼别序听读与展示文案（原版 PDF 内嵌在线阅读 + 下载）
 │   └── ...
 ├── projects/haowu-ji/      # 可交互演示 + 脱敏客服数据
 │   ├── index.html              好物集门店演示（云端不可用时显示兜底数据）
