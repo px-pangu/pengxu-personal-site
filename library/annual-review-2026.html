@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 个人年终总结 · 把想法做成作品，把作品沉淀成能力｜彭栩</title>
+<meta name="description" content="彭栩 2026 个人年终总结：10 个应用上线、2 个 MIT 开源仓库、29 篇原创内容，以及年度目标、问题复盘与 2027 规划。">
+<style>
+  :root{
+    --paper:#f4f1ea; --panel:#fbf9f4; --tint:#f0ece2; --ink:#1a1d24; --navy:#16233f;
+    --orange:#c2571d; --gold:#93753a; --muted:#6b665c; --rule:#d3cdc0; --rule-soft:#e4dfd4;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+    --num:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  a{color:var(--orange);text-underline-offset:3px}
+  a:hover{color:var(--ink)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px 96px}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{border-bottom:1px solid var(--rule);background:var(--panel)}
+  .topbar .wrap{height:56px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .topbar a{font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+  .topbar a:hover{color:var(--orange)}
+  .topbar .dl{border:1px solid var(--rule);padding:5px 13px;border-radius:2px;color:var(--ink)}
+  .topbar .dl:hover{border-color:var(--orange);color:var(--orange)}
+
+  /* ---------- 封面 ---------- */
+  .masthead{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,.78fr);border-bottom:2px solid var(--ink);margin-bottom:0}
+  .head-main{padding:60px 44px 46px 0;display:flex;flex-direction:column}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 26px}
+  .kicker b{color:var(--orange);font-weight:600}
+  h1{font-family:var(--serif);font-size:clamp(38px,5.2vw,64px);line-height:1.28;font-weight:600;letter-spacing:-.01em;margin:0 0 22px}
+  h1 .hi{color:var(--orange)}
+  .deck{font-size:16.5px;line-height:1.9;color:#3d3a33;max-width:34em;margin:0 0 30px}
+  .byline{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:auto 0 0;padding-top:22px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--muted)}
+  .byline dt{color:var(--ink);font-weight:600;white-space:nowrap}
+  .byline dd{margin:0}
+
+  .cover-panel{background:var(--navy);color:#fff;padding:38px 34px 30px;display:flex;flex-direction:column}
+  .cp-top{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.55);text-transform:uppercase}
+  .cp-year{font-family:var(--num);font-size:clamp(84px,8.6vw,124px);line-height:.88;letter-spacing:-.03em;margin:26px 0 0;color:#fff}
+  .cp-rule{width:46px;height:3px;background:var(--orange);margin:24px 0 22px}
+  .cp-kw{display:flex;flex-direction:column}
+  .kw{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:13px 0;border-top:1px solid rgba(255,255,255,.16)}
+  .kw:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+  .kw span{font-size:9.5px;letter-spacing:.18em;color:#e8905a;padding-top:4px}
+  .kw b{display:block;font-size:14.5px;font-weight:600;line-height:1.5;color:#fff}
+  .kw em{display:block;font-style:normal;font-size:11.5px;color:rgba(255,255,255,.58);line-height:1.6;margin-top:2px}
+  .cp-foot{margin-top:auto;padding-top:22px;font-size:10.5px;letter-spacing:.12em;color:rgba(255,255,255,.5)}
+
+  /* ---------- 目录 ---------- */
+  .toc{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:15px 0;border-bottom:1px solid var(--rule);font-size:12px}
+  .toc a{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .toc a b{font-family:var(--num);font-weight:400;color:var(--orange);margin-right:5px;font-size:11px}
+  .toc a:hover{color:var(--ink)}
+
+  /* ---------- 章节通用 ---------- */
+  section{padding-top:58px;scroll-margin-top:18px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--ink);padding-top:14px}
+  .sec-head .idx{font-family:var(--num);font-size:13px;color:var(--orange);letter-spacing:.06em}
+  .sec-head h2{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);font-weight:600;margin:0;letter-spacing:.01em}
+  .sec-head .en{margin-left:auto;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+  .lead{color:var(--muted);font-size:13.5px;margin:10px 0 26px;max-width:66em}
+  .lab{font-size:10.5px;letter-spacing:.16em;color:var(--orange);font-weight:600;text-transform:uppercase}
+  .note{font-size:12.5px;line-height:1.8;color:var(--muted);border-left:2px solid var(--gold);padding:2px 0 2px 14px;margin:18px 0 0}
+  .pend{color:var(--muted)}
+
+  /* ---------- 01 年度目标 ---------- */
+  .goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .goal{background:var(--panel);border:1px solid var(--rule);padding:22px 24px 24px;display:flex;flex-direction:column}
+  .goal-top{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule-soft)}
+  .goal-top i{font-family:var(--num);font-style:normal;font-size:13px;color:var(--orange)}
+  .goal-top h3{font-family:var(--serif);font-size:20px;font-weight:600;margin:0}
+  .goal .lab{display:block;margin:16px 0 6px}
+  .goal-ask{font-size:13.5px;color:#3d3a33;margin:0 0 18px;line-height:1.8}
+  .goal-res{border-top:1px dashed var(--rule);padding-top:14px;margin-top:auto}
+  .res-head{display:flex;align-items:center;justify-content:space-between}
+  .stamp{font-size:10.5px;font-weight:600;color:#fff;background:var(--navy);padding:1px 9px;border-radius:2px;letter-spacing:.08em}
+  .res-num{font-family:var(--num);font-size:52px;line-height:1.05;color:var(--navy);letter-spacing:-.02em;margin-top:8px}
+  .res-num small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);margin-left:8px;letter-spacing:0}
+  .res-note{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.7}
+  .res-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  .res-pair .res-num{font-size:38px;margin-top:6px}
+  .res-pair .res-num small{display:inline;margin-left:4px;font-size:12px}
+  .res-pair .res-note{font-size:11px;margin-top:2px}
+  .res-extra{font-size:12px;color:var(--ink);border-top:1px solid var(--rule-soft);margin-top:12px;padding-top:10px}
+  .res-extra b{font-family:var(--num);font-size:17px;color:var(--orange);font-weight:400;margin-right:6px}
+
+  /* ---------- 02 年度成绩单 ---------- */
+  .board{display:grid;grid-template-columns:1.16fr 1fr 1fr;grid-template-areas:"feat s1 s2" "feat s3 s4" "flow flow flow";border:1px solid var(--rule);background:var(--panel)}
+  .feat{grid-area:feat;background:var(--navy);color:#fff;padding:28px 28px 26px;display:flex;flex-direction:column;border-right:1px solid var(--navy)}
+  .feat .lab{color:#e8905a}
+  .feat .big{font-family:var(--num);font-size:clamp(96px,10vw,140px);line-height:.9;letter-spacing:-.04em;margin:20px 0 2px}
+  .feat h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 16px;letter-spacing:.08em}
+  .feat p{font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.72);margin:0}
+  .feat p + p{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}
+  .b-cell{padding:20px 22px 18px;border-bottom:1px solid var(--rule-soft);display:flex;flex-direction:column}
+  .b-cell.s1{grid-area:s1;border-right:1px solid var(--rule-soft)}
+  .b-cell.s2{grid-area:s2}
+  .b-cell.s3{grid-area:s3;border-right:1px solid var(--rule-soft);border-bottom:0}
+  .b-cell.s4{grid-area:s4;border-bottom:0}
+  .b-cell .n{font-family:var(--num);font-size:36px;line-height:1;color:var(--orange);letter-spacing:-.01em}
+  .b-cell .n small{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);margin-left:6px}
+  .b-cell h4{font-size:13.5px;font-weight:700;margin:8px 0 4px}
+  .b-cell p{font-size:11.5px;line-height:1.75;color:var(--muted);margin:0}
+  .flow{grid-area:flow;border-top:1px solid var(--rule);padding:16px 22px 18px;background:var(--tint)}
+  .flow-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .flow-top span{font-size:13px;font-weight:700}
+  .flow-top em{font-style:normal;font-size:11.5px;color:var(--muted)}
+  .flow-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--ink)}
+  .flow-chain i{font-style:normal;color:var(--orange);font-family:var(--num)}
+  .flow-chain b{font-weight:500;background:var(--panel);border:1px solid var(--rule);padding:3px 10px}
+
+  /* ---------- 03 开源工具矩阵 ---------- */
+  .dist{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px;margin:0 0 18px;padding:11px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .dist .lab{letter-spacing:.12em}
+  .dist span{font-size:12.5px;color:var(--muted)}
+  .dist span b{font-family:var(--num);font-size:16px;font-weight:400;color:var(--navy);margin-left:5px}
+  .dist .hint{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .proj{background:var(--panel);border:1px solid var(--rule);padding:20px 22px 18px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+  .proj:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .proj-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .proj-top i{font-family:var(--num);font-style:normal;font-size:12px;color:var(--orange);letter-spacing:.08em}
+  .proj-top em{font-style:normal;font-size:10.5px;color:var(--muted);border:1px solid var(--rule);padding:1px 8px;border-radius:2px;white-space:nowrap}
+  .proj h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 8px;line-height:1.35}
+  .proj h3 a{color:var(--ink);text-decoration:none}
+  .proj h3 a:hover{color:var(--orange)}
+  .proj p{font-size:12.5px;line-height:1.8;color:var(--muted);margin:0 0 12px}
+  .proj .tags{font-size:11px;color:var(--gold);letter-spacing:.04em;margin-bottom:14px}
+  .proj .go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rule-soft);padding-top:11px;font-size:11.5px;text-decoration:none;color:var(--muted)}
+  .proj .go b{color:var(--orange);font-weight:600;white-space:nowrap}
+  .proj .go:hover b{color:var(--ink)}
+  .rest{margin:18px 0 0;font-size:12.5px;color:var(--muted);line-height:1.9}
+  .rest b{color:var(--ink);font-weight:600}
+
+  /* ---------- 04 硬件与机器人 ---------- */
+  .hw{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .hw-col{padding:24px 30px 26px 0}
+  .hw-col + .hw-col{border-left:1px solid var(--rule);padding:24px 0 26px 30px}
+  .hw-kick{font-size:10.5px;letter-spacing:.14em;color:var(--gold);font-weight:600;margin-bottom:12px}
+  .hw-kick b{color:var(--orange);font-family:var(--num);font-weight:400;margin-right:8px;font-size:12px}
+  .hw-col h3{font-family:var(--serif);font-size:26px;font-weight:600;margin:0 0 4px}
+  .hw-sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+  .hw-stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0 0 18px}
+  .hw-stat b{font-family:var(--num);font-size:30px;font-weight:400;color:var(--navy);line-height:1;display:block;letter-spacing:-.01em}
+  .hw-stat span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+  .hw-col ul{list-style:none;margin:0 0 16px;padding:0}
+  .hw-col li{position:relative;padding-left:16px;font-size:12.5px;line-height:1.85;color:#3d3a33;margin-bottom:7px}
+  .hw-col li::before{content:"";position:absolute;left:0;top:.82em;width:7px;height:1px;background:var(--orange)}
+  .award{background:var(--tint);border-left:3px solid var(--navy);padding:10px 14px;font-size:12.5px;line-height:1.7}
+  .award b{display:inline-block;font-size:10.5px;letter-spacing:.1em;color:var(--orange);margin-right:10px;font-weight:600}
+  .award.blue{border-left-color:var(--orange)}
+
+  /* ---------- 05 里程碑 ---------- */
+  .miles{border-top:1px solid var(--rule)}
+  .mile{display:grid;grid-template-columns:170px 200px minmax(0,1fr);gap:26px;align-items:start;padding:20px 0;border-bottom:1px solid var(--rule-soft)}
+  .mile-id i{display:block;font-family:var(--num);font-style:normal;font-size:12px;color:var(--orange);letter-spacing:.08em;margin-bottom:3px}
+  .mile-id h3{font-family:var(--serif);font-size:18px;font-weight:600;margin:0;line-height:1.45}
+  .mile-val{font-family:var(--serif);font-size:27px;font-weight:600;color:var(--navy);line-height:1.35;letter-spacing:-.01em}
+  .mile-val small{display:block;font-family:var(--sans);font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0;margin-top:2px}
+  .mile-body p{font-size:12.5px;line-height:1.9;color:#3d3a33;margin:0 0 10px}
+
+  /* ---------- 06 贡献与成长 ---------- */
+  .contrib{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:18px;align-items:stretch}
+  .c-card{background:var(--navy);color:#fff;padding:28px 28px 24px;display:flex;flex-direction:column}
+  .c-card .lab{color:#e8905a}
+  .c-card h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:10px 0 4px}
+  .c-card .c-tag{font-size:12px;color:rgba(255,255,255,.62);margin:0 0 18px}
+  .c-nums{display:flex;gap:44px;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}
+  .c-num b{display:block;font-family:var(--num);font-size:46px;font-weight:400;line-height:1;letter-spacing:-.02em}
+  .c-num span{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:7px}
+  .role{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .role:last-child{border-bottom:0;padding-bottom:0}
+  .role b{font-size:13.5px;font-weight:600}
+  .role em{font-style:normal;font-size:10.5px;color:#f0a36f;white-space:nowrap;align-self:center;letter-spacing:.04em}
+  .role span{grid-column:1 / -1;font-size:11.5px;color:rgba(255,255,255,.58);line-height:1.65}
+  .growth{display:flex;flex-direction:column;gap:12px}
+  .growth-head{font-size:10.5px;letter-spacing:.16em;color:var(--muted);font-weight:600;padding-bottom:2px}
+  .gr{background:var(--panel);border:1px solid var(--rule);padding:17px 20px;display:grid;grid-template-columns:46px 1fr;gap:6px 14px;flex:1}
+  .gr i{font-family:var(--num);font-style:normal;font-size:20px;color:var(--orange);line-height:1.3}
+  .gr h3{font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 6px;line-height:1.5}
+  .gr h3 span{color:var(--orange);font-family:var(--sans);font-weight:400;font-size:14px;margin:0 6px}
+  .gr p{grid-column:2;font-size:12.5px;line-height:1.85;color:var(--muted);margin:0}
+
+  /* ---------- 07 问题复盘 ---------- */
+  .reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .rv{background:var(--panel);border:1px solid var(--rule);padding:22px 22px 20px;display:flex;flex-direction:column}
+  .rv-top{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule-soft)}
+  .rv-top i{font-family:var(--num);font-style:normal;font-size:20px;color:var(--orange)}
+  .rv-top h3{font-family:var(--serif);font-size:18px;font-weight:600;margin:0;line-height:1.45}
+  .rv .lab{display:block;margin-bottom:4px;font-size:10px}
+  .rv p{font-size:12.5px;line-height:1.85;color:#3d3a33;margin:0 0 14px}
+  .fix{margin-top:auto;background:var(--tint);border:1px solid var(--rule-soft);padding:13px 15px 14px}
+  .fix-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px}
+  .fix-top b{font-size:10.5px;letter-spacing:.1em;color:var(--orange);font-weight:600}
+  .fix-top em{font-style:normal;font-family:var(--num);font-size:11px;color:var(--navy);letter-spacing:.04em}
+  .fix p{font-size:12px;line-height:1.8;color:var(--ink);margin:0}
+
+  /* ---------- 08 明年规划 ---------- */
+  .aims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+  .aim{border-top:2px solid var(--navy);background:var(--panel);border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding:18px 22px 20px}
+  .aim i{display:block;font-style:normal;font-family:var(--num);font-size:12px;color:var(--orange);letter-spacing:.08em}
+  .aim h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:5px 0 7px}
+  .aim p{font-size:12.5px;line-height:1.85;color:var(--muted);margin:0}
+  .quarters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);background:var(--panel)}
+  .q{padding:20px 20px 18px;border-right:1px solid var(--rule-soft);display:flex;flex-direction:column}
+  .q:last-child{border-right:0}
+  .q-top{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--navy)}
+  .q-top i{font-style:normal;font-family:var(--num);font-size:24px;color:var(--orange);line-height:1}
+  .q-top h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0}
+  .q p{font-size:12px;line-height:1.85;color:#3d3a33;margin:0 0 16px}
+  .kr{margin-top:auto;border-top:1px solid var(--rule-soft);padding-top:10px;font-size:11.5px;color:var(--muted)}
+  .kr b{display:block;font-size:10px;letter-spacing:.12em;color:var(--orange);margin-bottom:2px;font-weight:600}
+  .kr span{color:var(--ink);font-weight:600}
+
+  /* ---------- 09 写在最后 ---------- */
+  .closing{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:1px solid var(--navy);margin-top:2px}
+  .close-main{padding:42px 42px 36px;display:flex;flex-direction:column}
+  .close-main .kicker{margin-bottom:22px}
+  .statement{font-family:var(--serif);font-size:clamp(34px,4.4vw,54px);font-weight:600;line-height:1.34;letter-spacing:-.01em;margin:0 0 18px}
+  .statement .hi{color:var(--orange)}
+  .statement-sub{font-size:15px;line-height:1.95;color:#3d3a33;margin:0 0 26px}
+  .close-rows{border-top:1px solid var(--ink);margin-bottom:26px}
+  .c-row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .c-row b{font-size:12px;letter-spacing:.12em;color:var(--orange);padding-top:2px}
+  .c-row span{font-size:13.5px;color:var(--ink)}
+  .sign{margin-top:auto;padding-top:6px}
+  .sign b{display:block;font-family:var(--serif);font-size:19px;font-weight:600}
+  .sign em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin:3px 0 8px}
+  .sign-links{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}
+  .sign-links a{text-decoration:none;color:var(--muted)}
+  .sign-links a:hover{color:var(--orange)}
+  .next{background:var(--navy);color:#fff;padding:38px 34px 28px;display:flex;flex-direction:column}
+  .next .cp-top{color:rgba(255,255,255,.55)}
+  .next .ny{font-family:var(--num);font-size:clamp(64px,7vw,96px);line-height:.9;letter-spacing:-.03em;margin:24px 0 0}
+  .next .cp-rule{margin:22px 0 18px}
+  .next h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.5}
+  .next .nsub{font-size:12.5px;color:rgba(255,255,255,.62);margin:0 0 22px}
+  .next ol{list-style:none;margin:0;padding:0}
+  .next li{display:flex;align-items:baseline;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.16);font-size:14.5px;font-weight:600}
+  .next li:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+  .next li i{font-style:normal;font-family:var(--num);font-size:11px;color:#f0a36f;letter-spacing:.08em}
+  .next .cp-foot{margin-top:auto;padding-top:24px}
+
+  /* ---------- 页脚 ---------- */
+  .page-foot{margin-top:34px;border-top:1px solid var(--rule);padding-top:18px;display:flex;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;font-size:12px;color:var(--muted);line-height:1.8}
+  .page-foot a{color:var(--muted);text-decoration:none}
+  .page-foot a:hover{color:var(--orange)}
+
+  /* ---------- 响应式 ---------- */
+  @media(max-width:980px){
+    .masthead{grid-template-columns:1fr}
+    .head-main{padding:42px 0 34px}
+    .cover-panel{padding:30px 28px 24px}
+    .cover-panel .cp-year{font-size:84px}
+    .board{grid-template-columns:1fr 1fr;grid-template-areas:"feat feat" "s1 s2" "s3 s4" "flow flow"}
+    .feat{border-right:0;border-bottom:1px solid var(--navy)}
+    .goals,.projs,.reviews,.aims{grid-template-columns:1fr 1fr}
+    .goals .goal:last-child,.aims .aim:last-child,.reviews .rv:last-child{grid-column:1 / -1}
+    .contrib{grid-template-columns:1fr}
+    .quarters{grid-template-columns:1fr 1fr}
+    .q:nth-child(2){border-right:0}
+    .q:nth-child(1),.q:nth-child(2){border-bottom:1px solid var(--rule-soft)}
+    .closing{grid-template-columns:1fr}
+    .mile{grid-template-columns:150px 160px minmax(0,1fr);gap:18px}
+    .hw{grid-template-columns:1fr}
+    .hw-col{padding:22px 0}
+    .hw-col + .hw-col{border-left:0;border-top:1px solid var(--rule);padding:22px 0}
+  }
+  @media(max-width:680px){
+    .wrap{padding:0 18px 70px}
+    .topbar .wrap{height:auto;padding:10px 18px;flex-wrap:wrap;gap:6px 14px}
+    h1{font-size:34px}
+    .deck{font-size:15px}
+    .byline{grid-template-columns:1fr;gap:2px}
+    .byline dd{margin-bottom:7px}
+    .toc{gap:5px 14px;font-size:11.5px}
+    .goals,.projs,.reviews,.aims{grid-template-columns:1fr}
+    .goals .goal:last-child,.aims .aim:last-child,.reviews .rv:last-child{grid-column:auto}
+    .board{grid-template-columns:1fr;grid-template-areas:"feat" "s1" "s2" "s3" "s4" "flow"}
+    .b-cell{border-right:0 !important;border-bottom:1px solid var(--rule-soft) !important}
+    .b-cell.s4{border-bottom:0 !important}
+    .quarters{grid-template-columns:1fr}
+    .q{border-right:0;border-bottom:1px solid var(--rule-soft)}
+    .q:last-child{border-bottom:0}
+    .mile{grid-template-columns:1fr;gap:6px;padding:18px 0}
+    .mile-val{font-size:23px}
+    .mile-body{margin-top:4px}
+    .sec-head{flex-wrap:wrap}
+    .sec-head .en{margin-left:0;width:100%;font-size:9.5px}
+    .close-main{padding:30px 22px 26px}
+    .next{padding:28px 22px 22px}
+    .dist .hint{margin-left:0;width:100%}
+    .flow-chain{gap:6px}
+    .flow-chain i{display:none}
+    .hw-stat b{font-size:26px}
+    .gr{grid-template-columns:1fr}
+    .gr i{display:none}
+    .gr p{grid-column:1}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.toc,.page-foot{display:none}
+    .wrap{max-width:none;padding:0}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a href="../index.html#research">← 返回个人站 · 研究与演示</a>
+  <a class="dl" href="../assets/docs/2026个人年终总结_彭栩.pdf" download>下载 PDF 原件（10 页）</a>
+</div></div>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="head-main">
+    <p class="kicker"><b>2026</b> · ANNUAL REVIEW · PENG XU</p>
+    <h1>把想法做成<span class="hi">作品</span><br>把作品沉淀成<span class="hi">能力</span></h1>
+    <p class="deck">2026 个人年终总结：一个人，跑通「需求 → 实现 → 上线」的完整闭环。10 个应用、2 个 MIT 开源仓库、29 篇原创内容，以及三个反复出现的卡点与 2027 的答案。</p>
+    <dl class="byline">
+      <dt>姓名</dt><dd>彭栩 Peng Xu</dd>
+      <dt>学校</dt><dd>广东技术师范大学 · 电气工程及其自动化（人工智能 / 计算机方向）</dd>
+      <dt>身份</dt><dd>AI 内容创作者 · 独立开发者｜一个人跑通「需求 → 实现 → 上线」</dd>
+      <dt>时间</dt><dd>2026.12 · 年度汇报（结果 / 贡献 / 成长）</dd>
+    </dl>
+  </div>
+  <aside class="cover-panel" aria-label="2026 年度三个关键词">
+    <div class="cp-top"><span>PENG XU · 2026</span><span>YEAR-END REVIEW</span></div>
+    <div class="cp-year">2026</div>
+    <div class="cp-rule"></div>
+    <div class="cp-kw">
+      <div class="kw"><span>RESULT</span><div><b>10 个应用上线</b><em>5 类场景 · 10/10 公开可访问</em></div></div>
+      <div class="kw"><span>CONTRIBUTION</span><div><b>信息触达率 100%</b><em>优秀层长 · 优秀学生干部</em></div></div>
+      <div class="kw"><span>GROWTH</span><div><b>19 项工具 · 6 段工序</b><em>1 人跑通完整闭环</em></div></div>
+    </div>
+    <div class="cp-foot">年度汇报 · 结果 / 贡献 / 成长</div>
+  </aside>
+</header>
+
+<nav class="toc" aria-label="章节目录">
+  <a href="#goals"><b>01</b>年度目标</a>
+  <a href="#scorecard"><b>02</b>年度成绩单</a>
+  <a href="#matrix"><b>03</b>开源工具矩阵</a>
+  <a href="#hardware"><b>04</b>硬件与机器人</a>
+  <a href="#milestones"><b>05</b>核心成果</a>
+  <a href="#growth"><b>06</b>贡献与成长</a>
+  <a href="#review"><b>07</b>问题复盘</a>
+  <a href="#plan"><b>08</b>明年规划</a>
+  <a href="#outlook"><b>09</b>写在最后</a>
+</nav>
+
+<!-- 01 年度目标 -->
+<section id="goals">
+  <div class="sec-head"><span class="idx">01</span><h2>年度目标</h2><span class="en">Three lines · 2026</span></div>
+  <p class="lead">三条主线，定义一个「能独立交付」的 2026。不追求忙碌的数量，而是让每一件事都有可验证的结果。</p>
+  <div class="goals">
+    <article class="goal">
+      <div class="goal-top"><i>01</i><h3>工程交付</h3></div>
+      <span class="lab">年度目标</span>
+      <p class="goal-ask">跑通「需求 → 实现 → 上线」的完整闭环，成为能独立交付的开发者。</p>
+      <div class="goal-res">
+        <div class="res-head"><span class="lab">实际结果</span><span class="stamp">已兑现</span></div>
+        <div class="res-num">10<small>个应用上线</small></div>
+        <p class="res-note">覆盖 5 类场景 · 10/10 公开可访问</p>
+      </div>
+    </article>
+    <article class="goal">
+      <div class="goal-top"><i>02</i><h3>能力打底</h3></div>
+      <span class="lab">年度目标</span>
+      <p class="goal-ask">电气 × AI 双线并进，用认证与竞赛检验真实能力。</p>
+      <div class="goal-res">
+        <div class="res-head"><span class="lab">实际结果</span><span class="stamp">已兑现</span></div>
+        <div class="res-pair">
+          <div><div class="res-num">2<small>张</small></div><p class="res-note">达摩院认证<br>初级 + 高级 · 一次通过</p></div>
+          <div><div class="res-num">3<small>项</small></div><p class="res-note">2026 竞赛奖<br>瑞萨杯 · 新生杯 · iCAN</p></div>
+        </div>
+      </div>
+    </article>
+    <article class="goal">
+      <div class="goal-top"><i>03</i><h3>内容沉淀</h3></div>
+      <span class="lab">年度目标</span>
+      <p class="goal-ask">把学到的、做过的，沉淀成可复用的内容与工具。</p>
+      <div class="goal-res">
+        <div class="res-head"><span class="lab">实际结果</span><span class="stamp">已兑现</span></div>
+        <div class="res-num">29<small>篇原创内容</small></div>
+        <p class="res-note">6 长文 · 12 碎语 · 11 卡片</p>
+        <div class="res-extra"><b>2</b>个 MIT 开源仓库</div>
+      </div>
+    </article>
+  </div>
+  <p class="note">注：年度目标为依据公开成果复盘归纳；若原始目标值不同，请替换为本人实际设定。</p>
+</section>
+
+<!-- 02 年度成绩单 -->
+<section id="scorecard">
+  <div class="sec-head"><span class="idx">02</span><h2>年度成绩单</h2><span class="en">Shipped · 2026</span></div>
+  <p class="lead">一个人，跑完整条从想法到上线的流水线。数字不是装饰，是 2026 年真实发生过的交付。</p>
+  <div class="board">
+    <div class="feat">
+      <span class="lab">核心交付 / SHIPPED</span>
+      <div class="big">10</div>
+      <h3>个应用 · 独立上线</h3>
+      <p>5 类应用场景 · 10/10 公开可访问；全部单文件零依赖，浏览器打开即用。</p>
+      <p>选题 → 设计 → 开发 → 部署 → 文档，全流程独立完成。</p>
+    </div>
+    <div class="b-cell s1">
+      <div class="n">2<small>个</small></div>
+      <h4>MIT 开源仓库</h4>
+      <p>学习目标管理台 · 文章转知识卡片<br>README / 文档 / 目录由本人独立完成</p>
+    </div>
+    <div class="b-cell s2">
+      <div class="n">2<small>张</small></div>
+      <h4>达摩院认证</h4>
+      <p>人工智能训练师初级 + 高级<br>一次通过 · 数据标注 → 模型训练 → 效果评估</p>
+    </div>
+    <div class="b-cell s3">
+      <div class="n">6<small>项</small></div>
+      <h4>竞赛奖项</h4>
+      <p>2026 新获 3 项：瑞萨杯拓新奖、新生杯一等奖、iCAN 省级三等奖；另有计算思维市赛一等奖等 3 项早期奖项</p>
+    </div>
+    <div class="b-cell s4">
+      <div class="n">29<small>篇</small></div>
+      <h4>原创内容</h4>
+      <p>6 篇长文 · 12 条技术碎语 · 11 张知识卡片；长文 / 碎语 / 卡片三种粒度持续输出</p>
+    </div>
+    <div class="flow">
+      <div class="flow-top"><span>1 人跑通的 6 段工序</span><em>覆盖 19 项工具</em></div>
+      <div class="flow-chain">
+        <b>AI 与模型</b><i>›</i><b>电路与硬件</b><i>›</i><b>三维与视觉</b><i>›</i><b>影像与声音</b><i>›</i><b>代码与产品</b><i>›</i><b>文档与演示</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 开源工具矩阵 -->
+<section id="matrix">
+  <div class="sec-head"><span class="idx">03</span><h2>重点项目 · 开源工具矩阵</h2><span class="en">Open tools · 6 / 10</span></div>
+  <p class="lead">10 个应用、5 类场景：把「单文件零依赖」做成可复用模板。选题、设计、开发、部署、文档全流程独立完成；全部公开可访问，浏览器打开即用。</p>
+  <div class="dist">
+    <span class="lab">场景分布</span>
+    <span>学术研究<b>2</b></span>
+    <span>学习工具<b>3</b></span>
+    <span>竞赛工具<b>2</b></span>
+    <span>成长规划<b>2</b></span>
+    <span>教学场景<b>1</b></span>
+    <span class="hint">精选 6 / 10 个代表项目 · 点击项目名可访问</span>
+  </div>
+  <div class="projs">
+    <article class="proj">
+      <div class="proj-top"><i>01</i><em>学术研究</em></div>
+      <h3><a href="https://scholarflow1.netlify.app" target="_blank" rel="noopener">ScholarFlow</a></h3>
+      <p>AI 论文共读与脉络梳理：三层摘要、四栏沉淀卡、领域脉络图。</p>
+      <div class="tags">论文精读 · 脉络图 · 沉淀卡</div>
+      <a class="go" href="https://scholarflow1.netlify.app" target="_blank" rel="noopener"><span>scholarflow1.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+    <article class="proj">
+      <div class="proj-top"><i>02</i><em>学术研究</em></div>
+      <h3><a href="https://kyksh.netlify.app" target="_blank" rel="noopener">FigForge</a></h3>
+      <p>科研图表与可发表级可视化工作台：数据导入 → 图表选型 → 规范导出。</p>
+      <div class="tags">科研绘图 · 可视化 · 投稿级</div>
+      <a class="go" href="https://kyksh.netlify.app" target="_blank" rel="noopener"><span>kyksh.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+    <article class="proj">
+      <div class="proj-top"><i>03</i><em>竞赛工具</em></div>
+      <h3><a href="https://sxjmzzs.netlify.app" target="_blank" rel="noopener">建模作战室</a></h3>
+      <p>数学建模竞赛全流程协作：选题、建模、求解、写作到提交。</p>
+      <div class="tags">数学建模 · 任务流 · 赛事协作</div>
+      <a class="go" href="https://sxjmzzs.netlify.app" target="_blank" rel="noopener"><span>sxjmzzs.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+    <article class="proj">
+      <div class="proj-top"><i>04</i><em>学习工具</em></div>
+      <h3><a href="https://cuotiku.netlify.app" target="_blank" rel="noopener">错题基因库</a></h3>
+      <p>自适应错题本与薄弱点溯源：错题归位知识点基因，生成复习序列。</p>
+      <div class="tags">错题本 · 薄弱点溯源 · 自适应</div>
+      <a class="go" href="https://cuotiku.netlify.app" target="_blank" rel="noopener"><span>cuotiku.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+    <article class="proj">
+      <div class="proj-top"><i>05</i><em>成长规划</em></div>
+      <h3><a href="https://jctp.netlify.app" target="_blank" rel="noopener">决策天平</a></h3>
+      <p>保研 / 考研 / 留学 / 就业四赛道模拟：把四条路放进同一台天平量化比较。</p>
+      <div class="tags">决策模拟 · 四赛道 · 量化比较</div>
+      <a class="go" href="https://jctp.netlify.app" target="_blank" rel="noopener"><span>jctp.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+    <article class="proj">
+      <div class="proj-top"><i>06</i><em>教学场景</em></div>
+      <h3><a href="https://kths.netlify.app" target="_blank" rel="noopener">课堂回声</a></h3>
+      <p>大班课实时匿名提问与板书回顾系统，让沉默的大多数也能被听见。</p>
+      <div class="tags">匿名提问 · 板书回顾 · 课堂互动</div>
+      <a class="go" href="https://kths.netlify.app" target="_blank" rel="noopener"><span>kths.netlify.app</span><b>访问项目 →</b></a>
+    </article>
+  </div>
+  <p class="rest"><b>其余上线项目：</b>四年路线图 · 概念跃迁器 · BP 打磨舱 · 思维模型馆<br><b>统一架构：</b>单文件 HTML · 零后端 · 零构建 · 浏览器打开即用</p>
+</section>
+
+<!-- 04 硬件与机器人 -->
+<section id="hardware">
+  <div class="sec-head"><span class="idx">04</span><h2>重点项目 · 硬件与机器人</h2><span class="en">Hardware &amp; Robotics</span></div>
+  <p class="lead">从裸板到赛场，把「能稳定跑起来」做成硬指标。一个把代码写进硬件，一个把算法放进仿真；共同点是：可复现、可验证、可交付。</p>
+  <div class="hw">
+    <div class="hw-col">
+      <div class="hw-kick"><b>01</b>嵌入式 · 瑞萨 RA4M2_MINI</div>
+      <h3>书桌健康守护仪</h3>
+      <p class="hw-sub">从裸板到装盒，软硬件基本独立完成</p>
+      <div class="hw-stats">
+        <div class="hw-stat"><b>8.6k</b><span>行 · 自研代码</span></div>
+        <div class="hw-stat"><b>5h</b><span>烤机 · 0 复位</span></div>
+        <div class="hw-stat"><b>9 类</b><span>真实故障复盘</span></div>
+      </div>
+      <ul>
+        <li>25 .c + 26 .h，BSP / Drivers / App 三层架构；SysTick 50 µs 六档调度，全程无 delay。</li>
+        <li>OLED 整帧 302 ms → 76 ms、单次阻塞 1.33 ms；补光闭环 PWM、告警三级防抖，Flash 保存参数与七天记录。</li>
+        <li>四轮烤机零复位零断流；307.8 MB 提交包（486 文件）按期交付。</li>
+      </ul>
+      <div class="award"><b>获奖</b>新生杯一等奖 · 瑞萨杯拓新奖</div>
+    </div>
+    <div class="hw-col">
+      <div class="hw-kick"><b>02</b>机器人 · ROS 2 / Gazebo / Nav2 / OpenCV</div>
+      <h3>iCAN 应急救援机器人</h3>
+      <p class="hw-sub">团队队员 · 负责算法程序与仿真环境搭建调试</p>
+      <div class="hw-stats">
+        <div class="hw-stat"><b>4 个</b><span>任务点导航</span></div>
+        <div class="hw-stat"><b>3 大</b><span>救援赛项</span></div>
+        <div class="hw-stat"><b>1 条</b><span>自动任务流</span></div>
+      </div>
+      <ul>
+        <li>基于 Nav2 完成地图加载、AMCL 初始位姿与 1–4 号任务点导航。</li>
+        <li>OpenCV 环形靶识别输出中心偏移；rclpy 串起「导航 → 瞄准 → 射击 → 上报」。</li>
+        <li>搭建 Gazebo 场地与麦轮小车模型；五类地面贴图随机分配脚本支持 --seed 复现。</li>
+      </ul>
+      <div class="award blue"><b>成绩</b>iCAN 省级三等奖 · 团队联调与答辩</div>
+    </div>
+  </div>
+  <p class="note">注：书桌健康守护仪为团队作品，本人基本独立完成软硬件实现；iCAN 为团队参赛，仅列本人负责的算法程序与仿真环境。</p>
+</section>
+
+<!-- 05 核心成果 -->
+<section id="milestones">
+  <div class="sec-head"><span class="idx">05</span><h2>核心成果 · 里程碑</h2><span class="en">Milestones · 2026</span></div>
+  <p class="lead">从「完成作业」到「被认可的交付」，成长有了外部刻度。2026 年，学业、认证、竞赛、开源与内容先后跑通；里程碑按成果逻辑排列，具体月份待补充。</p>
+  <div class="miles">
+    <article class="mile">
+      <div class="mile-id"><i>01</i><h3>学业起点</h3></div>
+      <div class="mile-val">全校前三<small>本科在读 · 电气 × AI</small></div>
+      <div class="mile-body"><p>以全校前三考入广东技术师范大学，就读电气工程及其自动化专业。同步自修人工智能与计算机方向，确立「电气 × AI」复合路径。</p></div>
+    </article>
+    <article class="mile">
+      <div class="mile-id"><i>02</i><h3>能力认证</h3></div>
+      <div class="mile-val">2 证<small>初级 + 高级 · 一次通过</small></div>
+      <div class="mile-body"><p>达摩院人工智能训练师初级 + 高级双证，一次通过。打通「数据标注 → 模型训练 → 效果评估」闭环，建立质量意识与可复用的检查清单。</p></div>
+    </article>
+    <article class="mile">
+      <div class="mile-id"><i>03</i><h3>嵌入式硬核</h3></div>
+      <div class="mile-val">8.6k 行<small>新生杯一等奖 · 瑞萨杯拓新奖</small></div>
+      <div class="mile-body"><p>基于瑞萨 RA4M2_MINI，软硬件基本独立完成；25 个 .c + 26 个 .h 自研代码。5 小时烤机 0 复位 0 断流；复盘 9 类真实故障，307.8 MB 提交包按期交付。</p></div>
+    </article>
+    <article class="mile">
+      <div class="mile-id"><i>04</i><h3>机器人实战</h3></div>
+      <div class="mile-val">省级三等奖<small>团队队员 · 算法 + 仿真</small></div>
+      <div class="mile-body"><p>iCAN 应急救援机器人挑战赛，团队队员，负责算法与仿真。Nav2 导航与 AMCL 定位；OpenCV 靶标识别；Gazebo 仿真与 --seed 脚本；支撑团队联调与技术答辩。</p></div>
+    </article>
+    <article class="mile">
+      <div class="mile-id"><i>05</i><h3>作品与内容</h3></div>
+      <div class="mile-val">10 + 2 + 29<small>全部公开可访问</small></div>
+      <div class="mile-body"><p>10 个应用上线，2 个 MIT 开源仓库，29 篇原创内容。覆盖 5 类场景，10/10 公开可访问；沉淀「做 → 写 → 复用」闭环。</p></div>
+    </article>
+  </div>
+  <p class="note">注：各里程碑的具体发生月份待补充；以上排序按成果逻辑（起点 → 认证 → 硬件 → 机器人 → 工具与内容）整理。</p>
+</section>
+
+<!-- 06 贡献与成长 -->
+<section id="growth">
+  <div class="sec-head"><span class="idx">06</span><h2>贡献与成长</h2><span class="en">Contribution &amp; Growth</span></div>
+  <p class="lead">把事推进，也把经验变成可复用的方法。校园角色检验责任与协作，项目复盘沉淀方法与能力。</p>
+  <div class="contrib">
+    <div class="c-card">
+      <span class="lab">Campus Contribution</span>
+      <h3>校园贡献</h3>
+      <p class="c-tag">把信息传到每个人，把事务跟到闭环</p>
+      <div class="c-nums">
+        <div class="c-num"><b>100%</b><span>信息触达率</span></div>
+        <div class="c-num"><b>0</b><span>重大失误</span></div>
+      </div>
+      <div class="role"><b>层长</b><em>优秀层长</em><span>宿舍楼层管理 · 通知传达 · 卫生 / 安全 / 文体检查</span></div>
+      <div class="role"><b>学生干部</b><em>优秀学生干部</em><span>班级 / 年级事务 · 师生沟通 · 活动组织与收尾复盘</span></div>
+      <div class="role"><b>科联 · 大一干事</b><em>活动执行</em><span>校级科技类活动筹备与执行 · 报名统计 · 物料与场地协调</span></div>
+      <div class="role"><b>党员先锋工作室</b><em>党建宣传</em><span>主题党日 · 理论学习 · 志愿服务 · 活动留痕归档</span></div>
+    </div>
+    <div class="growth">
+      <div class="growth-head">能力成长 / GROWTH</div>
+      <article class="gr">
+        <i>01</i>
+        <h3>工具使用者<span>→</span>工作流编排者</h3>
+        <p>熟练使用 WorkBuddy、Codex，按任务难度在 Claude / DSH 间选型；19 项工具覆盖 6 段工序，1 人跑通从需求拆解到交付上线。</p>
+      </article>
+      <article class="gr">
+        <i>02</i>
+        <h3>单点完成<span>→</span>系统交付</h3>
+        <p>沉淀「单文件零依赖」应用模板，10 个上线应用沿用同一套架构与交付方式；2 个开源仓库补齐 README、目录与使用文档。</p>
+      </article>
+      <article class="gr">
+        <i>03</i>
+        <h3>输入驱动<span>→</span>内容输出</h3>
+        <p>把踩坑、复盘与思考变成 29 篇原创内容（6 篇长文 · 12 条碎语 · 11 张知识卡片）；跑通「读文章 → 出卡片 → 进网站」闭环。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 07 问题复盘 -->
+<section id="review">
+  <div class="sec-head"><span class="idx">07</span><h2>问题复盘</h2><span class="en">Retrospective · 2026</span></div>
+  <p class="lead">真正拖慢进度的不是难题，而是三个反复出现的卡点。复盘不是否定成果，而是把「这次做成了」升级为「下次可复制」。</p>
+  <div class="reviews">
+    <article class="rv">
+      <div class="rv-top"><i>01</i><h3>交付快，但复用靠复制</h3></div>
+      <span class="lab">现象</span>
+      <p>10 个应用都走单文件零依赖，上线快、门槛低；但样式、数据层与交互逻辑跨项目重复实现，维护要逐份修改。</p>
+      <span class="lab">根因</span>
+      <p>以「按时上线」为单一优先级，没先沉淀可复用的组件与验收清单。</p>
+      <div class="fix">
+        <div class="fix-top"><b>改进动作</b><em>2027 Q1</em></div>
+        <p>建立个人组件库与模板 v2；新项目先写验收清单再开发；核心模块补最小测试。</p>
+      </div>
+    </article>
+    <article class="rv">
+      <div class="rv-top"><i>02</i><h3>并行多，但深度被切碎</h3></div>
+      <span class="lab">现象</span>
+      <p>课程、竞赛、学生工作、10 个应用与内容同步推进；单项目深度投入时长<span class="pend">[待补充]</span>，长文与技术攻坚常被碎片事务打断。</p>
+      <span class="lab">根因</span>
+      <p>缺少季度主攻目标与固定复盘节奏，靠临时优先级调度。</p>
+      <div class="fix">
+        <div class="fix-top"><b>改进动作</b><em>2027 Q1 起</em></div>
+        <p>每季度只设 1 个主攻目标；双周复盘一次；每周预留 <span class="pend">[X]</span> 小时深度工作时段。</p>
+      </div>
+    </article>
+    <article class="rv">
+      <div class="rv-top"><i>03</i><h3>发得多，但反馈没量化</h3></div>
+      <span class="lab">现象</span>
+      <p>开源、应用与内容持续发布；但用户数、Star、读者反馈与使用数据未系统记录，影响力停留在「已发布」。</p>
+      <span class="lab">根因</span>
+      <p>重「做完」、轻「运营与度量」，发布之后缺少反馈闭环。</p>
+      <div class="fix">
+        <div class="fix-top"><b>改进动作</b><em>2027 Q2 前</em></div>
+        <p>上线项目接入轻量统计；建立「发布 → 反馈 → 迭代」月度看板；Q2 前收集 <span class="pend">[X]</span> 条真实用户反馈。</p>
+      </div>
+    </article>
+  </div>
+  <p class="note">注：问题与根因基于公开经历复盘归纳；投入时长、反馈数量等原始数据待补充。</p>
+</section>
+
+<!-- 08 明年规划 -->
+<section id="plan">
+  <div class="sec-head"><span class="idx">08</span><h2>明年规划</h2><span class="en">Outlook · 2027</span></div>
+  <p class="lead">2027，不追更多，把作品做深、把能力做厚。从「能做出来」走向「能做好、能复用、能被看见」。</p>
+  <div class="aims">
+    <article class="aim"><i>01</i><h3>作品做深</h3><p>聚焦 2–3 个拳头产品持续迭代，把真实用户目标做到 <span class="pend">[X]</span> 人。</p></article>
+    <article class="aim"><i>02</i><h3>能力做厚</h3><p>落地 1 个电气 × AI 交叉项目，方向：<span class="pend">[课程 / 科研 / 实习待定]</span>。</p></article>
+    <article class="aim"><i>03</i><h3>影响做实</h3><p>开源与内容体系化输出，新增长文 <span class="pend">[X]</span> 篇、校内分享 <span class="pend">[X]</span> 场。</p></article>
+  </div>
+  <div class="quarters">
+    <article class="q">
+      <div class="q-top"><i>Q1</i><h3>聚焦与筑基</h3></div>
+      <p>组件库 + 测试规范 v2 落地，清理低效并行事项。确定全年主攻方向，建立双周复盘节奏。</p>
+      <div class="kr"><b>关键结果</b><span>里程碑：<span class="pend">[待补充]</span></span></div>
+    </article>
+    <article class="q">
+      <div class="q-top"><i>Q2</i><h3>产品与反馈</h3></div>
+      <p>发布 1 个有真实用户的迭代版本，接入数据统计与反馈看板。把用户反馈纳入月度迭代排期。</p>
+      <div class="kr"><b>关键结果</b><span>真实用户：<span class="pend">[X]</span> 人</span></div>
+    </article>
+    <article class="q">
+      <div class="q-top"><i>Q3</i><h3>交叉与实战</h3></div>
+      <p>推进电气 × AI 项目 / 科研训练，形成 1 个可展示成果。冲击 1 项更高层级竞赛，完成联调与答辩。</p>
+      <div class="kr"><b>关键结果</b><span>赛事 / 成果：<span class="pend">[待补充]</span></span></div>
+    </article>
+    <article class="q">
+      <div class="q-top"><i>Q4</i><h3>沉淀与输出</h3></div>
+      <p>完成年度复盘与方法论 2.0，开源与内容集中发布。整理作品集与案例，完成 <span class="pend">[X]</span> 场校内分享。</p>
+      <div class="kr"><b>关键结果</b><span>新增长文：<span class="pend">[X]</span> 篇</span></div>
+    </article>
+  </div>
+  <p class="note">注：[X] 与 [待定] 为待补充的 2027 目标值 / 方向，请按实际计划替换。</p>
+</section>
+
+<!-- 09 写在最后 -->
+<section id="outlook">
+  <div class="closing">
+    <div class="close-main">
+      <p class="kicker"><b>09</b> · 写在最后 · OUTLOOK</p>
+      <p class="statement">2026 是<span class="hi">打样年</span><br>2027 是<span class="hi">打磨年</span></p>
+      <p class="statement-sub">2026，证明我能把想法做出来；<br>2027，证明我能把作品做得好、走得远。</p>
+      <div class="close-rows">
+        <div class="c-row"><b>结果</b><span>10 个应用上线，10/10 公开可访问</span></div>
+        <div class="c-row"><b>贡献</b><span>信息触达率 100%，任职期间零重大失误</span></div>
+        <div class="c-row"><b>成长</b><span>19 项工具 · 6 段工序，1 人跑通完整闭环</span></div>
+      </div>
+      <div class="sign">
+        <b>彭栩 Peng Xu · 2026.12</b>
+        <em>资料：pengxu.netlify.app 公开信息；文中 [X] 与 [待补充] 为待确认项。</em>
+        <div class="sign-links">
+          <a href="mailto:2285660469@qq.com">2285660469@qq.com</a>
+          <a href="https://github.com/px-pangu" target="_blank" rel="noopener">github.com/px-pangu</a>
+          <a href="https://pengxu.netlify.app" target="_blank" rel="noopener">pengxu.netlify.app</a>
+        </div>
+      </div>
+    </div>
+    <aside class="next" aria-label="2027 展望">
+      <div class="cp-top"><span>NEXT / 2027</span><span>PENG XU</span></div>
+      <div class="ny">2027</div>
+      <div class="cp-rule"></div>
+      <h3>把作品做深，把能力做厚</h3>
+      <p class="nsub">从打样，到打磨。</p>
+      <ol>
+        <li><i>01</i>作品做深</li>
+        <li><i>02</i>能力做厚</li>
+        <li><i>03</i>影响做实</li>
+      </ol>
+      <div class="cp-foot">PENG XU · 2026 → 2027</div>
+    </aside>
+  </div>
+</section>
+
+<div class="page-foot">
+  <span>2026 个人年终总结 · 年度汇报（结果 / 贡献 / 成长）· 2026.12 · 原稿 10 页，<a href="../assets/docs/2026个人年终总结_彭栩.pdf" download>下载 PDF 原件</a></span>
+  <a href="../index.html#research">← 返回个人站</a>
+</div>
+
+</div>
+</body>
+</html>

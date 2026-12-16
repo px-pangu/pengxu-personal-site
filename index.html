@@ -1453,6 +1453,17 @@ window.lucide = (function () {
   }
 </style>
 
+<style id="px-research-feat-style">
+  /* 研究与演示 · 置顶通栏卡（年终总结） */
+  .research-feat{grid-column:1 / -1}
+  .research-feat h3{font-size:17px;line-height:1.5;margin-top:12px}
+  .research-feat .rf-desc{max-width:50em;margin-top:6px}
+  .research-feat .rf-stat{margin-top:0}
+  @media (min-width:640px){
+    .research-feat{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:32px}
+    .research-feat .rf-stat{flex:none;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+  }
+</style>
 </head>
 <body class="min-h-screen bg-slate-950 font-sans text-slate-300 antialiased">
 <noscript>
@@ -1671,10 +1682,15 @@ window.lucide = (function () {
           <span class="icon-tile"><i data-lucide="file-text" class="h-5 w-5"></i></span>
           <div>
             <h3 class="text-[18px] font-extrabold tracking-[-.01em] text-white">资料下载</h3>
-            <p class="mt-1 text-[12.5px] text-slate-400">生涯发展报告 · 简历 · 可在线读，也可下载原件</p>
+            <p class="mt-1 text-[12.5px] text-slate-400">年终总结 · 生涯发展报告 · 简历 · 可在线读，也可下载原件</p>
           </div>
         </div>
         <div class="px-docs">
+          <a class="px-doc" href="library/annual-review-2026.html">
+            <span class="px-doc-ext">年度</span>
+            <span class="px-doc-main"><strong>2026 个人年终总结 · 把想法做成作品，把作品沉淀成能力</strong><em>10 页幻灯重排长文 · 结果 / 贡献 / 成长 · 含问题复盘与 2027 规划</em></span>
+            <span class="px-doc-go">在线阅读</span>
+          </a>
           <a class="px-doc" href="assets/docs/彭栩-职业生涯发展报告.pdf" target="_blank" rel="noopener">
             <span class="px-doc-ext">PDF</span>
             <span class="px-doc-main"><strong>2026 大学生职业生涯规划大赛 · 生涯发展报告</strong><em>广东技术师范大学 · 成长赛道 · 5 页</em></span>
@@ -2131,7 +2147,7 @@ window.lucide = (function () {
           <span class="icon-tile"><i data-lucide="bar-chart-3" class="h-5 w-5"></i></span>
           <div>
             <h3 class="text-[18px] font-extrabold tracking-[-.01em] text-white">研究与演示</h3>
-            <p class="mt-1 text-[12.5px] text-slate-400">智学堂 · 青创汇小程序演示 · 行业简报 · 企业智能体调研 · 好物集门店 · 客服知识库</p>
+            <p class="mt-1 text-[12.5px] text-slate-400">2026 年终总结 · 智学堂 · 青创汇小程序演示 · 行业简报 · 企业智能体调研 · 好物集门店 · 客服知识库</p>
           </div>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="researchGrid"></div>
@@ -3179,6 +3195,11 @@ const portfolioItems = [
 
 /* 1c-4. 研究与演示：四份独立文件统一在这里露出，不混进上线应用口径 */
 const researchItems = [
+  {
+    icon: "book-open", featured: true, title: "2026 个人年终总结", cat: "年度复盘",
+    desc: "把想法做成作品，把作品沉淀成能力：10 个应用上线、2 个 MIT 开源仓库、29 篇原创内容，以及三个真实卡点的复盘与 2027 规划。10 页幻灯重排为可读长文，附 PDF 原件。",
+    stat: "10 页 · 结果 / 贡献 / 成长", link: "library/annual-review-2026.html", linkLabel: "阅读全文"
+  },
   {
     icon: "graduation-cap", title: "智学堂 · 沉浸式学习平台", cat: "全栈项目",
     desc: "React + Express 全栈学习平台：9 学科 27 门课程、互动练习台、AI 随堂答疑、写作评分与角色扮演，后端统一代理 LLM、前端零密钥。",
@@ -4663,10 +4684,28 @@ function renderResearch() {
   const wrap = $("#researchGrid");
   if (!wrap) return;
   researchItems.forEach((p, i) => {
-    const card = el("a", "placeholder-card group rounded-2xl reveal d-" + ((i % 4) + 1) + " p-6 flex flex-col gap-3");
+    const feat = !!p.featured;
+    const card = el("a", "placeholder-card group rounded-2xl reveal d-" + ((i % 4) + 1) + " p-6 flex flex-col gap-3" + (feat ? " research-feat" : ""));
     card.href = p.link;
     card.setAttribute("aria-label", p.title + " · " + (p.linkLabel || ""));
-    card.innerHTML = `
+    if (feat) {
+      card.innerHTML = `
+        <div class="rf-body min-w-0">
+          <div class="flex items-center gap-3">
+            <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400">
+              ${icon(p.icon, "h-5 w-5")}
+            </span>
+            <span class="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-medium text-cyan-300">${esc(p.cat)}</span>
+          </div>
+          <h3 class="mt-3 font-bold text-slate-200">${esc(p.title)}</h3>
+          <p class="rf-desc mt-1 text-[12px] leading-relaxed text-slate-500">${esc(p.desc)}</p>
+        </div>
+        <p class="rf-stat flex items-center gap-1 text-[11px] font-semibold text-cyan-300/90">
+          <span>${esc(p.stat)}</span>
+          <span class="inline-flex items-center gap-0.5 text-slate-500 transition group-hover:text-cyan-300">${esc(p.linkLabel || "")}${icon("arrow-up-right", "h-3 w-3")}</span>
+        </p>`;
+    } else {
+      card.innerHTML = `
       <div class="flex items-start justify-between">
         <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400">
           ${icon(p.icon, "h-5 w-5")}
@@ -4680,6 +4719,7 @@ function renderResearch() {
       <p class="mt-auto flex items-center gap-1 text-[11px] font-semibold text-cyan-300/90">${esc(p.stat)}
         <span class="ml-auto inline-flex items-center gap-0.5 text-slate-500 transition group-hover:text-cyan-300">${esc(p.linkLabel || "")}${icon("arrow-up-right", "h-3 w-3")}</span>
       </p>`;
+    }
     wrap.appendChild(card);
   });
 }
