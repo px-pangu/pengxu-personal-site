@@ -1,10 +1,11 @@
 # 彭栩 · 个人网站
 
 > 电气工程及其自动化大一在读，AI Agent 工作流 / 嵌入式软硬件方向。
-> 一个**单文件 HTML + PWA** 的九页个人简历站，零构建、零框架，浏览器打开即用。
+> 一个**纯静态 HTML + PWA** 的九页个人简历站，零构建、零框架，浏览器打开即用。
+> 页面外壳内联样式，交互脚本外置为 `app.js`（defer 加载，首屏不被长脚本阻塞；Service Worker 缓存复用）。
 > 仅两处可选云服务：Supabase 公开留言板、Umami 访问统计；不配置时自动退回本地模式。
 
-[![HTML](https://img.shields.io/badge/HTML-single%20file-0ea5e9?style=flat-square)](index.html)
+[![HTML](https://img.shields.io/badge/HTML-static%20site-0ea5e9?style=flat-square)](index.html)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-6366f1?style=flat-square)](sw.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
 
@@ -39,7 +40,8 @@ python -m http.server 8899
 
 ```
 .
-├── index.html              # 主站：数据 / 结构 / 样式 / 交互都在这一个文件里
+├── index.html              # 页面结构与内联样式（约 210KB）
+├── app.js                  # 交互脚本：数据、渲染、粒子动画、留言板（defer 加载）
 ├── sw.js                   # PWA 缓存、离线回退与版本管理
 ├── manifest.webmanifest    # 安装到桌面的名称 / 图标 / 主题色
 ├── robots.txt / sitemap.xml
