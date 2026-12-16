@@ -1332,6 +1332,8 @@ window.lucide = (function () {
   @media (max-width:640px){
     .px-gb-hint{ left:12px; bottom:54px; max-width:calc(100vw - 24px); font-size:12px; padding:6px 6px 6px 11px; }
     .px-gb-hint-main{ white-space:normal; }
+    /* 【2026-12-16】窄屏页脚露出时让位：别压住底部的三个二维码 */
+    body.at-footer .px-gb-hint{ opacity:0; transform:translateY(6px); pointer-events:none; }
   }
 
   /* 碎语板块关闭渲染跳过：content-visibility 会造成卡片区出现空白块 */
@@ -1474,10 +1476,24 @@ window.lucide = (function () {
   <div class="mx-auto flex h-full w-[calc(100%-2.5rem)] max-w-[1080px] items-center gap-3">
     <a class="shrink-0 text-[17px] font-extrabold tracking-wide text-white" href="#home">彭<span class="text-cyan-400">栩</span></a>
     <nav class="nav-links ml-auto flex shrink items-center gap-0.5 overflow-x-auto whitespace-nowrap px-0.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="navLinks" aria-label="页面导航"></nav>
-    <a class="nav-switch" id="styleSwitch" href="https://pengxu2.netlify.app"
-       title="切换风格 · 前往学术风版本" aria-label="切换风格，前往学术风版本的站点">
-      <i data-lucide="refresh-cw" class="nav-switch-ico"></i><span>切换风格</span>
-    </a>
+    <div class="nav-style" id="styleMenu">
+      <button class="nav-switch" id="styleSwitch" type="button" aria-haspopup="true" aria-expanded="false"
+              aria-controls="stylePanel" title="切换风格 · 人文风 / 国际风" aria-label="切换风格，展开选择人文风或国际风版本">
+        <i data-lucide="refresh-cw" class="nav-switch-ico"></i><span>切换风格</span>
+      </button>
+      <div class="nav-style-panel" id="stylePanel" role="menu" aria-label="选择站点风格">
+        <a class="nav-style-opt" role="menuitem" href="https://pengxu2.netlify.app">
+          <span class="nav-style-dot nav-style-dot--human" aria-hidden="true">人</span>
+          <span class="nav-style-opt-txt"><b>人文风</b><em>pengxu2.netlify.app</em></span>
+          <i data-lucide="arrow-up-right" class="nav-style-opt-ico"></i>
+        </a>
+        <a class="nav-style-opt" role="menuitem" href="https://pengxu.app.workbuddy.host/?sharecode=ICID7RUQP4">
+          <span class="nav-style-dot nav-style-dot--intl" aria-hidden="true">国</span>
+          <span class="nav-style-opt-txt"><b>国际风</b><em>pengxu.app.workbuddy.host</em></span>
+          <i data-lucide="arrow-up-right" class="nav-style-opt-ico"></i>
+        </a>
+      </div>
+    </div>
     <button class="icon-btn nav-icon-btn btn-glow theme-toggle" id="themeToggle" type="button"
             title="开灯 / 关灯" aria-label="切换亮色 / 深色主题" aria-pressed="false">
       <i data-lucide="lightbulb" class="h-[18px] w-[18px]"></i>
@@ -2270,7 +2286,23 @@ window.lucide = (function () {
       © <span id="year"></span> 彭栩 · 个人网站 · AI 内容创作者 / 独立开发者
     </p>
     <p>本页由单文件 HTML 构建，无任何外部依赖 · 最后更新：<span id="updated"></span></p>
-    <a class="footer-qr" href="assets/site-qr.png" target="_blank" rel="noopener" aria-label="查看个人网站二维码海报"><img src="assets/site-qr.png" alt="彭栩的个人网站二维码"></a>
+    <div class="footer-qrs" aria-label="扫码访问本站及另外两个风格版本">
+      <p class="footer-qrs-title">扫码访问 · 本站与两个风格版本</p>
+      <div class="footer-qrs-row">
+        <a class="footer-qr" href="assets/site-qr.png" target="_blank" rel="noopener" aria-label="查看本站（彭栩的个人网站）二维码海报">
+          <span class="footer-qr-frame"><img src="assets/site-qr.png" alt="彭栩的个人网站二维码" loading="lazy" decoding="async"></span>
+          <span class="footer-qr-cap">本站</span>
+        </a>
+        <a class="footer-qr" href="https://pengxu2.netlify.app" target="_blank" rel="noopener" aria-label="打开人文风版本 pengxu2.netlify.app">
+          <span class="footer-qr-frame"><img src="assets/qr-humanities.png" alt="人文风版本二维码" loading="lazy" decoding="async"></span>
+          <span class="footer-qr-cap">人文风</span>
+        </a>
+        <a class="footer-qr" href="https://pengxu.app.workbuddy.host/?sharecode=ICID7RUQP4" target="_blank" rel="noopener" aria-label="打开国际风版本 pengxu.app.workbuddy.host">
+          <span class="footer-qr-frame"><img src="assets/qr-international.png" alt="国际风版本二维码" loading="lazy" decoding="async"></span>
+          <span class="footer-qr-cap">国际风</span>
+        </a>
+      </div>
+    </div>
   </div>
 </footer>
 
@@ -7283,6 +7315,7 @@ html[data-theme="dark"] .px-note{
 footer{ position:relative; }
 /* 导航栏「切换风格」：站间跳转出口，紧挨导航链接右侧。
    边框/底色/字色全部走 --c-* 变量，深浅两套主题自动反转，无需单独覆盖 */
+.nav-style{ position:relative; flex-shrink:0; }
 .nav-switch{
   display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
   height:2.25rem; padding:0 .72rem; flex-shrink:0;
@@ -7290,8 +7323,8 @@ footer{ position:relative; }
   border-radius:.75rem;
   background-color:rgb(var(--c-slate-900)/.6);
   color:rgb(var(--c-slate-300));
-  font-size:12.5px; font-weight:700; letter-spacing:.02em;
-  text-decoration:none; white-space:nowrap;
+  font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:.02em; line-height:1;
+  text-decoration:none; white-space:nowrap; cursor:pointer;
   transition:color .2s ease, border-color .2s ease, background-color .2s ease;
 }
 .nav-switch:hover{
@@ -7301,15 +7334,62 @@ footer{ position:relative; }
 }
 .nav-switch:focus-visible{ outline:2px solid rgb(var(--c-cyan-400)/.6); outline-offset:2px; }
 .nav-switch .nav-switch-ico{ width:15px; height:15px; }
+.nav-switch[aria-expanded="true"]{
+  color:rgb(var(--c-cyan-300));
+  border-color:rgb(var(--c-cyan-400)/.45);
+  background-color:rgb(var(--c-slate-900)/.9);
+}
+/* 点开「切换风格」：两个版本入口，样式与页尾导航面板同一套深/浅色语言 */
+.nav-style-panel{
+  position:absolute; top:calc(100% + .6rem); right:0; z-index:120;
+  width:248px; padding:.42rem;
+  display:flex; flex-direction:column; gap:2px;
+  border:1px solid rgba(255,255,255,.12); border-radius:14px;
+  background:rgba(6,12,22,.96); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  box-shadow:0 24px 60px -22px rgba(0,0,0,.82);
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-6px);
+  transition:opacity .16s ease, transform .16s ease, visibility .16s;
+}
+.nav-style-panel.is-open{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
+.nav-style-opt{
+  display:flex; align-items:center; gap:.6rem;
+  padding:.52rem .6rem; border-radius:10px;
+  color:#e2e8f0; text-decoration:none;
+  transition:background-color .16s ease, color .16s ease;
+}
+.nav-style-opt:hover, .nav-style-opt:focus-visible{ background:rgba(34,211,238,.09); color:#67e8f9; outline:none; }
+.nav-style-dot{
+  flex:none; display:grid; place-items:center; width:28px; height:28px;
+  border-radius:9px; font-size:12px; font-weight:800; line-height:1;
+}
+.nav-style-dot--human{ color:#fcd34d; background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.28); }
+.nav-style-dot--intl{ color:#67e8f9; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.28); }
+.nav-style-opt-txt{ display:flex; flex-direction:column; min-width:0; gap:2px; }
+.nav-style-opt-txt b{ font-size:13px; font-weight:800; letter-spacing:.01em; line-height:1.2; }
+.nav-style-opt-txt em{
+  font-style:normal; font-size:10.5px; line-height:1.3; color:#94a3b8;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.nav-style-opt-ico{ margin-left:auto; width:14px; height:14px; flex:none; opacity:.55; }
+[data-theme="light"] .nav-style-panel{
+  background:rgba(255,255,255,.98); border-color:rgba(15,23,42,.12);
+  box-shadow:0 22px 50px -20px rgba(15,23,42,.28);
+}
+[data-theme="light"] .nav-style-opt{ color:#0f172a; }
+[data-theme="light"] .nav-style-opt:hover, [data-theme="light"] .nav-style-opt:focus-visible{ background:rgba(14,116,144,.08); color:#0e7490; }
+[data-theme="light"] .nav-style-opt-txt em{ color:#5b6577; }
+[data-theme="light"] .nav-style-dot--human{ color:#b45309; background:rgba(245,158,11,.12); border-color:rgba(180,83,9,.25); }
+[data-theme="light"] .nav-style-dot--intl{ color:#0e7490; background:rgba(34,211,238,.10); border-color:rgba(14,116,144,.25); }
 /* 窄屏收成纯图标，别跟导航链接抢宽度 */
 @media (max-width:1023px){
   .nav-switch{ width:2.25rem; padding:0; }
   .nav-switch span{ display:none; }
+  .nav-style-panel{ position:fixed; top:4.15rem; right:1rem; width:min(252px, calc(100vw - 2rem)); }
 }
 /* 导航链接收进汉堡后（<=767），ml-auto 随之失效，按钮组会摊在 logo 边上；
    把自动外边距挪到这个按钮上，整组重新贴右 */
 @media (max-width:767px){
-  .nav-switch{ margin-left:auto; }
+  .nav-style{ margin-left:auto; }
 }
 
 /* 页尾大字引导：每页结束处提示「点导航换页」，字号随视口放大，确保一眼看见 */
@@ -7384,21 +7464,45 @@ footer{ position:relative; }
 @media print{ .px-end-nav{ display:none !important; } }
 /* 页脚露出时隐藏回到顶部圆钮，别压住二维码海报 */
 body.at-footer #toTop{ opacity:0 !important; visibility:hidden !important; }
+/* 页脚底部：本站 + 人文风 + 国际风 三个二维码同一排，二维码卡片统一直角白底 */
+footer .footer-qrs{
+  margin:26px auto 0; padding-top:22px; max-width:520px;
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+[data-theme="light"] footer .footer-qrs{ border-top-color:rgba(15,23,42,.08); }
+footer .footer-qrs-title{
+  margin:0; font-size:11px; line-height:1.4; letter-spacing:.14em; color:#64748b;
+}
+footer .footer-qrs-row{ display:flex; justify-content:center; align-items:flex-start; gap:18px; }
 footer .footer-qr{
-  position:absolute; right:20px; bottom:18px; display:block; z-index:5;
-  width:88px; padding:4px; background:#fff;
-  border:1px solid rgba(15,23,42,.14);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  text-decoration:none; color:inherit;
+}
+footer .footer-qr-frame{
+  display:block; width:104px; height:104px; padding:5px;
+  background:#fff; border:1px solid rgba(15,23,42,.12); border-radius:10px;
   box-shadow:0 2px 10px rgba(15,23,42,.06);
-  transition:width .25s ease,box-shadow .25s ease;
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
-footer .footer-qr img{ display:block; width:100%; height:auto; }
-footer .footer-qr:hover{
-  width:230px; z-index:20;
-  box-shadow:0 8px 30px rgba(15,23,42,.18);
+footer .footer-qr-frame img{ display:block; width:100%; height:100%; object-fit:contain; }
+footer .footer-qr:hover .footer-qr-frame{
+  transform:translateY(-3px); border-color:rgba(34,211,238,.5);
+  box-shadow:0 10px 26px rgba(15,23,42,.2);
 }
+footer .footer-qr:focus-visible{ outline:none; }
+footer .footer-qr:focus-visible .footer-qr-frame{ outline:2px solid rgba(34,211,238,.6); outline-offset:2px; }
+footer .footer-qr-cap{
+  font-size:11.5px; line-height:1.2; letter-spacing:.06em; color:#94a3b8;
+  transition:color .18s ease;
+}
+footer .footer-qr:hover .footer-qr-cap{ color:#67e8f9; }
+[data-theme="light"] footer .footer-qr-cap{ color:#475569; }
+[data-theme="light"] footer .footer-qr:hover .footer-qr-cap{ color:#0e7490; }
 @media (max-width:640px){
-  footer .footer-qr{ position:static; margin:18px auto 0; width:104px; }
-  footer .footer-qr:hover{ width:150px; }
+  footer .footer-qrs{ margin-top:22px; padding-top:18px; gap:12px; }
+  footer .footer-qrs-row{ gap:12px; }
+  footer .footer-qr-frame{ width:92px; height:92px; padding:4px; }
 }
 
 </style>
@@ -8927,6 +9031,27 @@ window.PX_PAGES = (function () {
   });
 
   build();
+})();
+</script>
+<script>
+/* 导航栏「切换风格」：点开选人文风 / 国际风；外点、Esc、点击选项后收起 */
+(function () {
+  var btn = document.getElementById("styleSwitch");
+  var panel = document.getElementById("stylePanel");
+  if (!btn || !panel) return;
+  function setOpen(on) {
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+    panel.classList.toggle("is-open", on);
+  }
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setOpen(btn.getAttribute("aria-expanded") !== "true");
+  });
+  panel.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+  document.addEventListener("click", function (e) { if (!e.target.closest("#styleMenu")) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") { setOpen(false); btn.focus(); }
+  });
 })();
 </script>
 <script>
