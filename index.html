@@ -3468,6 +3468,7 @@ const resume = {
     /* ratio 可选：竖版证书照片（3:4）单独指定比例，不填则沿用默认 3:2 横版 */
     { name: "湛江彭氏教育基金会「优秀学子」证书", img: "assets/certs/pengshi-scholar-2026.jpg", meta: "2026-12-23", ratio: "3 / 4" },
     { name: "荣誉证书 · 烫金封面", img: "assets/certs/pengshi-scholar-2026-cover.jpg", meta: "彭氏教育基金会", ratio: "3 / 4" },
+    { name: "2026「瑞萨杯」拓新奖 荣誉证书", img: "assets/certs/renesas-tuoxin-cert-2026.jpg", meta: "2026-12", ratio: "3 / 4" },
     { name: "2026「瑞萨杯」拓新奖 · 颁奖现场", img: "assets/certs/renesas-award-2026.jpg", meta: "瑞萨年会" },
     { name: "iCAN 创新创业大赛 三等奖", img: "assets/certs/ican-2026-third-prize.jpg", meta: "省级 · 团队" },
     { name: "人工智能训练师（初级）", img: "初级.jpg", meta: "阿里巴巴达摩院" },
@@ -7280,6 +7281,8 @@ html[data-theme="light"][data-veil="off"] .hero-cover p.text-slate-400{
    原图都是 1.5:1，4:3 会在上下留黑边；3:2 刚好铺满，四张卡视觉体量一致。
    原有两张训练师证书是 1.42:1，只会左右留极窄一点，不影响观感。 */
 .cert-thumb{ aspect-ratio:3/2; }
+/* 证书墙已混排竖版 3:4 与横版 3:2 卡片，按自身高度对齐，避免横版卡被同排竖版卡拉长留白 */
+#certGrid{ align-items:start; }
 /* 亮色主题下卡片本身是白的，白底证书图会跟卡片糊成一片，
    给缩略图一圈可见的浅灰描边 + 极淡底，拉开层次 */
 [data-theme="light"] .cert-thumb{
