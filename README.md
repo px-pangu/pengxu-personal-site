@@ -40,6 +40,7 @@ python -m http.server 8899
 ```
 .
 ├── index.html              # 主站：数据 / 结构 / 样式 / 交互都在这一个文件里
+├── site-map.html           # 站点解剖图 · 可缩放、可追踪路径的完整交互版
 ├── sw.js                   # PWA 缓存、离线回退与版本管理
 ├── manifest.webmanifest    # 安装到桌面的名称 / 图标 / 主题色
 ├── robots.txt / sitemap.xml
@@ -55,6 +56,10 @@ python -m http.server 8899
 │   ├── tongxue-liangyisui-notes.html  同学两亿岁 · 观后手记（原版 PDF 内嵌在线阅读 + 下载）
 │   ├── story-of-your-life-notes.html  你一生的故事 · 私人阅读与展板文案（原版 PDF 内嵌在线阅读 + 下载）
 │   ├── yuluo-xilou-notes.html  雨落西楼 · 西楼别序听读与展示文案（原版 PDF 内嵌在线阅读 + 下载）
+│   ├── eda-prompt-workflow.html  嘉立创EDA × AI 自动画板 · 万能工作流模板与避坑笔记
+│   ├── ai-changelog-2026-11-25_2026-12-24.html  AI 行业可核验变更日志（30 天窗口 · 可筛选检索）
+│   ├── obsidian-ai-memory.html  Obsidian AI 记忆库配置方案（四类记忆 / 命名标签 / 读写纪律 / 初始化清单）
+│   ├── jingweita-blueprint.html 大学四年工作台「经纬台」· 产品蓝图与信息架构方案（可交互开工确认单）
 │   └── ...
 ├── projects/haowu-ji/      # 可交互演示 + 脱敏客服数据
 │   ├── index.html              好物集门店演示（云端不可用时显示兜底数据）

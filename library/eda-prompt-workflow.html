@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCB 画图指令 · 万能工作流模板（嘉立创EDA × WorkBuddy）</title>
+<style>
+  :root {
+    --paper: #F5F4EF;
+    --card: #FFFFFF;
+    --subtle: #F0EFE9;
+    --ink: #1B1A17;
+    --ink-2: #4E4C45;
+    --ink-3: #7C7970;
+    --line: #DFDDD4;
+    --line-strong: #C5C2B8;
+    --green: #165B3A;
+    --green-soft: #EAF2ED;
+    --red: #9B2C2C;
+    --red-soft: #FBF0F0;
+    --amber: #8A5A00;
+    --amber-soft: #FBF5E6;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.6; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* Header */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 22px 32px 18px;
+  }
+  .topbar-inner { max-width: 1560px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .brand-mark { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--green); text-transform: uppercase; margin-bottom: 6px; }
+  .brand-mark::before { content: ""; width: 9px; height: 9px; background: var(--green); display: inline-block; }
+  h1 { font-family: var(--serif); font-size: 26px; font-weight: 700; margin: 0; letter-spacing: 0.5px; line-height: 1.25; }
+  .subtitle { margin: 6px 0 0; color: var(--ink-2); font-size: 12.5px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--card); border: 1px solid var(--line-strong); border-radius: 3px;
+    padding: 6px 12px; font-size: 12.5px; color: var(--ink); line-height: 1.4;
+    transition: background .12s ease, border-color .12s ease;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--subtle); border-color: var(--ink-3); }
+  .btn-primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+  .btn-primary:hover { background: #11492E; border-color: #11492E; }
+  .btn-sm { padding: 3px 9px; font-size: 12px; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--subtle); border-color: transparent; color: var(--ink); }
+
+  /* Preset strip */
+  .preset-bar {
+    max-width: 1560px; margin: 0 auto; padding: 10px 32px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--line); background: var(--paper);
+  }
+  .preset-label { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-right: 6px; letter-spacing: .5px; }
+  .chip {
+    background: var(--card); border: 1px solid var(--line-strong); border-radius: 2px;
+    padding: 4px 10px; font-size: 12px; color: var(--ink-2);
+  }
+  .chip:hover { border-color: var(--green); color: var(--green); }
+  .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* Main layout */
+  .layout {
+    max-width: 1560px; margin: 0 auto; padding: 20px 32px 64px;
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 24px; align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; padding: 16px; }
+    .topbar { padding: 18px 16px 14px; }
+    .preset-bar { padding: 10px 16px; }
+    .preview-panel { position: static !important; }
+  }
+
+  details.section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 3px; margin-bottom: 14px;
+  }
+  details.section > summary {
+    list-style: none; cursor: pointer; padding: 13px 16px;
+    display: flex; align-items: baseline; gap: 12px; user-select: none;
+  }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::after {
+    content: "+"; margin-left: auto; font-family: var(--mono); color: var(--ink-3); font-size: 15px;
+  }
+  details.section[open] > summary::after { content: "−"; }
+  details.section[open] > summary { border-bottom: 1px solid var(--line); }
+  .sec-no { font-family: var(--mono); font-size: 12px; color: var(--green); font-weight: 700; }
+  .sec-title { font-size: 14px; font-weight: 700; letter-spacing: .3px; }
+  .sec-hint { font-size: 11.5px; color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+  .sec-body { padding: 14px 16px 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; color: var(--ink-2); font-weight: 600; margin-bottom: 5px; }
+  .field .note { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.5; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; background: #FCFCFA; border: 1px solid var(--line-strong); border-radius: 3px;
+    padding: 7px 9px; font-size: 13px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); background: #fff; box-shadow: 0 0 0 1px var(--green); }
+  textarea { resize: vertical; min-height: 68px; line-height: 1.55; }
+  .mono-input { font-family: var(--mono); font-size: 12.5px; }
+
+  .check-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .check {
+    display: inline-flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: var(--ink);
+    cursor: pointer; line-height: 1.45;
+  }
+  .check input[type="checkbox"] { margin: 3px 0 0; accent-color: var(--green); width: 14px; height: 14px; flex-shrink: 0; }
+
+  .sub-label { font-size: 12px; font-weight: 700; color: var(--ink); margin: 14px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .sub-label:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; margin-bottom: 8px; }
+  table.edit-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 580px; }
+  table.edit-table th {
+    background: var(--subtle); text-align: left; font-weight: 600; color: var(--ink-2);
+    padding: 7px 8px; border-bottom: 1px solid var(--line); font-size: 11.5px; white-space: nowrap;
+  }
+  table.edit-table td { padding: 4px 5px; border-bottom: 1px solid #ECEBE5; vertical-align: middle; }
+  table.edit-table tr:last-child td { border-bottom: none; }
+  table.edit-table td input { padding: 5px 7px; font-size: 12.5px; background: #fff; }
+  table.edit-table td input.ref-input { font-family: var(--mono); font-weight: 600; width: 68px; }
+  .row-del {
+    background: transparent; border: 1px solid transparent; color: var(--ink-3); border-radius: 2px;
+    width: 26px; height: 26px; line-height: 1; font-size: 15px;
+  }
+  .row-del:hover { color: var(--red); background: var(--red-soft); border-color: #EECACA; }
+
+  .pill-info {
+    display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 7px;
+    border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-2); background: var(--paper);
+  }
+  .pill-green { background: var(--green-soft); border-color: #C4DCCD; color: var(--green); }
+  .pill-amber { background: var(--amber-soft); border-color: #EBD9A8; color: var(--amber); }
+
+  /* Preview panel */
+  .preview-panel {
+    position: sticky; top: 16px;
+    background: var(--card); border: 1px solid var(--line-strong); border-radius: 3px;
+    display: flex; flex-direction: column; max-height: calc(100vh - 32px);
+  }
+  .preview-head { padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .mode-tabs { display: flex; gap: 0; border: 1px solid var(--line-strong); border-radius: 3px; overflow: hidden; }
+  .mode-tab {
+    flex: 1; background: var(--card); border: none; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    border-right: 1px solid var(--line-strong); text-align: center;
+  }
+  .mode-tab:last-child { border-right: none; }
+  .mode-tab.active { background: var(--ink); color: #fff; }
+  .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .stats { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .preview-body { overflow-y: auto; padding: 14px; background: #FBFAF7; flex: 1; }
+  pre.prompt-text {
+    margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #22211E;
+    white-space: pre-wrap; word-break: break-word; tab-size: 2;
+  }
+
+  .step-card { background: var(--card); border: 1px solid var(--line); border-radius: 3px; margin-bottom: 14px; }
+  .step-card.disabled { opacity: 0.5; }
+  .step-head { padding: 10px 12px; border-bottom: 1px solid var(--line); background: #F6F5F0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .step-title-wrap { flex: 1; min-width: 180px; }
+  .step-no { font-family: var(--mono); font-size: 11px; color: var(--green); font-weight: 700; margin-right: 6px; }
+  .step-title { font-weight: 700; font-size: 13px; }
+  .step-gate { font-size: 11.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.45; }
+  .step-body { padding: 12px; }
+
+  .callout {
+    border-left: 3px solid var(--green); background: var(--green-soft);
+    padding: 9px 12px; font-size: 12px; color: #173F2B; margin-bottom: 12px; line-height: 1.6;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); color: #5C3E00; }
+  .callout.danger { border-left-color: var(--red); background: var(--red-soft); color: #6E1D1D; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 3px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer-note { max-width: 1560px; margin: 0 auto; padding: 0 32px 32px; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+  .hidden { display: none !important; }
+
+  /* 实战避坑笔记（与工具页同一套纸色编辑排版） */
+  .field-notes { max-width: 1560px; margin: 0 auto; padding: 0 32px 40px; }
+  .field-notes-inner { border: 1px solid var(--line-strong); border-top: 3px solid var(--green); background: var(--card); border-radius: 3px; padding: 20px 24px 22px; }
+  .field-notes-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+  .field-notes-title { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--ink); margin: 0; }
+  .field-notes-meta { font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: .5px; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
+  .field-item { border: 1px solid var(--line); border-left: 3px solid var(--green); background: #FBFAF7; padding: 12px 14px; border-radius: 2px; }
+  .field-item h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .field-item p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+  .field-item code { font-family: var(--mono); font-size: 11.5px; background: var(--green-soft); color: var(--green); padding: 1px 4px; border-radius: 2px; }
+  .field-foot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.7; }
+  @media (max-width: 720px) { .field-notes { padding: 0 16px 28px; } .field-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-mark">EasyEDA Pro × WorkBuddy · Prompt Workflow</div>
+      <h1>PCB 画图指令 · 万能工作流模板</h1>
+      <p class="subtitle">填好约束 → 生成专业指令 → 交给 AI 执行。内置阶段验收门禁（Gate），先验证再写入，先网表再布线，先 DRC 再导出。</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnImport">导入配置 (.json)</button>
+      <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+      <button class="btn" id="btnExportJson">保存配置 (.json)</button>
+      <button class="btn" id="btnDownloadMd">下载提示词 (.md)</button>
+      <button class="btn btn-primary" id="btnCopyTop">复制当前提示词</button>
+    </div>
+  </div>
+</header>
+
+<div class="preset-bar">
+  <span class="preset-label">PRESETS / 预设模板</span>
+  <button class="chip" data-preset="led">PDF 案例 · 3.3V LED 指示板</button>
+  <button class="chip" data-preset="stm32">STM32 最小系统板（骨架）</button>
+  <button class="chip" data-preset="esp32">ESP32 传感器节点（骨架）</button>
+  <button class="chip" data-preset="blank">空白通用模板</button>
+  <span style="flex:1"></span>
+  <button class="btn btn-sm btn-ghost" id="btnReset">清空本地缓存并恢复默认</button>
+</div>
+
+<main class="layout">
+  <!-- LEFT: FORM -->
+  <div id="formColumn">
+
+    <!-- 01 Connection & Project -->
+    <details class="section" open>
+      <summary><span class="sec-no">01</span><span class="sec-title">连接通道与工程边界</span><span class="sec-hint">防止 AI 连错窗口、改错工程</span></summary>
+      <div class="sec-body">
+        <div class="grid-2">
+          <div class="field">
+            <label>连接通道</label>
+            <select data-bind="meta.connectionMode">
+              <option value="auto_cli_first">自动优先：内置 CLI 桥（不通再走 Gateway Bridge）</option>
+              <option value="cli_only">只用客户端内置 CLI（lceda-pro，无需扩展）</option>
+              <option value="ws_bridge">只用本地 Bridge Server（HTTP 49620–49629 + Gateway 扩展）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>CLI 可执行命令 / 路径</label>
+            <input type="text" class="mono-input" data-bind="meta.cliCommand">
+            <div class="note">本机已装嘉立创EDA默认是 lceda-pro（已加入 PATH）。</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>工程策略</label>
+            <select data-bind="meta.projectPolicy">
+              <option value="new_independent">新建独立工程（最安全）</option>
+              <option value="current_confirmed">在当前打开的工程上改（先向我确认）</option>
+              <option value="open_path">打开指定路径的既有工程</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>工程名称</label>
+            <input type="text" data-bind="meta.projectName" placeholder="例如 Jack_LED">
+          </div>
+          <div class="field">
+            <label>客户端运行模式偏好</label>
+            <select data-bind="meta.runMode">
+              <option value="keep_current">保持当前模式（推荐先查询）</option>
+              <option value="half_offline">半离线模式（推荐本地 .eprj3 工程）</option>
+              <option value="online">在线模式（云端工程/系统库）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>既有工程路径（仅当选择「打开指定路径」时填写）</label>
+          <input type="text" class="mono-input" data-bind="meta.projectPath" placeholder="例如 D:\EDA-Projects\Jack_LED\Jack_LED.eprj3（留空则忽略）">
+        </div>
+        <div class="field">
+          <label>执行环境安全开关</label>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" data-bind="workflow.readOnlyFirst"> 第一步只做只读连接验证，通过后才允许写入</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.neverTouchOtherProjects"> 严禁修改无关工程、严禁关闭/销毁我的既有窗口会话</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.requireSaveEachStage"> 每个关键阶段完成后保存工程并核对保存结果</label>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 02 Goal -->
+    <details class="section" open>
+      <summary><span class="sec-no">02</span><span class="sec-title">设计目标与功能需求</span><span class="sec-hint">一句话说清这块板干什么</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <label>板子功能与设计目标</label>
+          <textarea data-bind="goal.summary" placeholder="描述这块板要实现什么功能、输入什么、输出什么、给谁用……"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>供电与关键电气指标</label>
+            <input type="text" data-bind="goal.inputVoltage" placeholder="例如 5V USB 输入 / 3.3V 供电，总电流 < 200mA">
+          </div>
+          <div class="field">
+            <label>交付用途 / 特殊说明</label>
+            <input type="text" data-bind="goal.extraSpec" placeholder="例如 先用于功能验证样机，后续可能打样">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 03 Parts -->
+    <details class="section" open>
+      <summary><span class="sec-no">03</span><span class="sec-title">器件清单与封装约束</span><span class="sec-hint">料号可留「待选型」，让 AI 先查后报</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <div class="table-wrap">
+            <table class="edit-table" id="partsTable">
+              <thead>
+                <tr>
+                  <th style="width:74px">位号</th>
+                  <th>型号 / 参数</th>
+                  <th style="width:125px">封装规格</th>
+                  <th style="width:105px">立创料号 C 号</th>
+                  <th>备注（精度/颜色/耐压/极性）</th>
+                  <th style="width:34px"></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="btn btn-sm" id="btnAddPart">+ 添加器件</button>
+        </div>
+        <div class="field">
+          <label>选型与封装核验规则（未勾选确认的器件不允许放置）</label>
+          <textarea data-bind="goal.partRule"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <!-- 04 Nets -->
+    <details class="section" open>
+      <summary><span class="sec-no">04</span><span class="sec-title">电气连接与网络表</span><span class="sec-hint">原理图与 PCB 的唯一真相来源</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <div class="table-wrap">
+            <table class="edit-table" id="netsTable">
+              <thead>
+                <tr>
+                  <th style="width:140px">网络名 Net</th>
+                  <th>连接引脚（可写引脚号或功能名）</th>
+                  <th>说明 / 约束</th>
+                  <th style="width:34px"></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="btn btn-sm" id="btnAddNet">+ 添加网络</button>
+        </div>
+        <div class="field">
+          <label>补充连接说明 / MCU 引脚分配表（复杂电路直接粘贴 Markdown 表格）</label>
+          <textarea data-bind="extraConnections" style="min-height:96px" placeholder="例如：&#10;| 信号 | MCU 引脚 | 外设引脚 |&#10;| I2C_SCL | PB6 | OLED SCL |&#10;或写明去耦电容规则：每个 VCC 引脚就近放一个 100nF 到 GND……"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <!-- 05 Board -->
+    <details class="section" open>
+      <summary><span class="sec-no">05</span><span class="sec-title">板框、层数与结构</span><span class="sec-hint">物理边界决定可制造性</span></summary>
+      <div class="sec-body">
+        <div class="grid-4">
+          <div class="field">
+            <label>板宽 X (mm)</label>
+            <input type="text" class="mono-input" data-bind="board.width">
+          </div>
+          <div class="field">
+            <label>板高 Y (mm)</label>
+            <input type="text" class="mono-input" data-bind="board.height">
+          </div>
+          <div class="field">
+            <label>板厚 (mm)</label>
+            <input type="text" class="mono-input" data-bind="board.thickness">
+          </div>
+          <div class="field">
+            <label>铜层数</label>
+            <select data-bind="board.layers">
+              <option value="1">单面板 (1 层)</option>
+              <option value="2">双层板 (2 层)</option>
+              <option value="4">四层板 (4 层)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>板框形状</label>
+            <select data-bind="board.shape">
+              <option value="rectangle">矩形（四角直角）</option>
+              <option value="rounded">圆角矩形</option>
+              <option value="custom">异形（在下方描述）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>安装孔 / 固定孔</label>
+            <input type="text" data-bind="board.mountingHoles" placeholder="例如 无 / 四角各 1 个 M2 安装孔（孔径 2.2mm）">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>圆角半径 / 异形说明</label>
+            <input type="text" data-bind="board.shapeNote" placeholder="圆角半径 3mm，或异形尺寸描述">
+          </div>
+          <div class="field">
+            <label>层叠与铺铜策略</label>
+            <input type="text" data-bind="board.stackupNote" placeholder="顶层信号走线，底层完整铺 GND 铜皮并良好缝合">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 06 Rules -->
+    <details class="section" open>
+      <summary><span class="sec-no">06</span><span class="sec-title">布线规则与工艺约束</span><span class="sec-hint">目标设定值 ≠ 实际回读值</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <label>快速填入参数档位（填入后仍可自由修改）</label>
+          <div class="check-row">
+            <button class="chip" data-rule-preset="case">PDF 案例参数 (0.30 / 0.25 / 0.20)</button>
+            <button class="chip" data-rule-preset="safe">稳妥宽松 · 样机手焊 (0.40 / 0.25 / 0.25)</button>
+            <button class="chip" data-rule-preset="compact">常规紧凑 (0.25 / 0.15 / 0.15)</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>目标信号线宽 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.traceTarget">
+          </div>
+          <div class="field">
+            <label>最小线宽 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.traceMin">
+          </div>
+          <div class="field">
+            <label>最小铜间距 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.clearance">
+          </div>
+          <div class="field">
+            <label>电源线宽 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.powerTrace">
+          </div>
+          <div class="field">
+            <label>过孔外径 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.viaOuter">
+          </div>
+          <div class="field">
+            <label>过孔内径 / 钻孔 (mm)</label>
+            <input type="text" class="mono-input" data-bind="rules.viaDrill">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>走线层偏好</label>
+            <select data-bind="rules.routeLayer">
+              <option value="top_first">双层板顶层走线优先，必要时底层辅助</option>
+              <option value="top_bottom">顶层 + 底层均可走线（配合过孔）</option>
+              <option value="signal_layers">按层叠分配信号层（多层板）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>DRC 规则保护</label>
+            <div class="check" style="margin-top:8px">
+              <input type="checkbox" data-bind="workflow.forbidRuleRelaxation">
+              <span>严禁为让 DRC 清零而私自放宽安全间距、线宽或关闭规则检查</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>特殊布线规则与电气硬约束</label>
+          <textarea data-bind="rules.customRules"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <!-- 07 Placement -->
+    <details class="section">
+      <summary><span class="sec-no">07</span><span class="sec-title">布局、丝印与结构避让</span><span class="sec-hint">装配、插拔与可维护性</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <label>布局约束</label>
+          <textarea data-bind="placement.constraints"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>板名 / 版本号丝印（顶层丝印）</label>
+            <input type="text" class="mono-input" data-bind="placement.silkscreen">
+          </div>
+          <div class="field">
+            <label>禁布区 / 结构避让</label>
+            <input type="text" data-bind="placement.keepout">
+          </div>
+        </div>
+        <div class="field">
+          <label>丝印通用要求</label>
+          <div class="check">
+            <span>位号清晰可见、不压焊盘、方向统一；LED 阴极 / 二极管方向 / 电源正负极必须有明确极性标识。</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 08 Deliverables -->
+    <details class="section" open>
+      <summary><span class="sec-no">08</span><span class="sec-title">交付物与导出核对</span><span class="sec-hint">能导出 ≠ 可交付</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <label>勾选需要导出的文件</label>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" data-bind="deliverables.gerber"> Gerber 制板文件</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.bom"> BOM 物料清单</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.cpl"> CPL 坐标文件</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.schPdf"> 原理图 PDF</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.netlist"> 网表文件</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.drcReport"> DRC 检查报告</label>
+            <label class="check"><input type="checkbox" data-bind="deliverables.step"> 3D STEP 模型</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>本地导出目录（留空则放在工程目录下 output/ 并汇报绝对路径）</label>
+          <input type="text" class="mono-input" data-bind="meta.outputDir" placeholder="例如 D:\PCB-Output\Jack_LED">
+        </div>
+        <div class="field">
+          <label>BOM / CPL 与插件特殊说明</label>
+          <textarea data-bind="deliverables.bomCplNote"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <!-- 09 Gates -->
+    <details class="section" open>
+      <summary><span class="sec-no">09</span><span class="sec-title">阶段开关与人工确认点</span><span class="sec-hint">勾选哪些阶段要执行、哪里停下来等你</span></summary>
+      <div class="sec-body">
+        <div class="field">
+          <label>启用的工作流阶段（取消勾选的阶段不会出现在生成的指令中）</label>
+          <div class="check-row" style="gap:10px 20px">
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s0"> S0 连接验证</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s1"> S1 选型核对</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s2"> S2 原理图</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s3"> S3 网表核对</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s4"> S4 PCB 同步布局</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s5"> S5 布线铺铜</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s6"> S6 DRC 闭环</label>
+            <label class="check"><input type="checkbox" data-bind="workflow.stages.s7"> S7 导出交付</label>
+          </div>
+        </div>
+        <div class="sub-label">自动暂停点（开启后 AI 完成该阶段必须汇报并停下等我回复，不得一口气跑到底）</div>
+        <div class="check-row">
+          <label class="check"><input type="checkbox" data-bind="workflow.pauseAfterS1"> 选型与封装核对完 → 暂停等我确认料号</label>
+          <label class="check"><input type="checkbox" data-bind="workflow.pauseAfterS3"> 网表核对完 → 暂停等我确认连接</label>
+          <label class="check"><input type="checkbox" data-bind="workflow.pauseAfterS6"> DRC 跑完 → 暂停给我看报告再导出</label>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>全局汇报与沟通要求（追加到提示词末尾）</label>
+          <textarea data-bind="workflow.finalReportNote"></textarea>
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- RIGHT: PREVIEW -->
+  <aside class="preview-panel">
+    <div class="preview-head">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabFull">全流程合并版（一次发出）</button>
+        <button class="mode-tab" id="tabSteps">分阶段步进版（一步步发）</button>
+      </div>
+      <div class="preview-toolbar">
+        <span class="stats" id="previewStats"></span>
+        <div style="display:flex; gap:8px">
+          <button class="btn btn-sm" id="btnDownloadInner">下载 .md</button>
+          <button class="btn btn-sm btn-primary" id="btnCopyInner">复制提示词</button>
+        </div>
+      </div>
+    </div>
+    <div class="preview-body" id="previewBody"></div>
+  </aside>
+</main>
+
+<div class="footer-note">
+  <strong>使用建议：</strong>
+  <strong>全流程合并版</strong>适合需求清晰、规则明确的小板子，复制一次发出去即可（开启「自动暂停点」时 AI 仍会在关键节点停下等你确认）；
+  <strong>分阶段步进版</strong>适合复杂板子或第一次跑新电路，S0 → S7 逐张复制发给 AI，每一步核对通过再发下一步。
+  本文件完全本地离线运行，你填的内容只保存在当前浏览器的 localStorage 里，可用「保存配置 (.json)」备份模板。
+  提醒：AI 画图仍可能出现器件极性、封装焊盘、坐标原点偏差，正式打样下单前请务必人工复核 Gerber 预览与实物尺寸。
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+ * State & Presets
+ * ========================================================================= */
+const STORAGE_KEY = 'pcb-prompt-studio-v1';
+
+const BASE_PART_RULE = '所有器件优先使用立创商城真实可查的标准料号（C 开头）；若料号缺失、停产或封装存疑，必须先通过 API/库搜索列出 2–3 个候选（型号、C 号、封装、库存）给我选择，确认后再放置。必须核对「符号引脚编号 ↔ 封装焊盘编号」映射，禁止凭经验假设引脚号；封装焊盘尺寸须与器件实物匹配。';
+const BASE_RULES = '电源回路不得绕过限流/保护器件直连负载；器件焊盘之间不得意外短路；优先 45° 走线，避免直角/锐角走线；电源与地回路短而宽；每个 IC 电源引脚就近放置 100nF 去耦电容。';
+const BASE_PLACEMENT = '接插件靠板边放置并标明插拔方向与极性；去耦/限流/偏置小元件贴近对应 IC 引脚；相同方向排列整齐；阻容件文字方向一致便于焊接检查；器件间距满足焊接装配空间。';
+const BASE_BOM_NOTE = '核对位号、型号、封装、数量与原理图一一对应；若包含通孔插件（如排针 J1）而不参与 SMT 贴片，必须说明 BOM 与 CPL 对插件的包含/排除设置及原因；CPL 必须检查坐标单位（mm）、坐标原点、旋转角度、正反面（Top/Bottom）与贴装层，确认所有坐标落在板框尺寸范围内，不得直接套用未核实的示例坐标。';
+const BASE_REPORT = '所有汇报基于 API 实际返回值与实际读回数据，不要只凭代码无报错就宣称完成。遇到不确定的封装、引脚号、料号或工艺参数，明确标为「待人工确认」，不要编造。最终汇报请给出：已完成阶段、关键参数设定值与实际回读值对照、DRC 统计与遗留警告原因、导出文件绝对路径清单、仍需我人工复核的清单。';
+
+function makeBaseState() {
+  return {
+    meta: {
+      connectionMode: 'auto_cli_first',
+      cliCommand: 'lceda-pro',
+      projectPolicy: 'new_independent',
+      projectName: 'Jack_LED',
+      runMode: 'keep_current',
+      projectPath: '',
+      outputDir: ''
+    },
+    goal: {
+      summary: '设计一块 3.3V LED 指示板，验证器件选型、原理图绘制、网表核对、PCB 布局布线与制造文件导出的完整闭环。',
+      inputVoltage: '外部排针输入 3.3V，回路电流约 3–5mA',
+      extraSpec: '用于功能验证 Demo，不直接下单打样。',
+      partRule: BASE_PART_RULE
+    },
+    parts: [
+      { ref: 'J1', value: '2Pin 2.54mm 排针', footprint: '2.54mm 直插排针封装', lcsc: 'C124375', note: '通孔插件，注意针距 2.54mm 与焊盘孔径匹配' },
+      { ref: 'R1', value: '330Ω 电阻', footprint: '0603', lcsc: 'C23138', note: '限流电阻，核对功率与精度' },
+      { ref: 'D1', value: '红色 LED', footprint: '0603', lcsc: 'C2286', note: '红色发光二极管，严格核对阳极/阴极方向' }
+    ],
+    nets: [
+      { name: 'VCC_3V3', pins: 'J1.1, R1.1', note: '3.3V 电源正极输入' },
+      { name: 'LED_A', pins: 'R1.2, D1 阳极', note: '经限流电阻后到 LED 阳极' },
+      { name: 'GND', pins: 'D1 阴极, J1.2', note: '电源地回路' }
+    ],
+    extraConnections: '',
+    board: {
+      width: '20', height: '15', thickness: '1.6', layers: '2',
+      shape: 'rectangle', mountingHoles: '无', shapeNote: '',
+      stackupNote: '双层板：顶层走信号线，底层尽量保持完整地平面/铺 GND 铜皮。'
+    },
+    rules: {
+      traceTarget: '0.30', traceMin: '0.25', clearance: '0.20',
+      powerTrace: '0.40', viaOuter: '0.8', viaDrill: '0.4',
+      routeLayer: 'top_first', customRules: BASE_RULES
+    },
+    placement: {
+      constraints: BASE_PLACEMENT,
+      silkscreen: 'Jack_LED V1.0',
+      keepout: '安装孔（若有）周围保留禁布区；板边丝印不超出板框。'
+    },
+    deliverables: {
+      gerber: true, bom: true, cpl: true, schPdf: true,
+      netlist: true, drcReport: true, step: false,
+      bomCplNote: BASE_BOM_NOTE
+    },
+    workflow: {
+      stages: { s0: true, s1: true, s2: true, s3: true, s4: true, s5: true, s6: true, s7: true },
+      pauseAfterS1: true,
+      pauseAfterS3: false,
+      pauseAfterS6: false,
+      readOnlyFirst: true,
+      neverTouchOtherProjects: true,
+      requireSaveEachStage: true,
+      forbidRuleRelaxation: true,
+      finalReportNote: BASE_REPORT
+    }
+  };
+}
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+const PRESETS = {
+  blank: function() {
+    const s = makeBaseState();
+    s.meta.projectName = 'MyBoard_Demo';
+    s.goal.summary = '';
+    s.goal.inputVoltage = '';
+    s.goal.extraSpec = '';
+    s.parts = [ { ref: '', value: '', footprint: '', lcsc: '', note: '' } ];
+    s.nets = [ { name: '', pins: '', note: '' } ];
+    s.placement.silkscreen = 'MyBoard V1.0';
+    return s;
+  },
+  led: makeBaseState,
+  stm32: function() {
+    const s = makeBaseState();
+    s.meta.projectName = 'STM32_MinSys_Demo';
+    s.goal.summary = '设计一块 STM32 最小系统验证板：MCU 核心供电、去耦、复位、BOOT 配置、8MHz 晶振（或内部 HSI 说明）、SWD 调试接口、USB 供电与电源指示、用户 LED 与复位按键。';
+    s.goal.inputVoltage = 'USB 5V 输入，经 3.3V LDO 供电，整板峰值电流预留 < 200mA';
+    s.goal.extraSpec = '验证板，重点核对电源去耦、复位电路、BOOT0 上下拉与 SWD 引脚定义。';
+    s.parts = [
+      { ref: 'U1', value: 'STM32F103C8T6', footprint: 'LQFP-48', lcsc: '待选型核对', note: '核对 LQFP-48 焊盘间距与丝印方向点' },
+      { ref: 'U2', value: '3.3V LDO 稳压器', footprint: 'SOT-23-5', lcsc: '待选型核对', note: '如 AMS1117-3.3 或同级低噪声 LDO，核对输入输出电容要求' },
+      { ref: 'J1', value: 'USB Type-C 母座（供电）', footprint: 'Type-C 16P', lcsc: '待选型核对', note: 'CC1/CC2 各接 5.1kΩ 下拉电阻（需补充在器件表）' },
+      { ref: 'J2', value: 'SWD 4Pin 调试排针', footprint: '2.54mm 排针', lcsc: '待选型核对', note: '3V3 / SWDIO / SWCLK / GND' },
+      { ref: 'Y1', value: '8MHz 无源晶振', footprint: 'HC-49S 或 SMD3225（待定）', lcsc: '待选型核对', note: '配 2 颗匹配负载电容（容值按晶振 CL 计算）' },
+      { ref: 'R1', value: '10kΩ 电阻', footprint: '0603', lcsc: '待选型核对', note: 'NRST 上拉 / BOOT0 下拉（按网络需要拆分为 R 多个位号）' },
+      { ref: 'C1', value: '100nF 陶瓷电容', footprint: '0603', lcsc: '待选型核对', note: '每个 VDD 引脚各 1 颗 + 电源入口去耦，位号请自动扩展' }
+    ];
+    s.nets = [
+      { name: 'VBUS_5V', pins: 'USB VBUS, LDO VIN', note: '5V 输入电源' },
+      { name: '+3V3', pins: 'LDO VOUT, MCU VDD/VDDA/VBAT, J2.1, 各上拉电阻', note: '3.3V 主电源，去耦电容就近接此网络' },
+      { name: 'GND', pins: 'USB GND, LDO GND, MCU VSS/VSSA, J2 GND, 去耦电容地端', note: '完整地平面' },
+      { name: 'NRST', pins: 'MCU NRST, 复位电容, 复位按键', note: '低电平复位，具体 RC 参数按参考手册核对' },
+      { name: 'SWDIO', pins: 'MCU PA13, J2 SWDIO', note: 'SWD 数据线' },
+      { name: 'SWCLK', pins: 'MCU PA14, J2 SWCLK', note: 'SWD 时钟线' }
+    ];
+    s.extraConnections = '引脚分配约束（以下引脚号必须由你查当前选用 MCU 官方数据手册/符号核实，不得直接假设）：\n- BOOT0：经 10kΩ 下拉电阻到 GND，预留跳线可接 +3V3。\n- PA13 → SWDIO，PA14 → SWCLK（勿挪作普通 GPIO）。\n- OSC_IN / OSC_OUT → 晶振 Y1 两端及各自负载电容到 GND。\n- 用户 LED 与限流电阻：接 PC13（若灌电流方式需确认低电平点亮，请在原理图上标明极性）。\n- 每个 MCU VDD 引脚独立配 1 颗 100nF 去耦电容到 GND，VDDA 另加 LC/RC 滤波或磁珠隔离说明。';
+    s.board.width = '50'; s.board.height = '40';
+    s.board.mountingHoles = '四角各 1 个 M2 安装孔（孔径 2.2mm）';
+    s.rules.traceTarget = '0.25'; s.rules.traceMin = '0.15'; s.rules.clearance = '0.15';
+    s.rules.powerTrace = '0.5'; s.rules.routeLayer = 'top_bottom';
+    s.rules.customRules = BASE_RULES + '\n晶振 Y1 与负载电容紧贴 MCU OSC 引脚放置，走线短且对称，下方禁止走高速/噪声信号线；USB D+/D- 若引出需保持差分等长并靠近接口。';
+    s.placement.silkscreen = 'STM32_MINI V1.0';
+    s.deliverables.bomCplNote = BASE_BOM_NOTE + '\n排针、安装孔等非贴片件请明确是否在 BOM/CPL 中排除并说明。';
+    return s;
+  },
+  esp32: function() {
+    const s = makeBaseState();
+    s.meta.projectName = 'ESP32_SensorNode';
+    s.goal.summary = '设计一块基于 ESP32 的 Wi-Fi 传感器采集节点：3.3V 稳压供电、自动下载电路（EN / IO0）、USB 转串口（可选或外接）、I2C 传感器接口、状态指示灯。';
+    s.goal.inputVoltage = 'USB 5V 输入 → 3.3V（峰值发射电流按 ≥500mA 电源裕量考虑）';
+    s.goal.extraSpec = '重点验证 RF 天线净空区、电源纹波抑制与自动烧录电路。';
+    s.parts = [
+      { ref: 'U1', value: 'ESP32 模组（带板载 PCB 天线）', footprint: '对应模组官方封装', lcsc: '待选型核对', note: '严禁天线区铺铜或走线，核对模组底面接地焊盘散热过孔' },
+      { ref: 'U2', value: '5V 转 3.3V LDO（≥800mA）', footprint: 'SOT-223 或 DFN（按选型）', lcsc: '待选型核对', note: '输出电容满足瞬态响应，ESR 符合 LDO 手册' },
+      { ref: 'J1', value: 'USB Type-C 母座', footprint: 'Type-C 16P', lcsc: '待选型核对', note: '带 CC 5.1kΩ 下拉' },
+      { ref: 'J2', value: 'I2C 4Pin 传感器接口', footprint: '2.54mm 排针', lcsc: '待选型核对', note: '3V3 / GND / SDA / SCL' }
+    ];
+    s.nets = [
+      { name: 'USB_5V', pins: 'J1 VBUS, U2 VIN', note: '输入 5V' },
+      { name: '+3V3', pins: 'U2 VOUT, U1 3V3, J2 VCC', note: '3.3V 电源，模组电源脚就近加大电容' },
+      { name: 'GND', pins: '所有 GND、屏蔽壳、模组 GND', note: '射频地完整铺铜' }
+    ];
+    s.extraConnections = '自动下载与外围约束：\n- EN 引脚 RC 上电复位电路（阻容值按 Espressif 硬件设计指南核对）。\n- IO0 上拉 10kΩ 到 +3V3，配 Boot 按键到 GND；EN 配 Reset 按键到 GND。\n- 若外接 USB 转 TTL：TX/RX 交叉连接 U0TXD / U0RXD，注意电平均为 3.3V。\n- I2C SDA/SCL 加 4.7kΩ 上拉到 +3V3（具体 GPIO 号在选型后指定）。';
+    s.board.width = '35'; s.board.height = '25';
+    s.board.stackupNote = '双层板，底面完整地平面，模组天线伸出板边或天线正下方区域严格净空。';
+    s.rules.traceTarget = '0.25'; s.rules.traceMin = '0.2'; s.rules.clearance = '0.2';
+    s.rules.powerTrace = '0.8';
+    s.rules.customRules = BASE_RULES + '\n模组天线区域及延伸方向（建议 ≥15mm）内：顶层/底层均禁止铺铜、禁止走线、禁止放置金属器件与安装螺丝孔。电源大容量去耦电容（如 10uF + 100nF）紧贴模组 3V3 引脚。';
+    s.placement.keepout = '模组天线投影区域及其外侧板边方向严禁铺铜与走线（天线 Keepout）。';
+    s.placement.silkscreen = 'ESP32_NODE V1.0';
+    return s;
+  }
+};
+
+/* =========================================================================
+ * Pure Prompt Builders (no DOM access — testable in Node)
+ * ========================================================================= */
+const STAGE_META = [
+  { key: 's0', no: 'S0', name: '环境连接与只读验证', gate: '连通目标会话/窗口，返回客户端版本与当前工程状态，全程零写入' },
+  { key: 's1', no: 'S1', name: '器件选型与封装核对', gate: '每个器件的型号、C 号、封装、引脚映射明确；未确认项列出候选，不擅自放置' },
+  { key: 's2', no: 'S2', name: '原理图绘制', gate: '按确认后的器件与网络表放置符号、连接导线/网络标号，图纸整洁并保存' },
+  { key: 's3', no: 'S3', name: '网表与电气连接核对', gate: '逐网络比对「期望引脚集合 ↔ 实际引脚集合」，漏接/错接/极性错误为 0' },
+  { key: 's4', no: 'S4', name: 'PCB 同步、板框与布局', gate: '器件完整导入 PCB，板框尺寸/层数/安装孔正确，布局位置与间距合理' },
+  { key: 's5', no: 'S5', name: '规则设置、布线与铺铜', gate: '回读规则与目标一致（mm 单位核对），布线完成率与铺铜连接符合要求' },
+  { key: 's6', no: 'S6', name: 'DRC 检查与问题闭环', gate: '输出 DRC 分类清单并修复；遗留项逐条说明原因，禁止违规改规则凑零报错' },
+  { key: 's7', no: 'S7', name: '制造文件导出与一致性核对', gate: 'Gerber/BOM/CPL 等来自同一已保存版本，逐文件核对指定检查项并输出路径清单' }
+];
+
+function safe(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).trim();
+}
+
+function mdTable(headers, rows) {
+  const clean = s => safe(s).replace(/\|/g, '\\|').replace(/\n/g, ' ') || '—';
+  let out = '| ' + headers.map(clean).join(' | ') + ' |\n';
+  out += '| ' + headers.map(() => '---').join(' | ') + ' |\n';
+  rows.forEach(r => { out += '| ' + r.map(clean).join(' | ') + ' |\n'; });
+  return out;
+}
+
+function activeStages(s) {
+  return STAGE_META.filter(st => s.workflow.stages[st.key]);
+}
+
+function buildConnectionBlock(s) {
+  const cli = safe(s.meta.cliCommand) || 'lceda-pro';
+  const lines = [];
+  if (s.meta.connectionMode === 'cli_only' || s.meta.connectionMode === 'auto_cli_first') {
+    lines.push('**首选通道：嘉立创EDA 专业版客户端内置 CLI 桥（无需安装任何扩展）**');
+    lines.push('- 在终端中执行以下命令（Windows 下优先用 Git Bash 运行并读取 stdout；PowerShell 直接捕获输出可能为空）：');
+    lines.push('  - 探活：`' + cli + ' doctor`，确认 `ok === true` 且 `value.connected === true`。');
+    lines.push('  - 列会话：`' + cli + ' session list`，查看现有编辑器窗口（区分 `origin: "user"` 与 `"cli"`）并拿到目标 `sessionId`。');
+    lines.push('  - 执行代码：`' + cli + ' invoke --session <sessionId> --code "..."`；代码较长时必须写入临时 `.js` 文件并用 `--code-file <文件路径>` 传入，避免 Windows 命令行长度限制。');
+    lines.push('  - 查 API：优先用 `' + cli + ' doc api --search <关键字>` 或 `' + cli + ' doc api --class-name <类名>` 查询当前版本真实 API 签名，不要凭记忆编造接口名与参数。');
+    lines.push('- CLI 硬规则：');
+    lines.push('  1. `invoke` 返回顶层 `ok: true` 只代表代码执行完毕，不代表业务操作成功；你的代码内部必须校验业务结果，失败时主动 `throw new Error(原因)` 或返回明确的错误结构。');
+    lines.push('  2. 操作原理图/PCB 图元或布线前，必须先通过编辑器控制 API（如 `dmt_EditorControl.openDocument`）打开目标图页并等待文档就绪（如 `waitForDocumentReady`），再调用图元接口；具体方法名以 `doc api` 查询结果为准。');
+    lines.push('  3. 优先使用我已在 GUI 打开的目标会话；若你自行 `open` 了新窗口/会话，任务完成后调用 `session close --session <id> --destroy` 回收，绝不 close/abort 我原有的窗口。');
+  }
+  if (s.meta.connectionMode === 'ws_bridge' || s.meta.connectionMode === 'auto_cli_first') {
+    if (s.meta.connectionMode === 'auto_cli_first') {
+      lines.push('**备选通道（仅当内置 CLI 确认不可用时）：本地 WebSocket Bridge Server（49620–49629）**');
+    } else {
+      lines.push('**指定通道：本地 WebSocket Bridge Server（HTTP 49620–49629）**');
+    }
+    lines.push('- 依次扫描 `49620`–`49629`：请求 `GET http://localhost:<port>/health`，找到返回 `"service": "easyeda-bridge"` 且 `"status": "ok"` 的端口。');
+    lines.push('- 确认 `edaConnected === true`；为 false 时停下来告诉我：需要确认嘉立创EDA 中已启用「Run API Gateway（v1 兼容版）」扩展、勾选「允许外部交互」并在扩展菜单点击「重新连接（Reconnect）」，不要反复盲试。');
+    lines.push('- 调用 `GET /eda-windows` 获取窗口列表：只有 1 个自动选用；多个窗口时把列表给我并让我指定 `windowId`（调用 `/eda-windows/select`）。');
+    lines.push('- 执行代码：`POST http://localhost:<port>/execute`（Header `Content-Type: application/json`），Body 为 `{"code": "return ...;"}`。代码内使用 `eda.*` 扩展 API，并通过本地 API 参考文档核实签名。');
+  }
+  return lines.join('\n');
+}
+
+function buildProjectBoundaryBlock(s) {
+  const lines = [];
+  if (s.meta.projectPolicy === 'new_independent') {
+    lines.push('- **新建独立工程**：创建（或复用你已确认干净的同名测试工程）名为 `' + (safe(s.meta.projectName) || 'Untitled_Demo') + '` 的独立工程进行操作，绝不在我其他无关工程上试错。');
+  } else if (s.meta.projectPolicy === 'current_confirmed') {
+    lines.push('- **在当前打开的工程上操作**：先只读查询并报告当前工程名称、文件路径和已打开的图页，**必须先得到我回复确认后才能做任何写入**。目标工程预期名称：`"' + (safe(s.meta.projectName) || '(以当前为准)') + '"`。');
+  } else {
+    lines.push('- **打开指定既有工程**：路径为 `' + (safe(s.meta.projectPath) || '(未填写，请先向我确认路径)') + '`，先只读检查是否存在及当前状态，汇报后按工程名 `' + (safe(s.meta.projectName) || '(未指定)') + '` 操作，不得误开同名旧副本。');
+  }
+
+  if (s.meta.runMode !== 'keep_current') {
+    lines.push('- 运行模式偏好：' + (s.meta.runMode === 'half_offline' ? '半离线模式（本地工程 `.eprj3`），切换前用只读方式确认当前运行模式（在线模式无法切出，若处于在线模式先汇报给我决定）' : '在线模式') + '。');
+  }
+  if (s.workflow.readOnlyFirst) {
+    lines.push('- **只读优先**：在完成 S0 只读验证之前，禁止执行任何新建、删除、移动、放置、修改属性的写操作。');
+  }
+  if (s.workflow.neverTouchOtherProjects) {
+    lines.push('- **工程与窗口隔离**：不得关闭、abort、销毁或覆盖我原有的编辑器窗口与未保存修改；不得修改与本任务无关的任何工程文件。磁盘工程文件（`.eprj/.eprj3` 等）不要绕过编辑器直接读写篡改，统一通过编辑器 API 操作并由编辑器保存同步。');
+  }
+  if (s.workflow.requireSaveEachStage) {
+    lines.push('- **阶段保存**：每完成一个关键阶段（原理图完成、布局完成、布线/DRC 完成后）执行保存，并检查保存是否真正成功（注意「已执行保存命令 ≠ 已落盘成功」）。');
+  }
+  lines.push('- **执行纪律**：任务拆小步执行，每步读取 API 返回结果再决定下一步；失败时保留原始错误信息与上下文并向我汇报，不要盲目重试、不要跳过错步继续往下画。');
+  return lines.join('\n');
+}
+
+function buildDesignSpecBlock(s, includeTables) {
+  const parts = (s.parts || []).filter(p => safe(p.ref) || safe(p.value) || safe(p.lcsc));
+  const nets = (s.nets || []).filter(n => safe(n.name) || safe(n.pins));
+
+  let out = '### 1. 设计目标与电气指标\n';
+  out += (safe(s.goal.summary) || '（待补充功能描述）') + '\n\n';
+  out += '- **供电与电气指标**：' + (safe(s.goal.inputVoltage) || '见原理图设计，需在选型时一并确认') + '\n';
+  if (safe(s.goal.extraSpec)) out += '- **用途与补充说明**：' + safe(s.goal.extraSpec) + '\n';
+
+  out += '\n### 2. 器件清单与封装约束\n\n';
+  out += parts.length
+    ? mdTable(['位号', '型号 / 参数', '封装规格', '立创料号(C号)', '备注'], parts.map(p => [p.ref, p.value, p.footprint, p.lcsc || '待选型', p.note]))
+    : '（未指定具体器件，请根据功能需求提出选型清单给我确认）\n';
+  out += '\n**选型与封装硬规则**：' + (safe(s.goal.partRule) || BASE_PART_RULE) + '\n';
+
+  out += '\n### 3. 电气连接与网络表\n\n';
+  out += nets.length
+    ? mdTable(['网络名 Net', '连接引脚（编号或功能名）', '说明 / 约束'], nets.map(n => [n.name, n.pins, n.note]))
+    : '（未列出固定网络表，请根据功能需求设计完整连接方案，并在原理图完成后列出全部网络连接表给我核对）\n';
+  if (safe(s.extraConnections)) {
+    out += '\n**补充连接 / 引脚映射约束**：\n' + safe(s.extraConnections) + '\n';
+  }
+  out += '\n**网络核对铁律**：\n';
+  out += '- 网络表中出现功能名（如「阳极」「VIN」「SDA」）时，必须先查询器件符号的实际引脚编号（Pin Number）与封装焊盘编号（Pad Number），给出映射关系并核对无误后再连接；不得把功能描述直接当引脚号写死。\n';
+  out += '- 原理图完成的判据是「电气网络正确」，不是「导线看起来连上了」。最终以网表/网络检查为准。\n';
+
+  const shapeMap = { rectangle: '矩形', rounded: '圆角矩形', custom: '异形板框' };
+  out += '\n### 4. 板框、层数与布线规则\n\n';
+  out += mdTable(
+    ['参数项', '目标要求'],
+    [
+      ['板框尺寸', safe(s.board.width) + ' mm × ' + safe(s.board.height) + ' mm（板厚 ' + (safe(s.board.thickness) || '1.6') + ' mm）'],
+      ['铜层数', safe(s.board.layers) + ' 层'],
+      ['板框形状', (shapeMap[s.board.shape] || '矩形') + (safe(s.board.shapeNote) ? '（' + safe(s.board.shapeNote) + '）' : '')],
+      ['安装孔', safe(s.board.mountingHoles) || '无'],
+      ['层叠与铺铜', safe(s.board.stackupNote) || '按层数合理设置地平面'],
+      ['线宽规则', '目标信号线宽 ' + safe(s.rules.traceTarget) + ' mm；最小线宽 ≥ ' + safe(s.rules.traceMin) + ' mm；电源线宽 ' + safe(s.rules.powerTrace) + ' mm'],
+      ['间距与过孔', '最小铜间距 ≥ ' + safe(s.rules.clearance) + ' mm；过孔外径 ' + safe(s.rules.viaOuter) + ' mm / 钻孔内径 ' + safe(s.rules.viaDrill) + ' mm'],
+      ['走线层偏好', s.rules.routeLayer === 'top_first' ? '顶层走线优先，必要时底层辅助' : s.rules.routeLayer === 'top_bottom' ? '顶层 + 底层均可走线（配合过孔换层）' : '按多层板信号层分配走线'],
+      ['布局约束', safe(s.placement.constraints)],
+      ['禁布与避让', safe(s.placement.keepout)],
+      ['丝印要求', (safe(s.placement.silkscreen) ? '板名/版本丝印「' + safe(s.placement.silkscreen) + '」；' : '') + '位号清晰不压焊盘，方向统一；电源极性、二极管/LED 阴极、接插件 Pin1 必须有明确丝印标识。']
+    ]
+  );
+
+  out += '\n**布线特别约束**：\n';
+  out += (safe(s.rules.customRules) || BASE_RULES).split('\n').filter(Boolean).map(l => '- ' + l.replace(/^[-*]\s*/, '')).join('\n') + '\n';
+  out += '- **单位与换算纪律**：所有规则与尺寸统一以 **mm（毫米）** 设定与回读核对；注意 mil/mm 换算精度（例如 0.30 mm 与 0.3048 mm / 12 mil 不可混写），设置规则后必须回读实际生效值确认一致，不得把「目标设定值」当成「实际回读值」汇报。\n';
+  out += '- 以上线宽/间距/过孔参数为本次设计约束；若后续准备投产，提醒我按目标板厂当期官方工艺能力再做一次可制造性核对。\n';
+  return out;
+}
+
+function buildDeliverablesBlock(s) {
+  const items = [];
+  const d = s.deliverables;
+  if (d.gerber) items.push('- **Gerber 制板文件**：导出完整制造包（各铜层、阻焊层、丝印层、板框/机械层、钻孔文件）；核对图层是否齐全、板框外形尺寸是否正确（' + safe(s.board.width) + '×' + safe(s.board.height) + ' mm）、钻孔位置与孔径数量是否合理；通孔排针类器件的钻孔需单独留意。');
+  if (d.bom) items.push('- **BOM 物料清单**：核对位号、型号/参数、封装、立创料号、数量与原理图实际器件一一对应（数量多算/漏算都要指出）。');
+  if (d.cpl) items.push('- **CPL 贴片坐标文件**：核对位号、X/Y 坐标、旋转角度、贴装面（Top/Bottom）与单位（mm）；确认坐标原点设置正确，所有坐标均落在板框尺寸范围内（杜绝出现坐标超出板框的异常值）。');
+  if (d.schPdf) items.push('- **原理图 PDF**：导出清晰可读的 PDF 原理图供存档与人工审图。');
+  if (d.netlist) items.push('- **网表文件（Netlist）**：导出并核对关键网络包含正确的器件引脚集合。');
+  if (d.drcReport) items.push('- **DRC 检查报告**：保存最终一次 DRC 报告文件（含检查时间/规则版本说明）。');
+  if (d.step) items.push('- **3D STEP 文件**：导出板级 3D 模型（用于结构装配核对）。');
+  if (!items.length) items.push('- （未勾选文件导出项）请向我汇报当前工程名称、保存位置与最终设计状态。');
+
+  let out = items.join('\n');
+  out += '\n\n**BOM / CPL 与版本一致性专项要求**：' + (safe(d.bomCplNote) || BASE_BOM_NOTE) + '\n';
+  out += '- 所有交付文件必须导出/保存自**同一个已保存的工程版本**，文件名或目录名附上工程名与版本/时间标识，避免新旧文件混杂。\n';
+  out += '- 导出目录：' + (safe(s.meta.outputDir) ? '`' + safe(s.meta.outputDir) + '`' : '默认放在该工程目录下的 `output/` 子文件夹（或嘉立创EDA默认导出位置），并在汇报中给出每个文件的**绝对路径**。') + '\n';
+  return out;
+}
+
+function buildWorkflowStagesText(s, forStepMode) {
+  const enabled = activeStages(s).map(st => st.key);
+  const pauseMap = {
+    s1: s.workflow.pauseAfterS1,
+    s3: s.workflow.pauseAfterS3,
+    s6: s.workflow.pauseAfterS6
+  };
+  const blocks = [];
+
+  for (const st of STAGE_META) {
+    if (!s.workflow.stages[st.key]) continue;
+    const idx = enabled.indexOf(st.key);
+    const nextKey = enabled[idx + 1];
+    const nextName = nextKey ? (STAGE_META.find(x => x.key === nextKey) || {}).name : null;
+    const pauseHere = pauseMap[st.key];
+
+    let b = '';
+    switch (st.key) {
+      case 's0':
+        b = '1. 按指定连接通道执行连接探测（只读），确认客户端版本、桥接状态正常。\n'
+          + '2. 列出当前可用的编辑器窗口/会话，锁定目标会话（如有多个候选且无法确定目标，列出清单让我选）。\n'
+          + '3. 只读查询并汇报：客户端版本、连接通道、目标窗口/会话 ID、当前打开的工程名称与路径（未打开工程则说明）。\n'
+          + '4. 明确我指定的工程边界后再进入下一步。';
+        break;
+      case 's1':
+        b = '1. 对照器件清单逐项查询立创库 / 嘉立创EDA 库中的真实器件：确认 C 号可买到（或有货）、核对封装名称与焊盘尺寸、核对 3D/极性信息。\n'
+          + '2. 对每个器件输出核对表：位号 | 最终选定型号 | C 号 | 符号封装/引脚数 | 封装焊盘规格 | 符号引脚↔焊盘映射关键点 | 是否通过。\n'
+          + '3. 对「待选型」或存疑项给出具体推荐与理由；遇到封装与实物不匹配（如排针间距、LQFP 脚距、LED 极性方向）必须指出。\n'
+          + '4. 在我未确认选型清单之前，**不要**把未确认器件批量放进原理图（如已存在草稿，先不动它）。';
+        break;
+      case 's2':
+        b = '1. 按确认后的器件清单放置原理图符号（位号正确），未列位号的附属器件（如每路去耦电容）合理编号并补充说明。\n'
+          + '2. 使用导线 + 网络标号（NetLabel）清晰建立电气连接，电源/地使用规范电源符号（+3V3、GND 等，命名与网络表完全一致，避免同名不同写）。\n'
+          + '3. 排版美观：按信号流向从左到右布局，电源在上地在下，文字与网络标号不重叠、不压线，保持图纸可读性。\n'
+          + '4. 绘制完成后运行原理图电气规则检查（ERC，如接口支持），并保存工程；汇报 ERC 警告项及原因。';
+        break;
+      case 's3':
+        b = '1. 从原理图提取实际网表/网络连接关系，逐网络生成「实际引脚集合」列表。\n'
+          + '2. 与第 3 节网络表 + 补充连接中的「期望引脚集合」逐一比对（注意电源符号隐式连接与去耦电容扩展位号），重点检查五类错误：漏接、错接（连到错误网络）、引脚映射错误、极性接反（LED/二极管/电解电容）、网络名混乱（同网不同名/异网同名）。\n'
+          + '3. 输出逐网络核对表：`网络名 | 期望引脚集合 | 实际引脚集合 | 是否一致`。发现不一致立即定位修正，修正后重新核对直到全部一致。\n'
+          + '4. 明确确认关键约束成立（例如电源未绕过限流/保护器件直连负载、无器件焊盘短路）。';
+        break;
+      case 's4':
+        b = '1. 通过「原理图转 PCB / 导入网表更新 PCB」将确认后的原理图同步到 PCB（不要脱离网表手工摆焊盘冒充电气连接）。\n'
+          + '2. 设置板框：' + safe(s.board.width) + 'mm × ' + safe(s.board.height) + 'mm，' + safe(s.board.layers) + ' 层板，按形状要求闭合板框边界，检查板框无自相交、开口。\n'
+          + '3. 按安装孔要求放置定位孔并设置禁布区。\n'
+          + '4. 执行元件布局：接口靠板边、极性方向一致、去耦/限流元件贴近对应引脚、间距满足装配；同步整理丝印位号不压焊盘、添加指定板名丝印。\n'
+          + '5. 保存工程，并回读报告：板框外接矩形尺寸、器件总数与封装清单、未布局器件数。';
+        break;
+      case 's5':
+        b = '1. 先将第 4 节线宽、最小间距、过孔、铺铜规则写入设计规则设置，**并回读实际生效规则值**与目标值逐项对照（单位 mm）。\n'
+          + '2. 按走线层偏好完成布线：电源/大电流回路优先加粗并先布好，信号线整齐走 45°，避免绕远路与不必要的过孔；可通过自动布线后人工整理或 API 逐段布线完成。\n'
+          + '3. 按铺铜策略放置铜皮（如底层 GND 铜皮）并执行铺铜重建，确认铜皮与目标网络正确连接（热焊盘/连接方式合理）、无孤岛异常或异常爬电风险。\n'
+          + '4. 保存工程，汇报：各网络未布线/飞线剩余情况（目标关键网络全部连通）、回读规则对照结果。';
+        break;
+      case 's6':
+        b = '1. 运行 PCB DRC 检查，读取并保存完整 DRC 结果。\n'
+          + '2. 将问题按类别整理成表：`序号 | 规则名 | 对象位号/位置 | 问题描述 | 处理动作 | 复检结果`。\n'
+          + '3. 修复真实的电气间距违规、短路、未连接、线宽不足问题；**每次修改后重新运行 DRC 复检**，直到问题闭环。丝印压焊盘等可维护性问题也一并整理。\n'
+          + '4. 严禁为了让报错归零而私自放宽安全间距、减小线宽或关闭 DRC 规则；如遇到受板框/结构限制无法消除的冲突，保留现场并向我说明，给出可选方案让我决定。\n'
+          + '5. 明确区分：DRC 零报错只是底线检查通过，**不等于电路功能、极性、散热与可制造性已全部背书**——请结合网络表再帮我核对一遍极性与电源路径。';
+        break;
+      case 's7':
+        b = '1. 确认工程已保存，且即将导出的 PCB/原理图版本一致（无未同步的原理图改动或未保存修改）。\n'
+          + '2. 按第 5 节交付清单导出全部文件到指定目录。\n'
+          + '3. 导出后逐一回读/检查文件是否真实存在、文件大小非空、内容符合核对要求（Gerber 层数与板框钻孔、BOM 数量、CPL 坐标范围与单位、三者版本一致）。\n'
+          + '4. 输出最终交付汇总清单（含每个文件的绝对路径、用途、核对结论），并列出「正式打样前仍需人工复核的事项」。';
+        break;
+    }
+
+    if (!forStepMode) {
+      const suffix = pauseHere
+        ? '\n  - ⏸ **暂停门禁**：本阶段完成后**必须停下**，向我汇报结果并等待我回复确认，**不得自行进入下一阶段**。'
+        : (nextName ? '\n  - 通过标准达成后可继续 ' + nextName + '；若未达成，停下报告问题，不得带病进入下一阶段。' : '\n  - 全部交付完成后做最终汇报。');
+      b = b.split('\n').map(line => '  ' + line).join('\n');
+      blocks.push('- **' + st.no + ' ' + st.name + '**\n  - 验收门禁（Gate）：' + st.gate + suffix + '\n' + b);
+    } else {
+      const pauseNote = pauseHere
+        ? '\n\n【暂停门禁】本阶段完成后必须立即停下，向我汇报上述结果并等待我的确认指令；未收到我的确认前，严禁开始任何后续阶段的操作。'
+        : '\n\n【本步边界】只完成本阶段任务并汇报结果，不要擅自提前做后续阶段的写入操作。等我确认后回复你继续。';
+      blocks.push(pauseNote);
+    }
+  }
+  return blocks.join('\n');
+}
+
+function buildFullPrompt(s) {
+  const lines = [];
+  lines.push('请作为我的 PCB 设计工程师，使用嘉立创EDA 专业版（EasyEDA Pro）配合当前可用的 API/CLI 工具链，按下面这份工程规范完成电路设计。全程基于实际 API 返回值与回读数据汇报，不要编造结果。');
+  lines.push('');
+  lines.push('## 0. 连接通道与工程安全边界');
+  lines.push('');
+  lines.push(buildConnectionBlock(s));
+  lines.push('');
+  lines.push(buildProjectBoundaryBlock(s));
+  lines.push('');
+  lines.push('## 1. 工程设计规范与约束');
+  lines.push('');
+  lines.push(buildDesignSpecBlock(s));
+  lines.push('');
+  lines.push('## 2. 制造文件与交付要求（S7 执行细节）');
+  lines.push('');
+  lines.push(buildDeliverablesBlock(s));
+  lines.push('');
+  lines.push('## 3. 工作流执行顺序与验收门禁（严格执行，不得跳步）');
+  lines.push('');
+  const stText = buildWorkflowStagesText(s, false);
+  lines.push(stText || '按最小可用流程完成只读连接确认后，与我确认具体设计步骤。');
+  lines.push('');
+  lines.push('## 4. 最终汇报与沟通要求');
+  lines.push('');
+  lines.push(safe(s.workflow.finalReportNote) || BASE_REPORT);
+
+  // Start instruction: if s0 disabled, tell it what to do first
+  const firstEnabled = activeStages(s)[0];
+  lines.push('');
+  if (firstEnabled && firstEnabled.key === 's0') {
+    lines.push('**现在请从 S0（环境连接与只读验证）开始执行，只做只读查询并把结果汇报给我。**');
+  } else if (firstEnabled) {
+    lines.push('**现在请从「' + firstEnabled.no + ' ' + firstEnabled.name + '」开始执行（已按规则跳过前置阶段），遇到门禁要求暂停时停下等我确认。**');
+  }
+  return lines.join('\n');
+}
+
+function buildStepPrompt(s, stageKey) {
+  const st = STAGE_META.find(x => x.key === stageKey);
+  if (!st) return '';
+  const header = [];
+  header.push('【工作流阶段 ' + st.no + ' · ' + st.name + '】（工程：' + (safe(s.meta.projectName) || '未命名') + '）');
+  header.push('本步目标与验收门禁：' + st.gate);
+  header.push('');
+  header.push('【连接与目标定位】');
+  header.push(buildConnectionBlock(s));
+  header.push('');
+  header.push('【工程安全边界】');
+  header.push(buildProjectBoundaryBlock(s));
+  header.push('');
+  header.push('【完整设计规范参考（本步只执行与当前阶段相关的部分，约束必须遵守）】');
+  header.push(buildDesignSpecBlock(s));
+  if (stageKey === 's7') {
+    header.push('');
+    header.push('【交付文件与核对细则】');
+    header.push(buildDeliverablesBlock(s));
+  }
+
+  const enabled = activeStages(s);
+  const idx = enabled.findIndex(x => x.key === stageKey);
+  const nextSt = idx >= 0 ? enabled[idx + 1] : null;
+  const tailNote = nextSt
+    ? '\n后续阶段为「' + nextSt.no + ' ' + nextSt.name + '」，但**必须等我看回本步汇报并明确回复继续后**才能开始。'
+    : '\n这是最后一个已启用的阶段，完成后请给出完整交付总结。';
+
+  const bodyMap = {};
+  // Reuse the exact action lists from full-mode generator by calling single-stage temp state
+  const tmp = deepClone(s);
+  for (const k of Object.keys(tmp.workflow.stages)) tmp.workflow.stages[k] = (k === stageKey);
+  const singleRaw = buildWorkflowStagesText(tmp, true);
+  const bodyText = singleRaw.replace(/\n\n【暂停门禁】[\s\S]*$/,'').replace(/\n\n【本步边界】[\s\S]*$/,'');
+
+  const pauseHere =
+    (stageKey === 's1' && s.workflow.pauseAfterS1) ||
+    (stageKey === 's3' && s.workflow.pauseAfterS3) ||
+    (stageKey === 's6' && s.workflow.pauseAfterS6) ||
+    true; // In step-by-step mode, every stage stops by default so the user can inspect
+
+  let ending;
+  if (pauseHere) {
+    ending = '\n\n【步进门禁（重要）】完成本阶段并通过上述验收门禁后，**立即停下**并向我汇报：执行结果、关键数据/核对表、保存状态、遇到的问题或风险。' + (nextSt ? tailNote : '\n这是最后一个已启用的阶段，请同时列出全部交付文件绝对路径与仍需人工复核的事项。');
+  } else {
+    ending = tailNote;
+  }
+
+  return header.join('\n') + '\n\n【本阶段具体操作指令】\n' + bodyText + '\n' + ending + '\n';
+}
+
+/* =========================================================================
+ * UI Logic
+ * ========================================================================= */
+let state = makeBaseState();
+let viewMode = 'full'; // 'full' | 'steps'
+
+function getByPath(obj, path) {
+  return path.split('.').reduce((acc, k) => (acc == null ? undefined : acc[k]), obj);
+}
+function setByPath(obj, path, value) {
+  const keys = path.split('.');
+  const last = keys.pop();
+  const target = keys.reduce((acc, k) => {
+    if (acc[k] == null || typeof acc[k] !== 'object') acc[k] = {};
+    return acc[k];
+  }, obj);
+  target[last] = value;
+}
+
+function syncInputsFromState() {
+  document.querySelectorAll('[data-bind]').forEach(el => {
+    const path = el.getAttribute('data-bind');
+    const val = getByPath(state, path);
+    if (el.type === 'checkbox') el.checked = Boolean(val);
+    else el.value = val == null ? '' : String(val);
+  });
+  renderPartsTable();
+  renderNetsTable();
+}
+
+function renderPartsTable() {
+  const tbody = document.querySelector('#partsTable tbody');
+  tbody.innerHTML = '';
+  state.parts.forEach((p, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input class="ref-input" data-arr="parts" data-idx="' + idx + '" data-key="ref" value="' + escapeAttr(p.ref) + '" placeholder="R1"></td>' +
+      '<td><input data-arr="parts" data-idx="' + idx + '" data-key="value" value="' + escapeAttr(p.value) + '" placeholder="330Ω 电阻"></td>' +
+      '<td><input data-arr="parts" data-idx="' + idx + '" data-key="footprint" value="' + escapeAttr(p.footprint) + '" placeholder="0603"></td>' +
+      '<td><input data-arr="parts" data-idx="' + idx + '" data-key="lcsc" value="' + escapeAttr(p.lcsc) + '" placeholder="C23138 或 待选型"></td>' +
+      '<td><input data-arr="parts" data-idx="' + idx + '" data-key="note" value="' + escapeAttr(p.note) + '" placeholder="极性/精度等"></td>' +
+      '<td><button class="row-del" title="删除此行" data-del-part="' + idx + '">×</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function renderNetsTable() {
+  const tbody = document.querySelector('#netsTable tbody');
+  tbody.innerHTML = '';
+  state.nets.forEach((n, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input class="mono-input" data-arr="nets" data-idx="' + idx + '" data-key="name" value="' + escapeAttr(n.name) + '" placeholder="VCC_3V3"></td>' +
+      '<td><input data-arr="nets" data-idx="' + idx + '" data-key="pins" value="' + escapeAttr(n.pins) + '" placeholder="J1.1, R1.1"></td>' +
+      '<td><input data-arr="nets" data-idx="' + idx + '" data-key="note" value="' + escapeAttr(n.note) + '" placeholder="说明"></td>' +
+      '<td><button class="row-del" title="删除此行" data-del-net="' + idx + '">×</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function escapeAttr(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function getAllEnabledStepPrompts() {
+  return activeStages(state).map(st => buildStepPrompt(state, st.key));
+}
+
+function getCurrentExportText() {
+  if (viewMode === 'full') return buildFullPrompt(state);
+  const prompts = getAllEnabledStepPrompts();
+  if (!prompts.length) return '';
+  return prompts.map((p, i) => {
+    const st = activeStages(state)[i];
+    return '# ' + st.no + ' ' + st.name + '\n\n```text\n' + p + '\n```';
+  }).join('\n\n---\n\n');
+}
+
+function renderPreview() {
+  const body = document.getElementById('previewBody');
+  document.getElementById('tabFull').classList.toggle('active', viewMode === 'full');
+  document.getElementById('tabSteps').classList.toggle('active', viewMode === 'steps');
+
+  if (viewMode === 'full') {
+    const text = buildFullPrompt(state);
+    body.innerHTML = '';
+    const pre = document.createElement('pre');
+    pre.className = 'prompt-text';
+    pre.textContent = text;
+    body.appendChild(pre);
+    updateStats(text);
+  } else {
+    body.innerHTML = '';
+    const enabled = activeStages(state);
+    if (!enabled.length) {
+      const div = document.createElement('div');
+      div.className = 'callout warn';
+      div.textContent = '当前没有启用任何工作流阶段。请在左侧第 09 节勾选至少一个阶段（例如 S0 连接验证）。';
+      body.appendChild(div);
+      updateStats('');
+      return;
+    }
+    enabled.forEach(st => {
+      const prompt = buildStepPrompt(state, st.key);
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      const head = document.createElement('div');
+      head.className = 'step-head';
+      head.innerHTML =
+        '<div class="step-title-wrap">' +
+          '<span class="step-no">' + st.no + '</span><span class="step-title">' + st.name + '</span>' +
+          '<div class="step-gate">Gate：' + st.gate + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm btn-primary">复制本步</button>';
+      head.querySelector('button').addEventListener('click', () => copyText(prompt, '已复制 ' + st.no + ' 阶段指令'));
+      const stepBody = document.createElement('div');
+      stepBody.className = 'step-body';
+      const pre = document.createElement('pre');
+      pre.className = 'prompt-text';
+      pre.textContent = prompt;
+      stepBody.appendChild(pre);
+      card.appendChild(head);
+      card.appendChild(stepBody);
+      body.appendChild(card);
+    });
+    updateStats(enabled.map(st => buildStepPrompt(state, st.key)).join('\n\n'));
+  }
+}
+
+function updateStats(text) {
+  const chars = text.length;
+  const lines = text ? text.split('\n').length : 0;
+  document.getElementById('previewStats').textContent = chars.toLocaleString() + ' 字符 · ' + lines + ' 行';
+}
+
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.meta && parsed.goal && parsed.workflow) {
+      const base = makeBaseState();
+      state = deepMerge(base, parsed);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function deepMerge(base, extra) {
+  if (Array.isArray(base)) return Array.isArray(extra) ? deepClone(extra) : base;
+  if (base && typeof base === 'object') {
+    const out = Object.assign({}, base);
+    if (extra && typeof extra === 'object') {
+      Object.keys(extra).forEach(k => {
+        if (k in out) out[k] = deepMerge(out[k], extra[k]);
+        else out[k] = extra[k];
+      });
+    }
+    return out;
+  }
+  return extra === undefined ? base : extra;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyText(text, successMsg) {
+  if (!text) { showToast('暂无可复制的提示词'); return; }
+  const done = () => showToast(successMsg || '已复制到剪贴板');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    const ok = document.execCommand('copy');
+    if (ok) done();
+    else showToast('自动复制失败，请在预览区手动全选复制');
+  } catch (e) {
+    showToast('自动复制失败，请手动复制');
+  } finally {
+    document.body.removeChild(ta);
+  }
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+}
+
+function safeFileStem() {
+  return (safe(state.meta.projectName) || 'PCB_Design').replace(/[\\/:*?"<>|]/g, '_');
+}
+
+/* Event bindings */
+document.addEventListener('input', handleFieldEvent);
+document.addEventListener('change', handleFieldEvent);
+
+function handleFieldEvent(e) {
+  const el = e.target;
+  if (el.hasAttribute('data-bind')) {
+    const path = el.getAttribute('data-bind');
+    const val = el.type === 'checkbox' ? el.checked : el.value;
+    setByPath(state, path, val);
+    saveLocal();
+    renderPreview();
+    return;
+  }
+  if (el.hasAttribute('data-arr')) {
+    const arrName = el.getAttribute('data-arr');
+    const idx = parseInt(el.getAttribute('data-idx'), 10);
+    const key = el.getAttribute('data-key');
+    if (state[arrName] && state[arrName][idx]) {
+      state[arrName][idx][key] = el.value;
+      saveLocal();
+      renderPreview();
+    }
+  }
+}
+
+document.getElementById('partsTable').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del-part]');
+  if (!btn) return;
+  const idx = parseInt(btn.getAttribute('data-del-part'), 10);
+  state.parts.splice(idx, 1);
+  renderPartsTable();
+  saveLocal();
+  renderPreview();
+});
+
+document.getElementById('netsTable').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del-net]');
+  if (!btn) return;
+  const idx = parseInt(btn.getAttribute('data-del-net'), 10);
+  state.nets.splice(idx, 1);
+  renderNetsTable();
+  saveLocal();
+  renderPreview();
+});
+
+document.getElementById('btnAddPart').addEventListener('click', () => {
+  const last = state.parts[state.parts.length - 1];
+  const nextRef = last && last.ref ? (last.ref.replace(/\d+$/, '') || 'R') + (state.parts.length + 1) : '';
+  state.parts.push({ ref: nextRef, value: '', footprint: '0603', lcsc: '', note: '' });
+  renderPartsTable();
+  const rows = document.querySelectorAll('#partsTable tbody tr');
+  const lastRow = rows[rows.length - 1];
+  if (lastRow) lastRow.querySelector('input[data-key="value"]').focus();
+  saveLocal();
+  renderPreview();
+});
+
+document.getElementById('btnAddNet').addEventListener('click', () => {
+  state.nets.push({ name: '', pins: '', note: '' });
+  renderNetsTable();
+  const rows = document.querySelectorAll('#netsTable tbody tr');
+  const lastRow = rows[rows.length - 1];
+  if (lastRow) lastRow.querySelector('input').focus();
+  saveLocal();
+  renderPreview();
+});
+
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.getAttribute('data-preset');
+    if (!PRESETS[key]) return;
+    state = PRESETS[key]();
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    syncInputsFromState();
+    saveLocal();
+    renderPreview();
+    showToast('已载入预设：' + btn.textContent);
+  });
+});
+
+const RULE_PRESETS = {
+  case: { traceTarget: '0.30', traceMin: '0.25', clearance: '0.20', powerTrace: '0.40', viaOuter: '0.8', viaDrill: '0.4' },
+  safe: { traceTarget: '0.40', traceMin: '0.25', clearance: '0.25', powerTrace: '0.60', viaOuter: '0.8', viaDrill: '0.4' },
+  compact: { traceTarget: '0.25', traceMin: '0.15', clearance: '0.15', powerTrace: '0.40', viaOuter: '0.6', viaDrill: '0.3' }
+};
+document.querySelectorAll('[data-rule-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const rp = RULE_PRESETS[btn.getAttribute('data-rule-preset')];
+    if (!rp) return;
+    Object.assign(state.rules, rp);
+    ['traceTarget', 'traceMin', 'clearance', 'powerTrace', 'viaOuter', 'viaDrill'].forEach(k => {
+      const input = document.querySelector('[data-bind="rules.' + k + '"]');
+      if (input) input.value = state.rules[k];
+    });
+    saveLocal();
+    renderPreview();
+    showToast('已填入布线参数档位');
+  });
+});
+
+document.getElementById('tabFull').addEventListener('click', () => { viewMode = 'full'; renderPreview(); });
+document.getElementById('tabSteps').addEventListener('click', () => { viewMode = 'steps'; renderPreview(); });
+
+function doCopyMain() {
+  if (viewMode === 'full') {
+    copyText(buildFullPrompt(state), '已复制全流程提示词');
+  } else {
+    const list = getAllEnabledStepPrompts();
+    copyText(list.join('\n\n========================================\n\n'), '已复制全部 ' + list.length + ' 个已启用阶段');
+  }
+}
+document.getElementById('btnCopyTop').addEventListener('click', doCopyMain);
+document.getElementById('btnCopyInner').addEventListener('click', doCopyMain);
+
+function doDownloadMd() {
+  const content = viewMode === 'full'
+    ? '# PCB 设计指令（全流程合并版 · ' + (safe(state.meta.projectName) || '未命名') + '）\n\n```text\n' + buildFullPrompt(state) + '\n```\n'
+    : '# PCB 设计指令（分阶段步进版 · ' + (safe(state.meta.projectName) || '未命名') + '）\n\n按顺序将下面各阶段代码块内容依次发给 WorkBuddy，上一步确认通过后再发下一步。\n\n' + getCurrentExportText() + '\n';
+  downloadFile(content, safeFileStem() + '_AI画图指令_' + (viewMode === 'full' ? '全流程' : '分阶段') + '.md', 'text/markdown;charset=utf-8');
+  showToast('已下载 Markdown 文件');
+}
+document.getElementById('btnDownloadMd').addEventListener('click', doDownloadMd);
+document.getElementById('btnDownloadInner').addEventListener('click', doDownloadMd);
+
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  downloadFile(JSON.stringify(state, null, 2), safeFileStem() + '_配置.json', 'application/json;charset=utf-8');
+  showToast('已导出配置 JSON');
+});
+
+document.getElementById('btnImport').addEventListener('click', () => {
+  document.getElementById('fileImport').click();
+});
+document.getElementById('fileImport').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed || typeof parsed !== 'object' || !parsed.workflow || !parsed.meta) {
+        throw new Error('不是有效的模板配置文件');
+      }
+      state = deepMerge(makeBaseState(), parsed);
+      if (!Array.isArray(state.parts)) state.parts = [];
+      if (!Array.isArray(state.nets)) state.nets = [];
+      syncInputsFromState();
+      saveLocal();
+      renderPreview();
+      showToast('配置导入成功');
+    } catch (err) {
+      showToast('导入失败：' + (err && err.message ? err.message : 'JSON 格式错误'));
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  state = makeBaseState();
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+  syncInputsFromState();
+  renderPreview();
+  showToast('已恢复默认 Jack_LED 示例模板');
+});
+
+/* Expose pure builders for debugging/testing */
+window.PcbPromptStudio = {
+  getState: () => deepClone(state),
+  buildFullPrompt,
+  buildStepPrompt,
+  PRESETS,
+  makeBaseState
+};
+
+/* Init */
+loadLocal();
+syncInputsFromState();
+renderPreview();
+</script>
+
+<section class="field-notes" id="field-notes">
+  <div class="field-notes-inner">
+    <div class="field-notes-head">
+      <h2 class="field-notes-title">实战避坑笔记 · 51 单片机核心板 V1.0 实测</h2>
+      <span class="field-notes-meta">40 器件 / 50 网络 / 0 飞线 / Gerber · BOM · CPL 已导出</span>
+    </div>
+    <div class="field-grid">
+      <div class="field-item">
+        <h3>01 · 只操作用户眼前正开着的 GUI 会话</h3>
+        <p>先跑 <code>lceda-pro session list</code> 找 <code>origin:"user"</code> 且 <code>status:"alive"</code> 的会话再 invoke，让改动实时可见。禁止开 <code>--headless</code> 无头会话或另开窗口：半离线工程有 <code>web.db</code> 与分支快照，多会话各自为政、保存会互相覆盖。连接通道：教程的 WebSocket Bridge（49620–49629）须配 Run API Gateway <code>v1.0.9</code> 扩展；商店现售 v2.x 改走 MCP（49800–49809），两者不兼容不可混用；本机 EDA 内置 CLI 桥 <code>lceda-pro</code> 免扩展直连，优先使用。</p>
+      </div>
+      <div class="field-item">
+        <h3>02 · 阻塞式自动布线，别用作业模型</h3>
+        <p><code>await eda.pcb_Document.autoRouting(props)</code> 不挪器件、能 100% 布通；<code>startAutoRouting</code> 会触发 <code>importChanges</code> 把器件拉回默认阵列，或空跑提交 0 根线。传 <code>RoutingNets</code> 指定网络、<code>existingPrimitiveMode:'keep'</code> 保留已有走线，可安全补连 GND。</p>
+      </div>
+      <div class="field-item">
+        <h3>03 · 后台 DRC 坐标会错位，用飞线 + 几何校验收口</h3>
+        <p>后台 invoke 调 <code>pcb_Drc.check</code> / <code>checkDetailed</code> 存在坐标错位假报错（把相距 6mm 的焊盘报成间距 0）。以 <code>startCalculatingRatline()</code> + <code>getRatlines()</code> 飞线归零和自建 Python 精确几何校验为准，最后提醒在 GUI 手动点一次 DRC 复核。</p>
+      </div>
+      <div class="field-item">
+        <h3>04 · 板框用折线模式，别用矩形模式</h3>
+        <p><code>pcb_PrimitivePolyline.create</code> 必须传 <code>'L'</code> 折线路径模式；传 <code>'R'</code> 会生成底层 <code>type='Region'</code> 的实心块，DRC 会把整块当成覆盖全板的禁布/铜皮重叠。板框、安装孔、禁铜区都放在摆件同一阶段完成。</p>
+      </div>
+      <div class="field-item">
+        <h3>05 · 晶振禁铜与铺铜重建</h3>
+        <p>顶/底双面 GND 铺铜后必须 <code>rebuildAllCopperRegions()</code>。晶振回路周围用 Region <code>ruleType:[6,7]</code>（只禁填充和铺铜，不要加 5 禁线，否则晶振信号走不了）；四角 M2 非金属化安装孔（孔径 2.2mm，<code>metallization=false</code>）配孔周禁线禁铜区。</p>
+      </div>
+      <div class="field-item">
+        <h3>06 · 重导入清理法与制造文件一致性</h3>
+        <p>旧板手动加的禁布区/旧泪滴甩不掉时，在原 Board 下的 PCB 里清空旧器件实例再 <code>importChanges(undefined, true)</code> 拉全新实例 → 精确摆坐标 → 布线 → 导出。Gerber（PTH/NPTH 独立钻孔）、BOM、CPL 必须来自同一已保存版本，导出后逐文件回读核对坐标单位（mm）与数量。</p>
+      </div>
+    </div>
+    <p class="field-foot">来源：《WorkBuddy+嘉立创EDA_AI自动画PCB_多页版》教程确立 S0–S7 阶段门禁与桥接方案，本页上半部分的万能指令生成器即其可执行模板；下半部分则来自 2026-12-24 在嘉立创EDA 专业版 V4.1.140 半离线工程（51 单片机核心板 V1.0）上的完整实战。门禁负责约束流程，这一节负责记住具体实现里的坑；正式打样前仍需人工复核 Gerber 预览、器件极性与实物尺寸。</p>
+  </div>
+</section>
+</body>
+</html>

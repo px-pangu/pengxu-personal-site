@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obsidian AI 记忆库配置方案 · 四类记忆 / 命名标签 / 读写纪律 / 初始化清单</title>
+<meta name="description" content="把散在几十场对话里的结论、规则与项目进度收进一个本地 Obsidian 文件夹：四类记忆怎么分、文件怎么命名、AI 什么时候读与写、正文骨架怎么写，附可直接复制的初始化清单。2026-12-24 定稿。">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="../favicon.ico">
+<style>
+:root{
+  --paper:#F4F1EA;
+  --sheet:#FBF9F5;
+  --sheet-2:#EFEBE1;
+  --ink:#1D1B18;
+  --ink-2:#4B463F;
+  --muted:#7B7365;
+  --line:#DCD5C7;
+  --line-2:#C6BDAA;
+  --accent:#4E3A7A;
+  --accent-2:#38285C;
+  --accent-bg:#EEE9F5;
+  --accent-line:#D3C8E5;
+  --ok:#2F5B4B;
+  --ok-bg:#F3F8F5;
+  --warn:#8A5A16;
+  --warn-bg:#FAF5E9;
+  --code-bg:#221F1B;
+  --code-bar:#1A1714;
+  --code-ink:#EDE6D6;
+  --code-mut:#A19883;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.88;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+strong{font-weight:700;color:var(--ink)}
+::selection{background:var(--accent);color:#fff}
+
+/* 阅读进度 */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:99}
+
+/* 顶栏 */
+.topbar{background:var(--sheet);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px}
+.back{color:var(--accent);font-weight:600;white-space:nowrap}
+.back:hover{text-decoration:underline;text-underline-offset:3px}
+.tb-title{color:var(--ink-2);font-weight:600}
+.tb-meta{margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.08em;white-space:nowrap}
+
+/* 封面 */
+.shell{max-width:1120px;margin:0 auto;padding:0 28px}
+.hero{padding:58px 0 0}
+.kicker{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--accent);font-weight:600}
+.kicker::before{content:"";width:30px;height:1px;background:var(--accent)}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,6vw,62px);line-height:1.14;letter-spacing:1px;margin:22px 0 0}
+.hero h1 .en{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(12px,1.3vw,14px);letter-spacing:.22em;color:var(--muted);margin-bottom:16px}
+.hero-lead{margin:24px 0 0;max-width:660px;font-size:17.5px;line-height:1.9;color:var(--ink-2)}
+.hero-lead b{color:var(--ink);font-weight:700}
+.meta-strip{display:flex;flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.meta-strip>div{flex:1 1 170px;padding:14px 20px 14px 0;min-width:0}
+.meta-strip>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.meta-strip .k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.meta-strip .v{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--ink);word-break:break-all}
+.meta-strip .v.mono{font-family:var(--mono);font-size:12.5px;font-weight:500}
+
+/* 两栏布局 */
+.layout{max-width:1120px;margin:0 auto;padding:0 28px}
+.toc-m{margin:28px 0 0;border:1px solid var(--line);background:var(--sheet)}
+.toc-m summary{padding:12px 16px;font-size:13.5px;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.toc-m summary::-webkit-details-marker{display:none}
+.toc-m summary::after{content:"＋";font-family:var(--mono);color:var(--muted);font-weight:400}
+.toc-m[open] summary::after{content:"－"}
+.toc-m nav{padding:2px 16px 12px;border-top:1px solid var(--line)}
+.toc-m nav a{display:flex;gap:10px;padding:7px 0;font-size:13.5px;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+.toc-m nav a:last-child{border-bottom:0}
+.toc-m nav a .n{font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:2px}
+.toc{display:none}
+@media (min-width:1040px){
+  .layout{display:grid;grid-template-columns:190px minmax(0,790px);gap:70px;justify-content:center}
+  .toc-m{display:none}
+  .toc{display:block;position:sticky;top:34px;align-self:start;padding-top:46px}
+  .toc .toc-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted);margin-bottom:12px}
+  .toc a{display:flex;gap:10px;padding:7px 0 7px 13px;border-left:2px solid transparent;color:var(--ink-2);font-size:13px;line-height:1.5;transition:color .15s,border-color .15s}
+  .toc a .n{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:2px}
+  .toc a:hover{color:var(--ink)}
+  .toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc a.on .n{color:var(--accent)}
+}
+
+/* 正文 */
+.doc{min-width:0}
+.sec{padding:46px 0 14px;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.06em}
+.sec-head h2{font-family:var(--serif);font-size:clamp(24px,3.2vw,31px);line-height:1.32;letter-spacing:.5px;margin:0;font-weight:700}
+.sec-tag{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+h3{font-family:var(--serif);font-size:20px;line-height:1.5;margin:36px 0 12px;font-weight:700;letter-spacing:.3px}
+h4{font-size:15px;margin:22px 0 8px;font-weight:700}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:1.45em}
+li{margin:6px 0}
+li::marker{color:var(--accent)}
+.lead{font-size:16px;color:var(--ink-2)}
+.small{font-size:13px;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sheet-2);border:1px solid var(--line);padding:1px 5px;border-radius:2px;color:var(--ink);word-break:break-word}
+
+/* 提示框 */
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--sheet);padding:16px 20px;margin:18px 0;font-size:15px}
+.callout .ct{display:flex;align-items:baseline;gap:10px;font-weight:700;margin-bottom:4px}
+.callout .ct .n{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent);font-weight:600}
+.callout p{margin:4px 0}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+.callout.ok .ct .n{color:var(--ok)}
+
+/* 唤醒口令 / 引用 */
+.phrase{background:var(--accent-bg);border:1px solid var(--accent-line);padding:13px 18px;margin:10px 0 12px;font-size:14.5px;line-height:1.8}
+.phrase .lab{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:4px}
+
+/* 表格 */
+.tw{overflow-x:auto;border:1px solid var(--line);margin:16px 0;background:var(--sheet);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.72;min-width:600px}
+th{background:var(--sheet-2);text-align:left;font-size:12px;letter-spacing:.04em;font-weight:700;padding:10px 14px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#F8F5EE}
+td.num{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;width:1%}
+td.nw{white-space:nowrap}
+
+/* 决策三问 */
+.steps{list-style:none;padding:0;margin:14px 0;counter-reset:st}
+.steps>li{counter-increment:st;position:relative;padding:13px 0 13px 48px;border-top:1px solid var(--line)}
+.steps>li:last-child{border-bottom:1px solid var(--line)}
+.steps>li::before{content:counter(st,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--accent)}
+
+/* 边界示例 / 嵌套列表 */
+.bounds{margin:12px 0;padding:0;list-style:none}
+.bounds>li{position:relative;padding:11px 0 11px 22px;border-top:1px dashed var(--line)}
+.bounds>li:last-child{border-bottom:1px dashed var(--line)}
+.bounds>li::before{content:"";position:absolute;left:2px;top:20px;width:7px;height:7px;background:var(--accent)}
+.bounds>li>b{display:block;margin-bottom:2px}
+.bounds ul{margin:6px 0 2px;padding-left:1.3em}
+.bounds ul li{margin:4px 0}
+
+/* 四类骨架卡 */
+.fmt{border:1px solid var(--line);background:var(--sheet);border-radius:2px;margin:12px 0}
+.fmt-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--line)}
+.fmt-head b{font-family:var(--serif);font-size:17px;letter-spacing:.3px}
+.fmt-head .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-line);padding:1px 7px;border-radius:2px}
+.fmt-head .note{font-size:12.5px;color:var(--muted);margin-left:auto}
+.fmt ul{list-style:none;margin:0;padding:6px 18px 10px}
+.fmt li{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px dashed var(--line);font-size:14px;margin:0}
+.fmt li:first-child{border-top:0}
+.fmt li code{white-space:nowrap;background:transparent;border:0;padding:0;color:var(--accent);font-weight:600;font-size:13px;flex:0 0 auto}
+
+/* 代码块 */
+.code{margin:16px 0;background:var(--code-bg);color:var(--code-ink);border:1px solid #2E2A24;border-radius:3px;overflow:hidden}
+.code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 16px;background:var(--code-bar);border-bottom:1px solid #342F28;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--code-mut)}
+.code-bar .t{display:flex;align-items:center;gap:10px;min-width:0}
+.code-bar .t i{display:inline-block;width:8px;height:8px;background:var(--accent);opacity:.9;font-style:normal;flex:0 0 auto}
+.copy{font:600 11.5px/1 var(--sans);letter-spacing:.02em;color:var(--code-ink);background:transparent;border:1px solid #4B443A;border-radius:2px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.copy:hover{background:#332E27;border-color:#6B6255}
+.copy.done{color:#A5D9BE;border-color:#3F6E5A}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--code-ink);tab-size:2;-webkit-overflow-scrolling:touch}
+.code pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit;word-break:normal}
+.code.tree pre{line-height:1.68;font-size:12px}
+.code.wrap pre{white-space:pre-wrap;word-break:break-word;line-height:1.85;font-size:12.5px}
+.code.wrap pre .h{color:#C9B8F0;font-weight:600}
+
+/* 初始化清单 */
+.checks{list-style:none;padding:0;margin:14px 0}
+.checks li{position:relative;padding:10px 0 10px 34px;border-bottom:1px dashed var(--line);font-size:15px}
+.checks li:first-child{border-top:1px dashed var(--line)}
+.checks li::before{content:"";position:absolute;left:2px;top:15px;width:13px;height:13px;border:1.5px solid var(--ink-2);background:var(--sheet)}
+.checks li b{font-weight:700}
+
+/* 页脚 */
+.foot{max-width:1120px;margin:0 auto;padding:26px 28px 70px;display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:flex-start;color:var(--muted);font-size:12.5px;line-height:1.85}
+.foot p{margin:0;max-width:640px}
+.foot a{color:var(--accent);font-weight:600;white-space:nowrap}
+.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* 小屏 */
+@media (max-width:640px){
+  body{font-size:15px;line-height:1.82}
+  .shell,.layout,.foot{padding-left:18px;padding-right:18px}
+  .topbar-in{padding:10px 18px;gap:8px}
+  .tb-title{display:none}
+  .tb-meta{margin-left:0}
+  .hero{padding-top:38px}
+  .hero-lead{font-size:16px}
+  .meta-strip>div{flex:1 1 100%;padding:11px 0}
+  .meta-strip>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .sec{padding-top:36px}
+  .sec-tag{display:none}
+  h3{font-size:18.5px;margin-top:30px}
+  .fmt li{flex-direction:column;gap:2px}
+  .callout{padding:14px 16px}
+  .code pre{font-size:11.5px;padding:14px}
+  .code.tree pre{font-size:11px}
+}
+
+@media print{
+  .topbar,.toc,.toc-m,.copy,.progress{display:none !important}
+  body{background:#fff;font-size:11.5pt}
+  .layout{display:block;padding:0;max-width:none}
+  .shell{padding:0}
+  .sec{break-inside:auto}
+  .callout,.fmt,.tw,.steps>li{break-inside:avoid}
+  .code{background:#fff;color:#111;border:1px solid #999}
+  .code-bar{background:#fff;color:#555;border-color:#ccc}
+  .code pre{white-space:pre-wrap;word-break:break-word}
+  .foot{padding:18px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="../index.html#research">← 返回个人站 · 研究与演示</a>
+    <span class="tb-title">Obsidian AI 记忆库配置方案</span>
+    <span class="tb-meta">知识管理 · 方案定稿 · 2026-12-24</span>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="hero">
+    <p class="kicker">知识管理 / AI 协作 · 方案定稿</p>
+    <h1><span class="en">OBSIDIAN AS AI MEMORY</span>Obsidian AI 记忆库配置方案</h1>
+    <p class="hero-lead">让 AI 记住的，从来不是聊天记录。把散在几十场对话里的<b>结论、规则与项目进度</b>，收进一个本地文件夹——下次开工，它先读这里。四类记忆怎么分、文件怎么命名、什么时候读与写、正文骨架怎么写，最后附一份可以直接复制的初始化清单。</p>
+    <div class="meta-strip">
+      <div><span class="k">定稿</span><span class="v">2026-12-24</span></div>
+      <div><span class="k">库根目录</span><span class="v mono">D:\Notes\AI-Memory</span></div>
+      <div><span class="k">结构</span><span class="v">四类常青笔记 + 日志</span></div>
+      <div><span class="k">种子样本</span><span class="v">9 个置顶对话</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="layout">
+  <details class="toc-m">
+    <summary>目录 · 5 节</summary>
+    <nav aria-label="目录（移动端）">
+      <a href="#intro"><span class="n">00</span>起点：9 个置顶对话</a>
+      <a href="#sec-1"><span class="n">01</span>目录结构建议</a>
+      <a href="#sec-2"><span class="n">02</span>命名和标签规范</a>
+      <a href="#sec-3"><span class="n">03</span>读写触发规则</a>
+      <a href="#sec-4"><span class="n">04</span>初始化步骤清单</a>
+    </nav>
+  </details>
+  <aside class="toc" aria-label="目录">
+    <div class="toc-t">CONTENTS</div>
+    <nav>
+      <a href="#intro"><span class="n">00</span>起点：9 个置顶对话</a>
+      <a href="#sec-1"><span class="n">01</span>目录结构建议</a>
+      <a href="#sec-2"><span class="n">02</span>命名和标签规范</a>
+      <a href="#sec-3"><span class="n">03</span>读写触发规则</a>
+      <a href="#sec-4"><span class="n">04</span>初始化步骤清单</a>
+    </nav>
+  </aside>
+
+  <main class="doc">
+
+    <!-- ================= 00 起点 ================= -->
+    <section class="sec" id="intro">
+      <div class="sec-head">
+        <span class="sec-num">00</span>
+        <h2>起点：把 9 个置顶对话摆上桌</h2>
+        <span class="sec-tag">WHY</span>
+      </div>
+      <p>方案不是从空模板开始的。第一步是从 WorkBuddy 的本地侧边栏快照里，把当前实际置顶的 9 个对话（含当时刚置顶的这一场）连标题、日期、工作目录一起列出来——后面的每一条规则，都拿它们当例子贯穿进去。</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>置顶对话标题</th><th>创建日期</th><th>最近活跃</th><th>关联目录 / 空间</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Obsidian AI 记忆库配置方案（本场）</td><td class="num">2026-12-24</td><td class="num">2026-12-24</td><td><code>WorkBuddy/2026-12-24-13-13-33</code></td></tr>
+            <tr><td class="num">2</td><td>安装EDA Skills 并配置PCB绘制流程</td><td class="num">2026-12-23</td><td class="num">2026-12-24</td><td><code>WorkBuddy/2026-12-23-22-07-48</code></td></tr>
+            <tr><td class="num">3</td><td>复刻github开源项目硬件方向</td><td class="num">2026-12-09</td><td class="num">2026-12-20</td><td><code>WorkBuddy/2026-12-09-18-46-54</code></td></tr>
+            <tr><td class="num">4</td><td>更新网站项目成果描述</td><td class="num">2026-11-26</td><td class="num">2026-12-16</td><td>空间「改进网站」</td></tr>
+            <tr><td class="num">5</td><td>先画概念图再用AI仿做</td><td class="num">2026-12-09</td><td class="num">2026-12-09</td><td><code>WorkBuddy/2026-12-09-18-45-43</code></td></tr>
+            <tr><td class="num">6</td><td>分析学生简历并改进个人简历版本</td><td class="num">2026-12-08</td><td class="num">2026-12-09</td><td><code>WorkBuddy/2026-12-08-18-47-24</code></td></tr>
+            <tr><td class="num">7</td><td>新生杯代码调试</td><td class="num">2026-10-29</td><td class="num">2026-12-03</td><td><code>WorkBuddy/2026-10-29-12-36-14</code></td></tr>
+            <tr><td class="num">8</td><td>蓝桥杯实操指南</td><td class="num">2026-10-26</td><td class="num">2026-11-22</td><td><code>WorkBuddy/2026-10-26-23-37-12</code></td></tr>
+            <tr><td class="num">9</td><td>抖音视频沉淀</td><td class="num">2026-11-02</td><td class="num">2026-11-09</td><td><code>WorkBuddy/2026-11-02-18-41-37</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>先说明两点原则，也是大多数人把 Obsidian 记忆库搭废的原因：</p>
+      <div class="callout">
+        <div class="ct"><span class="n">原则 01</span>别把对话原文整段往里塞</div>
+        <p>AI 不需要客套和试错流水账，它需要的是「结论、规则、当前状态、去哪找文件」。原文留在 WorkBuddy，Obsidian 只存提炼后的结论 + 来源对话名。</p>
+      </div>
+      <div class="callout warn">
+        <div class="ct"><span class="n">原则 02</span>拿不准的地方不瞎编</div>
+        <p>部分对话（如开源硬件复刻的具体仓库、新生杯与蓝桥杯的赛道语言细节）只能确认标题、日期和目录。<code>&lt;待回填&gt;</code> 标出的地方不替库主补数字，初始化步骤里让 AI 把缺的信息列出来找库主确认。</p>
+      </div>
+    </section>
+
+    <!-- ================= 01 目录结构 ================= -->
+    <section class="sec" id="sec-1">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h2>目录结构建议</h2>
+        <span class="sec-tag">FOUR KINDS OF MEMORY</span>
+      </div>
+
+      <h3>推荐结构：扁平、最多两层，带数字前缀锁死排序</h3>
+      <div class="code tree">
+        <div class="code-bar"><span class="t"><i></i>D:/Notes/AI-Memory · 目录骨架</span><button class="copy" type="button">复制</button></div>
+<pre><code>D:/Notes/AI-Memory/                  ← 库根目录（路径固定，别再挪动）
+├── AGENTS.md                        ← 【核心】AI 进库必读的规则文件
+├── 00-系统/
+│   ├── 首页-MOC.md                  ← 总导航 + 各分区索引
+│   ├── 模板/                        ← 4 类笔记模板（fact / pref / project / log）
+│   └── 待确认收件箱.md              ← AI 拿不准、等库主拍板的问题暂存处
+├── 10-事实档案/                     ← 长期稳定、跨项目成立的「客观是什么」
+│   ├── 嘉立创EDA-环境与连接事实.md
+│   ├── 嘉立创EDA-布线实测结论.md
+│   ├── 个人履历-项目成果素材库.md
+│   ├── 算法竞赛-排错经验库.md
+│   └── 知识管理-视频沉淀SOP.md
+├── 20-偏好设定/                     ← 「AI 必须怎么做事」的规则（优先级最高）
+│   ├── 偏好-全局-要结果不要过程.md
+│   ├── 偏好-设计审美-去AI味与概念图流程.md
+│   ├── 偏好-EDA操作-只动GUI会话.md
+│   └── 偏好-记忆库-读写边界.md
+├── 30-项目笔记/                     ← 有目标、有状态、会结束的「正在做什么事」
+│   ├── 项目-开源硬件复刻.md
+│   ├── 项目-个人网站改版.md
+│   ├── 项目-蓝桥杯备赛.md
+│   ├── 项目-PCB绘制流程搭建.md
+│   └── 90-已完结/                   ← 完结项目整个文件移进来，不删
+├── 40-日志/
+│   └── 2026-12/
+│       └── 2026-12-24.md            ← 一天一篇，只追加不重写
+└── 99-附件/                         ← 图片、PDF 等</code></pre>
+      </div>
+
+      <h3>四类怎么分？只问 3 个问题（也写进 AGENTS.md 让 AI 照着判）</h3>
+      <ol class="steps">
+        <li><strong>这是「AI 必须怎么对库主」吗？</strong>是 → <code>20-偏好设定</code>。例如「不要渐变 / 玻璃 / 粒子」「别自己开无头 EDA 会话」。</li>
+        <li><strong>换一个项目、三个月后，这条信息还成立吗？</strong>成立 → <code>10-事实档案</code>。例如「这台电脑 <code>lceda-pro</code> 命令可用」「网站和简历上某项目的量化指标是多少」。</li>
+        <li><strong>它有一个具体交付目标，做完就能关掉吗？</strong>是 → <code>30-项目笔记</code>。例如「开源硬件复刻」「蓝桥杯备赛」。</li>
+        <li><strong>以上都不是，只是记录今天发生了什么？</strong>→ <code>40-日志</code>。</li>
+      </ol>
+
+      <h3>用 9 个置顶对话演示「最容易混的边界」</h3>
+      <ul class="bounds">
+        <li><b>EDA 那场对话拆成三处，别全堆进项目笔记：</b>
+          <ul>
+            <li><code>lceda-pro</code> 路径、v1 桥端口 <code>49620-49629</code> 必须配 <code>Run API Gateway v1.0.9</code>（v2.x 走 MCP <code>49800-49809</code> 不兼容）→ <strong>事实档案</strong>。</li>
+            <li>「只操作用户 GUI 会话、禁开 <code>--headless</code>、每次先 <code>session list</code> 不写死 sessionId」→ <strong>偏好设定</strong>（这是库主定的铁律）。</li>
+            <li>「PCB 绘制流程从搭建到 50 网络全通的里程碑与当前进度」→ <strong>项目笔记</strong>。</li>
+          </ul>
+        </li>
+        <li><b>网站成果描述与简历改进共享一份事实：</b>两份笔记都引用 <code>10-事实档案/个人履历-项目成果素材库.md</code>。项目指标只在这一处维护，网站和简历用 <code>[[个人履历-项目成果素材库]]</code> 引用，防止两边数字口径越改越不一致。</li>
+        <li><b>「先画概念图再用AI仿做」几乎全进偏好设定，不建项目笔记</b>——因为它改变的是所有设计任务的做事方式。</li>
+        <li><b>「抖音视频沉淀」进事实档案的 SOP 笔记：</b>流程已经工具化为 <code>douyin-to-html-guide</code>（出 HTML 实操手册）、<code>制作知识卡片</code>、<code>知识回传ima闭环</code> 等技能，SOP 笔记只写清「输入什么链接 → 走哪个技能 → 产物存哪 → 是否回传 ima / 脱敏」，不再存某期视频的口水摘要。</li>
+        <li><b>「新生杯代码调试」：</b>比赛若已结束，不要再建一个进行中的项目；把通用报错解法回流到 <code>算法竞赛-排错经验库.md</code>，比赛本身留一条 2026-10-29 前后的历史日志归档即可。判断标准永远是：<strong>未来还会不会继续推进它</strong>。</li>
+      </ul>
+    </section>
+
+    <!-- ================= 02 命名与标签 ================= -->
+    <section class="sec" id="sec-2">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <h2>笔记命名和标签规范</h2>
+        <span class="sec-tag">NAMING &amp; TAGS</span>
+      </div>
+
+      <h3>命名规范：让 [[双链]] 不重名，让 AI 用文件名就能命中</h3>
+      <ul>
+        <li><strong>库内文件名全局唯一。</strong>Obsidian 默认按文件名解析 <code>[[双链]]</code>，重名会让 AI 链错文件。</li>
+        <li><strong>只有日志带日期。</strong>事实 / 偏好 / 项目是常青笔记，原地更新，不搞 <code>xxx-v2</code>、<code>xxx-最终版</code>、<code>xxx-1210</code>。</li>
+        <li><strong>禁用字符：</strong><code>\ / : * ? " &lt; &gt; | # %</code>（跨平台同步和 Dataview 查询容易出问题）。日期一律 <code>YYYY-MM-DD</code>。</li>
+      </ul>
+      <div class="tw">
+        <table>
+          <thead><tr><th>类别</th><th>命名公式</th><th>真实例子（可直接照抄的文件名）</th></tr></thead>
+          <tbody>
+            <tr><td class="nw"><strong>事实档案</strong></td><td><code>&lt;主题域&gt;-&lt;具体对象或事实点&gt;.md</code></td><td><code>嘉立创EDA-环境与连接事实.md</code>、<code>嘉立创EDA-布线实测结论.md</code>、<code>个人履历-项目成果素材库.md</code>、<code>知识管理-视频沉淀SOP.md</code></td></tr>
+            <tr><td class="nw"><strong>偏好设定</strong></td><td><code>偏好-&lt;场景&gt;-&lt;主题&gt;.md</code><br>固定加 <code>偏好-</code> 前缀，AI 全局搜 <code>偏好-</code> 一秒捞出所有规则</td><td><code>偏好-设计审美-去AI味与概念图流程.md</code>、<code>偏好-全局-要结果不要过程.md</code>、<code>偏好-EDA操作-只动GUI会话.md</code></td></tr>
+            <tr><td class="nw"><strong>项目笔记</strong></td><td><code>项目-&lt;短名&gt;.md</code><br>统一 <code>项目-</code> 前缀</td><td><code>项目-开源硬件复刻.md</code>、<code>项目-个人网站改版.md</code>、<code>项目-蓝桥杯备赛.md</code>、<code>项目-PCB绘制流程搭建.md</code></td></tr>
+            <tr><td class="nw"><strong>日志</strong></td><td><code>&lt;YYYY-MM&gt;/&lt;YYYY-MM-DD&gt;.md</code></td><td><code>40-日志/2026-12/2026-12-24.md</code>（一场对话跨多天就写当天日志，用 <code>### HH:mm</code> 分段）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>子笔记升级阈值</strong>（防止一上来建几百个碎文件）：项目先用单个 <code>项目-xxx.md</code>；当「下一步」超过 10 条或需要存独立方案文档时，再建同名文件夹 <code>30-项目笔记/项目-开源硬件复刻/</code>，主笔记仍叫 <code>项目-开源硬件复刻.md</code>，子文件叫 <code>子题-BOM选型.md</code>。</p>
+
+      <h3>标签规范：少而精，frontmatter 字段比标签更重要</h3>
+      <p>分两套，各干各的活，不要互相替代：</p>
+      <ul>
+        <li><strong>YAML frontmatter 给 AI 做精确判断</strong>（<code>type</code> / <code>status</code> / <code>confidence</code>），标签只做人肉浏览、Obsidian 图谱和补充搜索。</li>
+        <li><strong>标签只用两个轴，每篇 2～5 个，写在 frontmatter 的 <code>tags</code> 里</strong>（不要散落在正文里）：</li>
+      </ul>
+      <div class="callout">
+        <div class="ct"><span class="n">轴 01</span>领域 / xxx（封闭词表，不够再新增，别随手造同义词）</div>
+        <p><code>领域/EDA硬件</code>、<code>领域/算法竞赛</code>、<code>领域/个人网站</code>、<code>领域/设计审美</code>、<code>领域/求职履历</code>、<code>领域/知识管理</code>、<code>领域/AI协作</code></p>
+      </div>
+      <div class="callout">
+        <div class="ct"><span class="n">轴 02</span>性质 / xxx 或动作标记</div>
+        <p><strong>性质：</strong><code>性质/SOP</code>、<code>性质/踩坑</code>、<code>性质/决策</code>、<code>性质/规则</code>、<code>性质/素材</code>。</p>
+        <p><strong>给 AI 的动作钩子：</strong><code>待回填</code>（冷启动或对话里缺信息、等库主补）、<code>待验证</code>（结论没实测过）、<code>待提炼</code>（日志里还没蒸馏进事实 / 项目档案）。YAML 的 <code>tags</code> 数组里不写 <code>#</code> 前缀，只有正文行内提及时才写 <code>#待回填</code>。</p>
+      </div>
+      <p><strong>禁止拿标签重复目录名和状态：</strong><code>type: fact</code> 就别再打 <code>#事实档案</code>；状态用 <code>status</code> 字段，别再打 <code>#进行中</code>。</p>
+
+      <h3>统一 frontmatter 字段：四类共用底座 + 差异字段</h3>
+      <div class="code">
+        <div class="code-bar"><span class="t"><i></i>frontmatter · 四类笔记通用</span><button class="copy" type="button">复制</button></div>
+<pre><code>---
+type: fact          # 只能是 fact / pref / project / log 四选一
+title: 嘉立创EDA-布线实测结论
+tags: [领域/EDA硬件, 性质/踩坑]
+status: active      # fact/pref 用 active 或 deprecated；project 用 active / paused / done
+created: 2026-12-24
+updated: 2026-12-24 # 每次改动必须刷新这个日期
+source: WorkBuddy「安装EDA Skills 并配置PCB绘制流程」  # 来源可追溯
+# 以下按类别二选一追加：
+confidence: verified   # 【仅 fact】verified（实测过）/ unverified（待验证）
+scope: global          # 【仅 pref】global（所有任务生效）或具体项目短名
+priority: high         # 【仅 pref】high 表示与其他指令冲突时优先遵守
+next_step: 在独立 Demo 板跑通 50 网络布线   # 【仅 project】一句话写当前最该干的事
+---</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 03 读写触发规则 ================= -->
+    <section class="sec" id="sec-3">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <h2>AI 每次读写记忆库的触发规则和格式约定</h2>
+        <span class="sec-tag">READ / WRITE</span>
+      </div>
+
+      <h3>A. 先解决「AI 怎么知道库在哪」（自举入口）</h3>
+      <p><code>AGENTS.md</code> 写在库里面，但 AI 不知道库路径就永远读不到它。三管齐下，第 1 条必做：</p>
+      <ol>
+        <li><strong>写进 WorkBuddy 用户级记忆</strong>（<code>MEMORY.md</code>）和常用 AI 工具的全局规则文件（如 Claude Code 的 <code>CLAUDE.md</code>），只放两行指针，不放正文：
+          <div class="phrase"><span class="lab">写入 MEMORY.md 的两行</span>我的 Obsidian 记忆库根目录是 <code>D:\Notes\AI-Memory</code>。开始非闲聊任务前，先读 <code>D:\Notes\AI-Memory\AGENTS.md</code> 并按其规则读写。</div>
+        </li>
+        <li><strong>唤醒口令</strong>——任何时候发现 AI 没读库，直接甩这句：
+          <div class="phrase"><span class="lab">唤醒口令</span>先读 <code>D:\Notes\AI-Memory\AGENTS.md</code>，按规则加载本次任务相关的记忆再动手。</div>
+        </li>
+        <li><strong>不要</strong>把整个库丢给向量库自动全文 RAG 当唯一手段——规则类和事实类笔记要求「确定性读取」，关键词搜文件名 + Grep 全文比向量模糊匹配准得多。</li>
+      </ol>
+
+      <h3>B. 读取触发规则：什么时候读、读什么、读多少</h3>
+      <div class="tw">
+        <table>
+          <thead><tr><th>触发场景（满足任一即触发）</th><th>AI 的动作顺序</th><th>例子里怎么走</th></tr></thead>
+          <tbody>
+            <tr><td>新会话开始，收到第一个非闲聊任务</td><td>① 读根目录 <code>AGENTS.md</code> → ② 读 <code>20-偏好设定/</code> 中 <code>scope: global</code> 的笔记（量少，全读）</td><td>先知道「不要渐变玻璃」「交付要结果不要过程」</td></tr>
+            <tr><td>任务命中某个领域 / 工具关键词</td><td>③ 按领域关键词搜 <code>10-事实档案/</code> 文件名和 <code>tags</code>，只 Read 命中的 1～3 篇</td><td>提到「画板 / 嘉立创 / PCB / 布线」→ 读 <code>嘉立创EDA-环境与连接事实</code> + <code>嘉立创EDA-布线实测结论</code> + <code>偏好-EDA操作-只动GUI会话</code></td></tr>
+            <tr><td>任务延续已有项目（提到项目名或该工作目录）</td><td>④ 读 <code>30-项目笔记/项目-xxx.md</code> 全文（只读这一篇主笔记）→ ⑤ 在 <code>40-日志/</code> 里 Grep 该项目名，取最近 3 次相关记录</td><td>说「继续搞硬件复刻」→ 读 <code>项目-开源硬件复刻.md</code>，不用翻 12 月 9 日以来的全部聊天</td></tr>
+            <tr><td>要写简历、个人介绍、网站项目描述</td><td>⑥ 必读 <code>个人履历-项目成果素材库.md</code>，文案只能基于里面的事实改写，缺数据问库主</td><td>同时服务网站描述与简历改进，口径一致</td></tr>
+            <tr><td><strong>什么时候不读</strong></td><td>纯闲聊、通用翻译、与历史无关的单次知识问答 → <strong>不读库</strong>，省 token</td><td>问「Obsidian 的 callout 语法是什么」直接答</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>C. 写入触发规则：什么时候写、写到哪、写多少</h3>
+      <div class="callout ok">
+        <div class="ct"><span class="n">信号 01</span>出现事实信号 → 写 / 改 10-事实档案/</div>
+        <p><strong>触发：</strong>说「记住：…」「这台机器 / 账号 / 版本是…」，<strong>或 AI 刚刚用命令 / 实测验证了一个以后还会用到的结论</strong>（例如「实测 EDA 4.1.x 后台 <code>checkDetailed</code> 坐标错位假报错，要用几何自检 + GUI 复核」）。</p>
+        <p><strong>动作：</strong>先 Grep 同主题笔记，<strong>有就原地更新对应小节，绝不新建第二篇同主题笔记</strong>。没实测的写进对应笔记但设 <code>confidence: unverified</code> 并打 <code>#待验证</code>。</p>
+      </div>
+      <div class="callout ok">
+        <div class="ct"><span class="n">信号 02</span>出现偏好纠正 → 写 / 改 20-偏好设定/</div>
+        <p><strong>触发：</strong>纠正 AI 的行为、审美、语气、流程（如「别管其他，把概念图给我就行」「再出一个」）。</p>
+        <p><strong>动作：</strong>当场写进偏好笔记（格式见下），<strong>并且本轮回复立刻按新偏好执行</strong>，不能「记下来了」然后照旧。更新已有偏好时，新规则与旧规则冲突 → 直接改新规则，并在文末「变更记录」记一行旧规则及作废日期（<strong>不要留删除线旧规则在正文</strong>，AI 会误读旧值）。</p>
+      </div>
+      <div class="callout ok">
+        <div class="ct"><span class="n">信号 03</span>项目推进 → 改 30-项目笔记/</div>
+        <p><strong>触发：</strong>做出技术选型 / 路线决策、完成里程碑、明确下一步、项目暂停或完结。</p>
+        <p><strong>动作：</strong>只改「当前状态」和「下一步」段落；「关键决策」段落按 <code>- YYYY-MM-DD：决策内容（原因）</code> <strong>追加</strong>，旧决策被推翻时在新决策里注明「替代 X 月 X 日决策」。</p>
+      </div>
+      <div class="callout ok">
+        <div class="ct"><span class="n">信号 04</span>对话收尾 / 阶段完成 / 说「收工、总结一下」→ 追加 40-日志/</div>
+        <p><strong>动作：</strong>写入 <code>40-日志/YYYY-MM/当天日期.md</code>（没有则按模板新建），每次追加一段 4～8 行的记录，链接到相关 <code>[[项目-xxx]]</code> 或 <code>[[事实笔记]]</code>。跨天续聊写在当天的日志里，并链回昨天。</p>
+      </div>
+
+      <h4>三个「绝不写」红线（防止记忆库变垃圾场）</h4>
+      <ul>
+        <li>不写一次性中间试错过程、闲聊、客套话（试错只把<strong>最终正确结论</strong>写进事实档案）。</li>
+        <li>不写未经验证的猜测、临时链接、纯临时缓存路径（拿不准就写进 <code>00-系统/待确认收件箱.md</code> 并标 <code>#待回填</code>）。</li>
+        <li><strong>写前必读：</strong>改任何已有笔记前必须先 Read 最新内容再局部 Edit，禁止凭记忆覆盖整篇文件（防冲掉手动加的批注）。</li>
+      </ul>
+
+      <h3>D. 格式约定：固定 H2 标题，让 AI 能精准局部编辑</h3>
+      <p>四类笔记正文骨架固定，<strong>一级标题 <code>#</code> 只给笔记标题，内容一律用二级 <code>##</code> 且标题名一个字不改</strong>：</p>
+
+      <div class="fmt">
+        <div class="fmt-head"><span class="tag">FACT</span><b>事实档案</b><span class="note">结论置顶，AI 只读前 10 行就能拿到 80% 价值</span></div>
+        <ul>
+          <li><code>## 结论速查</code><span>3～6 条 bullet，每条一句能独立成立的话</span></li>
+          <li><code>## 参数与细节</code><span>表格或代码块，放端口、路径、命令</span></li>
+          <li><code>## 失效与反例</code><span>什么情况下上面结论不适用</span></li>
+          <li><code>## 来源与变更</code><span>记录 <code>- YYYY-MM-DD：结论来源 / 验证方式</code></span></li>
+        </ul>
+      </div>
+
+      <div class="fmt">
+        <div class="fmt-head"><span class="tag">PREF</span><b>偏好设定</b><span class="note">写祈使句，可执行、可检查，不写散文</span></div>
+        <ul>
+          <li><code>## 必须遵守</code><span><code>- 规则 1</code>，每条一句话</span></li>
+          <li><code>## 禁止事项</code><span><code>- 不要做 X</code>，写清禁忌边界</span></li>
+          <li><code>## 对照示例</code><span>每条核心规则给一组「错误示范 → 正确示范」，AI 对正反例的吸收远好于抽象描述</span></li>
+        </ul>
+      </div>
+
+      <div class="fmt">
+        <div class="fmt-head"><span class="tag">PROJECT</span><b>项目笔记</b><span class="note">五个固定段落，顺序不变</span></div>
+        <ul>
+          <li><code>## 目标与验收标准</code><span>做完长什么样，尽量可量化</span></li>
+          <li><code>## 当前状态</code><span>只保留最新状态，直接覆盖更新，并刷新 <code>updated</code></span></li>
+          <li><code>## 关键决策</code><span>只追加，格式 <code>- YYYY-MM-DD：决策 + 原因</code></span></li>
+          <li><code>## 下一步</code><span><code>- [ ] 具体动作</code>，做完勾掉并移入决策 / 日志，不无限堆积</span></li>
+          <li><code>## 相关链接</code><span><code>[[个人履历-项目成果素材库]]</code> 等双链 + 项目本地路径行内代码</span></li>
+        </ul>
+      </div>
+
+      <div class="fmt">
+        <div class="fmt-head"><span class="tag">LOG</span><b>日志</b><span class="note">一天一篇，只追加不改旧条目</span></div>
+        <ul>
+          <li><code>### HH:mm 事项简称</code><span>下面固定 4 行，每次追加一段</span></li>
+          <li><code>- 事项：</code><span>这次做了什么</span></li>
+          <li><code>- 产出：</code><span>产物的文件路径（行内代码写绝对路径）或外部链接</span></li>
+          <li><code>- 结论：</code><span>产生了哪些已同步进事实 / 偏好的结论（双链 <code>[[...]]</code>；没来得及同步的打 <code>#待提炼</code>）</span></li>
+          <li><code>- 遗留：</code><span>下一步待办或待确认的问题</span></li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <div class="ct"><span class="n">分工</span>关于 [[双链]] 与文件路径</div>
+        <p>Obsidian 内部笔记之间互相引用用 <code>[[文件名]]</code>（不带 <code>.md</code>、不带文件夹路径）；电脑里的真实代码 / 图片 / 工程文件用反引号行内代码写绝对路径（如 <code>D:/Workbuddy/2026-12-23-22-07-48</code>）。这样 AI 和 Obsidian 都能各取所需。</p>
+      </div>
+    </section>
+
+    <!-- ================= 04 初始化清单 ================= -->
+    <section class="sec" id="sec-4">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <h2>可直接复制的初始化步骤清单</h2>
+        <span class="sec-tag">BOOTSTRAP</span>
+      </div>
+
+      <h3>第一部分：在 Obsidian 里手动做的 6 步（约 5 分钟）</h3>
+      <ul class="checks">
+        <li><b>建库：</b>Obsidian →「创建新库」→ 位置选 <code>D:\Notes</code>，库名填 <code>AI-Memory</code>（最终路径 <code>D:\Notes\AI-Memory</code>）。避开 OneDrive 桌面同步目录，减少文件锁冲突。</li>
+        <li><b>设置附件与链接</b>（设置 → 文件与链接）：「新附件的默认位置」选「在指定文件夹下」→ 填 <code>99-附件</code>；「内部链接类型」选<strong>最短路径</strong>（保证 <code>[[文件名]]</code> 简洁、AI 好写）；新版 Obsidian 的「使用 Wiki 链接」开关保持开启。</li>
+        <li><b>开启核心插件：</b>设置 → 核心插件 → 打开「模板」「反向链接」「大纲」「文件恢复」。社区插件非必需；想要项目仪表盘再装 <code>Dataview</code>，不要一上来堆插件。</li>
+        <li><b>配模板目录：</b>设置 → 模板 →「模板文件夹位置」选 <code>00-系统/模板</code>。</li>
+        <li><b>同步与备份：</b>纯本地用就定期把整个 <code>AI-Memory</code> 文件夹压缩备份；多设备同步优先用 Obsidian Sync 或坚果云，同步时把 <code>.obsidian/workspace.json</code> 加入忽略（防两台电脑抢界面状态）。</li>
+        <li><b>建空目录骨架：</b>先手动建出 01 节里的 6 个顶层文件夹（<code>00-系统</code>、<code>10-事实档案</code>、<code>20-偏好设定</code>、<code>30-项目笔记/90-已完结</code>、<code>40-日志</code>、<code>99-附件</code>）。</li>
+      </ul>
+
+      <h3>第二部分：直接复制发给 AI 的一键初始化提示词</h3>
+      <p>下面这段已经写好了完整规则和 9 个置顶对话映射。<strong>整段复制，发给一个能读写文件、知道这 9 个对话的 WorkBuddy 会话即可</strong>（发给新对话也行，记得先把第一段里的库路径改成实际建的位置）：</p>
+      <div class="code wrap">
+        <div class="code-bar"><span class="t"><i></i>一键初始化提示词 · 全文</span><button class="copy" type="button">复制全文</button></div>
+<pre><code>请帮我在 D:\Notes\AI-Memory 初始化 Obsidian AI 记忆库。只允许在这个目录内新建/编辑文件，不要改动我其他目录的文件。按以下要求执行：
+
+【1. 创建目录与规则文件】
+创建：
+- 00-系统/模板/（内含 fact.md、pref.md、project.md、log.md 四个模板，frontmatter 字段见下方约定）
+- 00-系统/首页-MOC.md（列出四类目录说明和当前所有笔记双链索引）
+- 00-系统/待确认收件箱.md（带 #待回填 标签）
+- 10-事实档案/、20-偏好设定/、30-项目笔记/90-已完结/、40-日志/、99-附件/
+- 根目录 AGENTS.md，完整写入下列【2】【3】【4】规则，方便以后任何 AI 进库直接读取。
+
+【2. 命名与 frontmatter 约定】
+- 文件名在库内全局唯一；事实用「主题-对象.md」，偏好用「偏好-场景-主题.md」，项目用「项目-短名.md」，日志用「40-日志/YYYY-MM/YYYY-MM-DD.md」。不带版本号、不用禁用字符 \ / : * ? " &lt; &gt; | # %。
+- 所有笔记带 YAML frontmatter：type（fact/pref/project/log）、title、tags（2~5 个，只用「领域/xxx」和「性质/xxx」或 #待回填 #待验证 #待提炼）、status（fact/pref: active|deprecated；project: active|paused|done）、created、updated（YYYY-MM-DD）、source（来源对话名）。fact 额外加 confidence（verified/unverified）；pref 额外加 scope（global 或项目短名）和 priority；project 额外加 next_step（一句话）。
+- 标签只打领域（EDA硬件/算法竞赛/个人网站/设计审美/求职履历/知识管理/AI协作 七选一为主）与性质（SOP/踩坑/决策/规则/素材），不打目录名和状态标签。
+
+【3. 四类正文固定 H2 骨架（一个字不改）】
+- fact：## 结论速查 / ## 参数与细节 / ## 失效与反例 / ## 来源与变更
+- pref：## 必须遵守 / ## 禁止事项 / ## 对照示例（错误示范→正确示范）
+- project：## 目标与验收标准 / ## 当前状态 / ## 关键决策 / ## 下一步 / ## 相关链接
+- log：每天一篇，追加写「### HH:mm 简称」+ 四行（事项 / 产出绝对路径 / 结论及双链 / 遗留），只追加不改旧条目。
+
+【4. AI 读写纪律（写进 AGENTS.md）】
+- 读：非闲聊新任务先读本 AGENTS.md 和 20-偏好设定 中 scope: global 的笔记；命中领域/项目关键词时用文件名搜索+Grep 精准读 1~3 篇对应笔记，不全库吞读；写简历或网站文案必读个人履历事实库。纯闲聊、通用问答不读库。
+- 写：实测验证的可复用硬结论→原地更新事实档案（先搜同主题，禁建重复笔记，未实测标 confidence: unverified）；用户纠正行为/审美→写偏好设定且本轮立即执行；项目决策/进度→改项目笔记（当前状态覆盖更新、关键决策只追加、更新 updated）；阶段收尾→追加当天日志。
+- 禁写：闲聊客套、一次性试错流水、未确认猜测、临时链接（拿不准的写进 00-系统/待确认收件箱.md 并打 #待回填）。
+- 修改纪律：改前必须先 Read 再局部 Edit，禁止凭记忆覆写全文；作废旧结论直接替换新值并在「来源与变更」记录旧值与日期，正文不用删除线保留废规则；笔记互引用 [[文件名]]（不带.md），外部工程文件用反引号写绝对路径。
+
+【5. 用我 WorkBuddy 置顶的 9 个对话做冷启动种子笔记】
+按下面映射建初始笔记。能确认的真实结论写进去并标 source 来源对话；标题里看不出、你又无法从历史记录确认的字段（仓库 URL、芯片型号、比赛组别、简历具体数字等），一律写「&lt;待回填&gt;」并加 #待回填 标签，同时汇总到 00-系统/待确认收件箱.md，严禁编造数字、仓库名和奖项：
+
+1) 「安装EDA Skills 并配置PCB绘制流程」（2026-12-23，目录 D:/Workbuddy/2026-12-23-22-07-48）拆成：
+   - 10-事实档案/嘉立创EDA-环境与连接事实.md（lceda-pro 客户端 E:\lceda-pro\lceda-pro.exe；内置 CLI 桥 doctor/session list/invoke/doc api；备选 v1 桥 49620-49629 必须配 Run API Gateway v1.0.9，与 v2.x MCP 49800-49809 不兼容；origin:user 会话规则）
+   - 10-事实档案/嘉立创EDA-布线实测结论.md（阻塞式 autoRouting 可用且不挪器件 vs startAutoRouting 作业坑；板框用 'L' 折线不用 'R'；晶振禁铜 Region ruleType:[6,7]；后台 DRC 坐标假报错以几何自检+GUI DRC 为准；importChanges 要挂 Board 下 PCB；startCalculatingRatline+getRatlines 查飞线）
+   - 20-偏好设定/偏好-EDA操作-只动GUI会话.md（scope: global；只动当前 origin:user 且 alive 的 GUI 会话、每次先 session list、禁开 --headless/另开窗口、不误关用户会话、优先 Demo 工程验证、不在预览面板打开 .eprj2）
+   - 30-项目笔记/项目-PCB绘制流程搭建.md（把流程沉淀成可复用 SOP 的进度与验收标准）
+
+2) 「先画概念图再用AI仿做」（2026-12-09）→ 建两篇偏好：
+   - 20-偏好设定/偏好-设计审美-去AI味与概念图流程.md（scope: global；禁用渐变/玻璃拟态/粒子等 AI 味元素，偏好 Awwwards 级编辑排版质感；先出 UI 概念图再让 AI 仿写，不让 AI 凭空直接画页面；用户对结果不满意说「再出一个」时要换设计方向，不是微调旧版）
+   - 20-偏好设定/偏好-全局-要结果不要过程.md（scope: global；交付重结果轻过程，例如「把概念图给我即可，不要管其他」「纯文本输出给我即可」；不主动生成用户没要的文件）
+
+3) 「更新网站项目成果描述」（2026-11-26，空间「改进网站」，目录 D:/Users/xu/Desktop/AI agent/改进网站）与「分析学生简历并改进个人简历版本」（2026-12-08，目录 C:/Users/xu/WorkBuddy/2026-12-08-18-47-24）共用事实源：
+   - 10-事实档案/个人履历-项目成果素材库.md（集中存项目经历、角色、可核实量化成果、一句话/三句话两种口径；两对话具体成果数字标 &lt;待回填&gt;）
+   - 30-项目笔记/项目-个人网站改版.md（网站 pengxu.netlify.app 改版，链接到偏好-设计审美 和 个人履历-项目成果素材库）
+   - 简历若已交付不再建活跃项目，在 40-日志/2026-12/2026-12-08.md 补一条历史归档日志并双链到素材库；若仍需多版本迭代再建 30-项目笔记/项目-个人简历迭代.md，并在待确认收件箱问我选哪种。
+
+4) 「复刻github开源项目硬件方向」（2026-12-09，最近活跃 12-20，目录 C:/Users/xu/WorkBuddy/2026-12-09-18-46-54）
+   - 30-项目笔记/项目-开源硬件复刻.md（仓库 URL、主控/芯片选型、BOM、当前里程碑写 &lt;待回填&gt;；相关链接里双链 嘉立创EDA 两篇事实）
+
+5) 「蓝桥杯实操指南」（2026-10-26，最近活跃 11-22）与「新生杯代码调试」（2026-10-29，最近活跃 12-03）
+   - 30-项目笔记/项目-蓝桥杯备赛.md（赛道/语言/组别 &lt;待回填&gt;）
+   - 10-事实档案/算法竞赛-排错经验库.md（把新生杯里已验证的通用调试结论沉淀进来，具体题目细节 &lt;待回填&gt;）
+   - 新生杯比赛过程在 40-日志/2026-10/2026-10-29.md 补一条历史摘要日志，不建进行中项目。
+
+6) 「抖音视频沉淀」（2026-11-02，最近活跃 11-09）
+   - 10-事实档案/知识管理-视频沉淀SOP.md（梳理从抖音作品到可执行产物的工作流，衔接我已有的 douyin-to-html-guide HTML 实操手册、制作知识卡片 5-8 张卡片、知识回传ima闭环 等技能；具体回传目标知识库名与触发口令标 &lt;待回填&gt;）
+
+7) 本次方案本身（「Obsidian AI 记忆库配置方案」，2026-12-24）：
+   - 20-偏好设定/偏好-记忆库-读写边界.md（把第 4 步的用户侧约定提炼成偏好）
+   - 40-日志/2026-12/2026-12-24.md（写入第一条初始化日志，列出今天建了哪些笔记，双链首页-MOC）
+
+全部建完后：① 检查所有 [[双链]] 都有对应文件、无重名；② 告诉我 Obsidian 库的绝对路径；③ 把 00-系统/待确认收件箱.md 里的问题按优先级列给我，一次最多问 5 个最关键的。</code></pre>
+      </div>
+
+      <h3>第三部分：初始化后立刻做的 2 个收尾动作</h3>
+      <ol>
+        <li><strong>把库路径写进 WorkBuddy 长期记忆：</strong>初始化完成后说一句「记住我的 Obsidian 记忆库在 <code>D:\Notes\AI-Memory</code>，以后非闲聊任务先读里面的 <code>AGENTS.md</code>」，写进用户级 <code>MEMORY.md</code>，以后换项目开会话也能自动接上。</li>
+        <li><strong>每周花 2 分钟做一次「蒸馏」：</strong>周日让 AI 跑一句：「读本周 <code>40-日志/</code> 里带 <code>#待提炼</code> 的条目，把跨项目仍成立的结论合并进 <code>10-事实档案/</code> 或 <code>30-项目笔记/</code>，处理完去掉 <code>#待提炼</code>，并更新 <code>首页-MOC.md</code>。」这一步做完，日志是流水、档案是精华，库用一年也不会乱。</li>
+      </ol>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <p>本文为 2026-12-24 定稿的方案原文，按公开阅读做了人称清理。同日已按此方案在 <code>D:\Notes\AI-Memory</code> 完成建库与冷启动；之后的事实更新以库内 <code>AGENTS.md</code> 与各笔记为准。<br>单文件 HTML · 无外部依赖 · 无追踪。</p>
+  <a href="../index.html#research">← 返回个人站 · 研究与演示</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* 阅读进度 */
+  var bar = document.getElementById("progress");
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? (window.scrollY / h) * 100 : 0;
+      bar.style.width = Math.max(0, Math.min(100, p)) + "%";
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+
+  /* 桌面目录高亮 */
+  var links = $$(".toc a");
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+  function updateToc() {
+    if (!sections.length) return;
+    var y = window.scrollY + 140;
+    var cur = sections[0].id;
+    sections.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
+    /* 滚到页面底部时高亮最后一节 */
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = sections[sections.length - 1].id;
+    links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + cur); });
+  }
+  window.addEventListener("scroll", updateToc, { passive: true });
+  updateToc();
+
+  /* 移动目录：点完收起 */
+  var mtoc = document.querySelector(".toc-m");
+  if (mtoc) {
+    $$("a", mtoc).forEach(function (a) {
+      a.addEventListener("click", function () { mtoc.open = false; });
+    });
+  }
+
+  /* 复制按钮 */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.setAttribute("readonly", "");
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function flash(btn, ok) {
+    var raw = btn.getAttribute("data-raw") || btn.textContent;
+    btn.setAttribute("data-raw", raw);
+    btn.textContent = ok ? "已复制 ✓" : "请手动复制";
+    btn.classList.toggle("done", ok);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () {
+      btn.textContent = raw;
+      btn.classList.remove("done");
+    }, 1800);
+  }
+  $$(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var pre = btn.closest(".code").querySelector("pre");
+      var text = pre.innerText.replace(/\u00a0/g, " ");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash(btn, true); }, function () { flash(btn, legacyCopy(text)); });
+      } else {
+        flash(btn, legacyCopy(text));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* 彭栩个人站 · Service Worker
    策略：HTML 走网络优先（保证内容更新），静态资源走缓存优先（保证离线可用）
    本站已无外部 CDN 依赖，跨域缓存分支已安全移除 */
-const CACHE = "pengxu-site-v48";
+const CACHE = "pengxu-site-v51";
 const ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,8 @@ const ASSETS = [
   "./logo.jpg",
   "./初级.jpg",
   "./高级.jpg",
+  "./assets/certs/pengshi-scholar-2026.jpg",
+  "./assets/certs/pengshi-scholar-2026-cover.jpg",
   "./assets/certs/renesas-award-2026.jpg",
   "./assets/certs/ican-2026-third-prize.jpg",
   "./assets/site-qr.png",
@@ -69,6 +71,11 @@ const ASSETS = [
   "./library/tongxue-liangyisui-notes.html",
   "./library/story-of-your-life-notes.html",
   "./library/yuluo-xilou-notes.html",
+  "./library/ai-changelog-2026-11-25_2026-12-24.html",
+  "./library/eda-prompt-workflow.html",
+  "./library/obsidian-ai-memory.html",
+  "./library/jingweita-blueprint.html",
+  "./site-map.html",
 ];
 
 self.addEventListener("install", (event) => {
