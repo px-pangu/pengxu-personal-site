@@ -1443,6 +1443,28 @@ window.lucide = (function () {
   .sec-body{ }
   .section.is-collapsed .sec-body{ display:none; }
 
+  /* ================= 小节（小点）折叠/展开：每个小节标题右侧的小箭头 ================= */
+  .sub-head{ position:relative; padding-right:42px; cursor:pointer; }
+  .sub-head > div{ min-width:0; }
+  .sub-toggle{
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    display:grid; place-items:center; width:28px; height:28px;
+    border-radius:9px; border:1px solid rgba(var(--tint),.10);
+    background:rgba(var(--tint),.04); color:rgb(var(--c-slate-400));
+    transition:transform .3s cubic-bezier(.22,1,.36,1), color .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .sub-toggle .lucide, .sub-toggle svg{ width:15px; height:15px; }
+  .sub-head:hover .sub-toggle{ color:rgb(var(--c-slate-200)); border-color:rgba(var(--tint),.22); }
+  .sub-sec.is-collapsed .sub-toggle{ transform:translateY(-50%) rotate(-90deg); }
+  .sub-body{ }
+  .sub-sec.is-collapsed .sub-body{ display:none; }
+  @media (max-width:640px){
+    .sub-head{ padding-right:36px; }
+    .sub-toggle{ width:26px; height:26px; border-radius:8px; }
+    .sub-toggle .lucide, .sub-toggle svg{ width:14px; height:14px; }
+  }
+  @media print{ .sub-toggle{ display:none !important; } }
+
   /* ===== iOS 刘海 / 手势条安全区（env 为 0 时无影响）===== */
   @supports (padding: env(safe-area-inset-top)){
     header.nav{ height:auto !important; padding-top:env(safe-area-inset-top); }
@@ -6086,6 +6108,64 @@ function initCollapsible() {
 }
 
 /* ==================================================================
+   5e-2. 小节（小点）折叠/展开：每个小节标题右侧的小箭头，点一下收起该小节内容
+   ================================================================== */
+function initSubCollapsible() {
+  $$(".sub-sec").forEach((sub) => {
+    const head = sub.querySelector(":scope > .sub-head");
+    if (!head || sub.querySelector(":scope > .sub-body")) return;
+
+    // 把 sub-head 之后的兄弟节点全部包进 .sub-body
+    const body = document.createElement("div");
+    body.className = "sub-body";
+    let n = head.nextSibling;
+    const kids = [];
+    while (n) { kids.push(n); n = n.nextSibling; }
+    kids.forEach((k) => body.appendChild(k));
+    sub.appendChild(body);
+
+    // 折叠按钮
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sub-toggle";
+    btn.setAttribute("aria-expanded", "true");
+    const h3 = head.querySelector("h3");
+    btn.setAttribute("aria-label", "收起或展开「" + (h3 ? h3.textContent : sub.id) + "」");
+    btn.innerHTML = icon("chevron-down", "h-4 w-4");
+    head.appendChild(btn);
+
+    const toggle = () => {
+      const collapsed = sub.classList.toggle("is-collapsed");
+      btn.setAttribute("aria-expanded", String(!collapsed));
+    };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+    head.addEventListener("click", (e) => {
+      if (e.target.closest("a, button:not(.sub-toggle), input, form")) return;
+      toggle();
+    });
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+/* 路由跳到折叠中的小节/栏目时自动展开其祖先，避免锚点跳过去是一片空白 */
+function pxExpandAncestors(el) {
+  if (!el) return;
+  for (let p = el; p && p !== document.body; p = p.parentElement) {
+    if (!p.classList || !p.classList.contains("is-collapsed")) continue;
+    if (p.classList.contains("sub-sec")) {
+      p.classList.remove("is-collapsed");
+      const b = p.querySelector(":scope > .sub-head > .sub-toggle");
+      if (b) b.setAttribute("aria-expanded", "true");
+    } else if (p.classList.contains("section")) {
+      p.classList.remove("is-collapsed");
+      const b = p.querySelector(":scope > div > .sec-head > .sec-toggle");
+      if (b) b.setAttribute("aria-expanded", "true");
+    }
+  }
+}
+window.__pxExpandAncestors = pxExpandAncestors;
+
+/* ==================================================================
    5f. Hero 粒子场：静止聚合成神经网络徽标，鼠标靠近时涡旋跟随
    ================================================================== */
 function initHeroParticles() {
@@ -6881,6 +6961,7 @@ function buildJsonLdEmail() {
   initToTop();
   initProgress();
   initNavActive();
+  initSubCollapsible();
   initCollapsible();
   initReveal();
   initBars();
@@ -9480,7 +9561,10 @@ window.PX_PAGES = (function () {
         void document.body.offsetHeight;
         if (info.anchor) {
           var el = document.getElementById(info.anchor);
-          if (el) el.scrollIntoView({ block: "start" });
+          if (el) {
+            if (window.__pxExpandAncestors) window.__pxExpandAncestors(el);
+            el.scrollIntoView({ block: "start" });
+          }
         } else {
           window.scrollTo(0, 0);
         }
