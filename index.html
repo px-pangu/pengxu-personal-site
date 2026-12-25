@@ -1463,6 +1463,13 @@ window.lucide = (function () {
     .research-feat{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:32px}
     .research-feat .rf-stat{flex:none;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
   }
+  /* 私密 · 闭源项目卡：琥珀色描边与分类签，和可公开访问的演示/文档卡区分开 */
+  .research-closed{ border-color: rgba(251,191,36,.22); }
+  .research-closed:hover{ border-color: rgba(251,191,36,.45); }
+  .research-closed .r-cat-closed{ border-color: rgba(251,191,36,.32); background-color: rgba(251,191,36,.10); color: #fcd34d; }
+  [data-theme="light"] .research-closed{ border-color: rgba(180,83,9,.24); }
+  [data-theme="light"] .research-closed:hover{ border-color: rgba(180,83,9,.46); }
+  [data-theme="light"] .research-closed .r-cat-closed{ border-color: rgba(180,83,9,.34); background-color: rgba(251,191,36,.16); color: #92400e; }
 </style>
 <style id="px-site-map-style">
 /* 站点解剖图：内联 SVG 的局部配色，完全跟随主站 data-theme，不污染全局 CSS 变量 */
@@ -2566,7 +2573,7 @@ window.lucide = (function () {
           <span class="icon-tile"><i data-lucide="bar-chart-3" class="h-5 w-5"></i></span>
           <div>
             <h3 class="text-[18px] font-extrabold tracking-[-.01em] text-white">研究与演示</h3>
-            <p class="mt-1 text-[12.5px] text-slate-400">2026 年终总结 · 观后手记 · 阅读手记 · 听读手记 · Obsidian 记忆库 · 经纬台蓝图 · 智学堂 · 青创汇小程序演示 · 行业简报 · 企业智能体调研 · 好物集门店 · 客服知识库 · AI 变更日志</p>
+            <p class="mt-1 text-[12.5px] text-slate-400">2026 年终总结 · 观后手记 · 阅读手记 · 听读手记 · Obsidian 记忆库 · 经纬台蓝图 · 经纬台工作台（私密 · 闭源）· 智学堂 · 青创汇小程序演示 · 行业简报 · 企业智能体调研 · 好物集门店 · 客服知识库 · AI 变更日志</p>
           </div>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="researchGrid"></div>
@@ -2737,6 +2744,10 @@ window.lucide = (function () {
           <span class="footer-qr-cap">国际风</span>
         </a>
       </div>
+    </div>
+    <!-- 个人名片：PX × 彭栩 PENG XU 品牌落款（页脚最底部收尾，远离上方导航箭头，不会被误读成指向说明） -->
+    <div class="px-brandcard">
+      <img src="assets/brand/px-namecard.png" alt="彭栩 PENG XU · PX 个人名片" width="1128" height="496" loading="lazy" decoding="async">
     </div>
   </div>
 </footer>
@@ -3655,6 +3666,12 @@ const researchItems = [
     icon: "map", title: "大学四年工作台 · 产品蓝图与信息架构方案", cat: "产品蓝图",
     desc: "「经纬台」的完整产品蓝图：九项决策、六线经纬模型、13 节目录、页面线框、四年路线数据模型、资料分类与 AI 流水线、登录与强制隔离、PWA 方案与分阶段验收；末尾可勾选并生成开工确认单。",
     stat: "13 节 · 可交互开工确认单", link: "library/jingweita-blueprint.html", linkLabel: "打开蓝图"
+  },
+  {
+    /* 私密 · 闭源：线上真实运行的个人工作台，外部地址需新窗口打开 */
+    icon: "briefcase", title: "经纬台 · 大学四年路线与资料工作台", cat: "私密 · 闭源", closed: true,
+    desc: "已上线运行的个人工作台：六条赛道（学习 / 竞赛 / 科研 / 副业 / 学生工作 / 实习）× 八个学期的四年路线总图，今天只看每条线最要紧的一步；事项库、想法停车场、资料库与整理收件箱收拢散落材料，AI 只给分类建议、确认后才归档。私人专属空间，强制登录与数据隔离，不开放注册。",
+    stat: "已上线 · 需本人手机号登录", link: "https://jingwei-tai.app.workbuddy.host/?sharecode=NJ6ZVGPEUM", linkLabel: "打开工作台"
   },
   {
     icon: "graduation-cap", title: "智学堂 · 沉浸式学习平台", cat: "全栈项目",
@@ -5147,9 +5164,14 @@ function renderResearch() {
   if (!wrap) return;
   researchItems.forEach((p, i) => {
     const feat = !!p.featured;
-    const card = el("a", "placeholder-card group rounded-2xl reveal d-" + ((i % 4) + 1) + " p-6 flex flex-col gap-3" + (feat ? " research-feat" : ""));
+    const closed = !!p.closed;
+    const external = /^https?:\/\//.test(p.link || "");
+    const catCls = "rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-medium text-cyan-300" + (closed ? " r-cat-closed" : "");
+    const card = el("a", "placeholder-card group rounded-2xl reveal d-" + ((i % 4) + 1) + " p-6 flex flex-col gap-3" + (feat ? " research-feat" : "") + (closed ? " research-closed" : ""));
     card.href = p.link;
-    card.setAttribute("aria-label", p.title + " · " + (p.linkLabel || ""));
+    /* 站外项目（如私密工作台）另开新窗口，不把访客带离个人站 */
+    if (external) { card.target = "_blank"; card.rel = "noopener noreferrer"; }
+    card.setAttribute("aria-label", p.title + " · " + (p.linkLabel || "") + (external ? "（新窗口打开）" : ""));
     if (feat) {
       card.innerHTML = `
         <div class="rf-body min-w-0">
@@ -5157,7 +5179,7 @@ function renderResearch() {
             <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400">
               ${icon(p.icon, "h-5 w-5")}
             </span>
-            <span class="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-medium text-cyan-300">${esc(p.cat)}</span>
+            <span class="${catCls}">${esc(p.cat)}</span>
           </div>
           <h3 class="mt-3 font-bold text-slate-200">${esc(p.title)}</h3>
           <p class="rf-desc mt-1 text-[12px] leading-relaxed text-slate-500">${esc(p.desc)}</p>
@@ -5172,7 +5194,7 @@ function renderResearch() {
         <span class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-400">
           ${icon(p.icon, "h-5 w-5")}
         </span>
-        <span class="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-medium text-cyan-300">${esc(p.cat)}</span>
+        <span class="${catCls}">${esc(p.cat)}</span>
       </div>
       <div>
         <h3 class="text-[15px] font-bold text-slate-200">${esc(p.title)}</h3>
@@ -7827,6 +7849,25 @@ html[data-theme="dark"] .px-note{
 
 /* 页脚右下角扫码海报：默认小图，hover 放大，点击看原图 */
 footer{ position:relative; }
+/* 页脚个人名片：置于页脚最底部作为落款，深蓝卡面在明暗两套主题下都成立 */
+footer .px-brandcard{
+  width: min(320px, 82vw);
+  margin: 30px auto 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1626;
+  border: 1px solid rgba(103,232,249,.20);
+  box-shadow: 0 16px 38px -18px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.35);
+  line-height: 0;
+}
+footer .px-brandcard img{ display:block; width:100%; height:auto; }
+[data-theme="light"] footer .px-brandcard{
+  border-color: rgba(15,23,42,.16);
+  box-shadow: 0 16px 34px -18px rgba(15,23,42,.45), 0 2px 8px rgba(15,23,42,.10);
+}
+@media (max-width:640px){
+  footer .px-brandcard{ width: min(268px, 78vw); margin: 26px auto 0; border-radius: 12px; }
+}
 /* 导航栏「切换风格」：站间跳转出口，紧挨导航链接右侧。
    边框/底色/字色全部走 --c-* 变量，深浅两套主题自动反转，无需单独覆盖 */
 .nav-style{ position:relative; flex-shrink:0; }
